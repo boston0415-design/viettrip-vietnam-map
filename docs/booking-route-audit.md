@@ -1,5 +1,24 @@
 # 예약 경로 점검 기록
 
+## 2026-11-30
+
+기준 main: `92f30755e07369b4a7f21be16f00e52ac655d2cd`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규·최근 등록 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 예정인 미연결 7곳과 기존 연결 8곳을 순환 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Wonton Noodles 44 (44 Lê Quốc Hưng), Cơm 48 (Vĩnh Hội) | Wonton의 제3자 목록이 제시한 Facebook(100043686416337)은 접근 제한으로 운영자·예약/주문 안내를 확인하지 못했다. Cơm 48은 배달·이용 후기뿐이며 등록 장소와 공식 예약 경로를 함께 확인할 근거가 부족하다. 제3자 번호나 동명 업소를 추가하지 않고 보류, 2026-12-14 재확인. |
+| 풍투이 (4 Đường Số 2, Hiệp Bình), Sen Trắng Spa (72 Trần Đình Xu) | 풍투이는 중개성 자료만 확인되며 운영자 공식 채널·서비스 범위가 미확인이라 연결하지 않았다. Sen Trắng의 제3자 소개가 연결한 Facebook(profile.php?id=61558113301151)은 열람 제한으로 해당 지점의 예약 목적을 확인하지 못했다. 두 업체 모두 보류, 2026-12-14 재확인. |
+| 마루카메 우동 (215 Lý Tự Trọng) | [운영사 공식 지점 목록](https://lotusgroup.com.vn/dia-chi/)의 등록 지점은 유지되지만 해당 지점의 예약·주문 문의 접수 안내를 확인하지 못했다. 일반 지점 정보만으로 예약 버튼을 추가하지 않고 보류, 2026-12-14 재확인. |
+| Pizza 4P’s Le Thanh Ton | [공식 지점](https://pizza4ps.com/vn/location/931/)은 여전히 8/15 Lê Thánh Tôn이며 등록 주소는 Vincom Building, Lê Thánh Tôn이다. 기존에 기록·보고한 주소 불일치로 연결 보류를 유지하고 업체·후기는 수정하지 않았다. 2026-12-14 또는 등록 정보 변경 시 재확인. |
+| 콩카페 The Manor | [공식 지점 안내](https://congcaphe.com/store-detail/ha-noi/307/cong-caphe-the-mannor)의 The Manor B011–B012와 +84 911 866 509는 유지되나 좌석 예약·주문 접수 목적은 미확인. 보류, 2026-12-14 재확인. |
+| 로이스치과 (155 Phạm Thái Bường) | [기존 공식 상담 출처](https://roycedental-vn.com/Onlineconsultation)는 502로 현재 본문·상담 전화를 재검증하지 못했다. 한 번의 접속 오류를 연락처 폐기 근거로 삼지 않고 기존 연결·확인일 유지, 2026-12-07 재확인. |
+| 꽌부이 Original, 더 데크 사이공 | [Original 공식 예약 양식](https://quan-bui.com/original/)의 19 Ngô Văn Năm 지점·이름·연락처·날짜·시간·인원 선택과 직원 확정 안내가 유지된다. [The Deck 공식 사이트](https://www.thedecksaigon.com/)의 Reservation은 [기존 TableCheck](https://www.tablecheck.com/en/the-deck-saigon/reserve/landing)로 연결되며 상호·인원·날짜·시간 및 예약 정책이 표시된다. 신청·예약하지 않았으며 두 연결 유지, 2026-12-30 재확인. |
+| Tam Quan CN7, Phở Việt Nam (14 Phạm Hồng Thái) | [Tam Quan 공식 사이트](https://www.bunquayphuquoc.com.vn/)의 CN7 · 355 Lê Văn Lương·038 985 6780·기존 Facebook 목적지가 유지된다. [Phở Việt Nam 공식 지점 안내](https://phovietnam.vn/mach-ban-quan-pho-dem-giua-trung-tam-quan-1)의 주소·028 3820 1237·기존 Zalo 목적지도 유지되나 Facebook/Zalo 내부는 열람 제한·로그인 요구로 미확인. 기존 연결 유지, 2026-12-30 재확인. |
+| Nha Khoa Blossom, Steak Love The Villa | [Blossom 공식 연락처](https://nhakhoablossom.vn/ve-blossom/thong-tin-lien-he/)의 119–121 Võ Văn Tần·028 2210 3280·기존 Messenger 목적지가 유지된다. Messenger 도착 화면은 로그인 요구로 대화 여부 미확인. [Steak Love 공식 지점 안내](https://steaklove.vn/pages/lien-he)의 290 Điện Biên Phủ·0944 565 557을 대조했다. 다른 지점·공통 대표 번호로 대체하지 않고 기존 연결 유지, 2026-12-30 재확인. |
+| Vinpearl Landmark 81, Autograph Collection | [Marriott 공식 예약 화면](https://www.marriott.com/en-us/hotels/sgnak-vinpearl-landmark-81-autograph-collection/overview/)의 720A Điện Biên Phủ와 숙박 날짜·객실·인원 조회가 유지된다. 숙박 운영 주체가 특정되지 않은 별도 Landmark 81·Landmark 1 건물 등록에는 이 경로를 부여하지 않았다. 기존 호텔 예약 연결 유지, 2026-12-30 재확인. |
+
+새로 검증된 경로 변경이나 새로 확정된 주소 불일치·끊어진 링크는 없었다. 운영 코드·업체 데이터는 변경하지 않고 확인 결과·실패 원인·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-11-29
 
 기준 main: `c080f2c4553926b3ed3aeb3e8211ed7d31dacf6c`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 9곳과 기존 문의 경로 3곳을 순환 점검했다.
