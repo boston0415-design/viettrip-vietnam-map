@@ -1,5 +1,22 @@
 # 예약 경로 점검 기록
 
+## 2026-12-02
+
+기준 main: `74c2ec60ba7a8bc4b436093f4bb2feb9ae675238`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 예정인 미연결 9곳과 기존 연결 2곳을 순환 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| 베테랑 (126B Hồng Bàng) | [브랜드 공식 사이트](https://veteranbbq.com/)는 나트랑 주소를 계속 안내하지만 예약 전화·양식·소셜 안내는 하노이 Hoàn Kiếm 지점용이다. Book Your Table Now의 [DiningCity 도착 화면](https://book.diningcity.asia/)에서는 대상 지점을 검증하지 못했다. 다른 지점 예약 경로를 붙이지 않고 보류, 2026-12-16 재확인. |
+| EmoSpa | [공식 지점 목록](https://www.emospa.vn/en/branches)의 CN2는 193A/7 Nam Kỳ Khởi Nghĩa이며 예약·연락 경로를 제공한다. 등록 주소는 도로명뿐이므로 정확히 같은 지점인지 확정할 수 없어 기존 보류 유지, 2026-12-16 또는 등록 정보 변경 시 재확인. |
+| 비엔동 마사지 (275A Phạm Ngũ Lão) | [운영사 스파·사우나 페이지](https://haithanhgroup.com/dich-vu-spa-va-xong-hoi/)를 이번에는 읽을 수 있었고 해당 지점·0818 08 33 88을 대조했다. 다만 일반 지점 연락처 외 마사지 예약 접수 목적의 안내는 확인하지 못했다. 호텔 객실 예약 양식을 대신 연결하지 않고 보류, 2026-12-16 재확인. |
+| Orchid Spa (160 Hoàng Hoa Thám), JD68 (09 Biệt Thự) | Orchid의 전화는 제3자 목록에만 확인됐으며 운영자가 게시한 현재 예약 안내는 검증하지 못했다. [JD68 예약 소개](https://nightclub.com.vn/en/jd68-skybar-nt)는 공식 제휴가 아닌 대행 확인 방식이라고 명시하므로 운영자 채널로 채택하지 않았다. 두 업체 보류, 2026-12-16 재확인. |
+| Palms Bistro (50 Lê Thánh Tôn), Ichibanken (161 Nguyễn Thiện Thuật) | [Palms 후보 Facebook](https://www.facebook.com/PalmsBistroNhaTrang/)은 열람 제한 화면이며 [Ichibanken 운영사 지점 페이지](https://ichibanken.com/pages/restaurant)는 접근 실패. 제3자 주소·전화·예약 가능 표기만으로 운영자 예약 목적지를 확정하지 않고 보류, 2026-12-16 재확인. |
+| Dubai business Club (16 Mạc Thị Bưởi), BOSS Restaurant & KTV (27–29–31 Đường số 9A) | 제3자 소개·중개 목록과 사업자 주소 결과만으로 현재 지점 운영자가 지정한 예약 채널을 확인하지 못했다. 대행 전화·WhatsApp을 추가하지 않고 두 업체 보류, 2026-12-16 재확인. |
+| Kim spa (F11 Đường 3A) | [공식 사이트](https://kimmassagequan7.com/)의 지점 주소와 Book us 예약 양식(이름·국가·전화·날짜/시간·요청)이 유지된다. 양식 제출이나 문의는 하지 않았으며 기존 예약 연결 유지, 2027-01-02 재확인. |
+| XLIII Specialty Coffee (178A Pasteur) | [공식 지점 예약 화면](https://xliiicoffee.com/en/location/xliii-coffee-hcmc/)의 주소와 이름·연락처·날짜·시간·인원·장소 선택 양식이 기존 연결과 일치한다. 신청하지 않고 기존 예약 연결 유지, 2027-01-02 재확인. |
+
+새로 검증된 경로 변경이나 새로 확정된 주소 불일치·끊어진 링크는 없었다. 운영 코드·업체 데이터는 유지하고 조사 결과·실패 원인·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-12-01
 
 기준 main: `98a0062bb001ce6c8f2d06a266a99900f0ef1c96`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 7곳·기존 연결 3곳을 점검하고, 조사 중 같은 주소의 상호 충돌이 발견된 부뚜막 타오디엔을 추가 보류 기록했다.
