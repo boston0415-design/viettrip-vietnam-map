@@ -1,5 +1,18 @@
 # 예약 경로 점검 기록
 
+## 2026-12-03
+
+기준 main: `84dffdffc7c917fbf5efa3a25c4e96c8ed94644d`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 예정인 미연결 3곳과 기존 문의 경로 1곳을 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| 돈탐 - Dontam Thảo Điền (44 Nguyễn Cừ) | [후보 Instagram](https://www.instagram.com/dontamtaodien/)을 읽지 못했다. 지역 목록의 주소·전화·예약 권유만으로 운영자가 게시한 현재 예약 안내를 검증할 수 없어 기존 보류 유지. 제3자 번호나 번호에서 만든 Zalo·WhatsApp 경로를 추가하지 않았다. 2026-12-17 재확인. |
+| RaRa Massage - 라라 마사지 (21–23 Hưng Phước 2) | [호텔 공식 서비스 페이지](https://thestarhotel.com.vn/services/rara-massage-and-beauty/)와 [별도 사이트 후보](https://rarabeauty.com.vn/)는 이번 공개 열람에서도 접근 실패(HTTP 503). 체험단의 예약 전화·카카오 ID는 운영자 원문 안내와 대조하지 못해 채택하지 않았다. 호텔 객실 예약으로 대체하지 않고 보류, 2026-12-17 재확인. |
+| Red Bison Grill (56 Phó Đức Chính) | [브랜드 소개 후보](https://redbisongrill.my.canva.site/)는 Reservation 0901162860을 표시한다. 그러나 [브랜드 Linktree](https://linktr.ee/redbisongrill)가 연결한 [다른 Canva 페이지](https://theironbanksaigon.my.canva.site/website-red-bison-grill-sai-gon-i-m)의 공개 초기 HTML에는 Reservation 0996 655 188과 tel:0901162860이 함께 남아 있다. [Facebook](https://www.facebook.com/redbisongrill)도 접근 실패로 기존 번호 충돌을 해소하지 못했다. 새 문제로 중복 보고하거나 임의 번호를 고르지 않고 보류, 2026-12-17 재확인. |
+| Mắm Restaurant - Hidden Vietnamese Flavors (72 Nguyễn Thiện Thuật) | [공식 연락 페이지](https://www.mamrestaurant.com/pages/lien-he)의 주소·0938881618 및 [홈페이지](https://www.mamrestaurant.com/) GỌI ĐẶT BÀN 버튼의 tel:0938881618이 기존 문의 전화와 일치한다. 일반 문의 양식을 직접 예약으로 표시하지 않고 기존 전화 문의 연결 유지, 2027-01-03 재확인. |
+
+새로 검증된 경로 변경이나 새로 확정된 주소 불일치·끊어진 링크는 없었다. 운영 코드·업체 데이터는 유지하고 조사 결과·실패 원인·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-12-02
 
 기준 main: `74c2ec60ba7a8bc4b436093f4bb2feb9ae675238`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 예정인 미연결 9곳과 기존 연결 2곳을 순환 점검했다.
