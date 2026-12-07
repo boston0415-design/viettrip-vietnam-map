@@ -1,5 +1,21 @@
 # 예약 경로 점검 기록
 
+## 2026-12-07
+
+기준 main: `59f32190820b0d3acfb48eca3a616f615b19f39f`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 7곳과 기존 경로 5곳을 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| 배베식당 (182 Dương Đình Nghệ) | [지역 업체 목록](https://www.ekoreatown.net/home/b/korearestaurant/3127)은 주소·전화·배달 가능 여부를 안내하지만 운영자가 직접 게시한 현재 좌석 예약 경로는 확인하지 못했다. 제3자 번호·대행 예약은 연결하지 않고 보류, 2026-12-21 재확인. |
+| 하나이발관 (108 Thăng Long), 112 Thăng Long (파티) | 여행·중개 소개의 예약 안내만 확인됐다. 업소가 지정한 공식 채널인지 검증하지 못한 대행 카카오톡·한국 전화는 추가하지 않고 두 곳 보류, 2026-12-21 재확인. |
+| 고향이발관 본점 (16–18 Hậu Giang) | 지역 목록이 제시한 [웹사이트 후보](https://quehuongbarbershop.vercel.app/)는 읽을 수 있는 공개 본문이 없었다. 운영자의 사이트 지정·등록 지점 예약 안내를 확인하지 못해 보류. 다른 고향이발관 지점 번호는 제외, 2026-12-21 재확인. |
+| 배트맨이발소 (41 Hưng Gia 2), MANONG (40 Hưng Gia 4), 헤어소울 (R2-32 Lý Long Tường) | 배트맨은 여행·중개 안내와 영상 소개의 예약 후보, MANONG·헤어소울은 업체·지역 목록의 번호를 찾았으나 운영자 직접 게시 경로와 대조하지 못했다. 번호로 Zalo·Messenger URL을 만들지 않고 세 곳 보류, 2026-12-21 재확인. |
+| 로이스치과 (155 Phạm Thái Bường) | [기존 공식 상담 출처](https://roycedental-vn.com/Onlineconsultation)를 공개 열람하지 못해 현재 상담 전화·양식을 재검증하지 못했다. 접근 오류만으로 기존 번호 폐기를 단정하거나 다른 번호로 바꾸지 않았다. 기존 연결·확인일 유지, 2026-12-14 재확인. |
+| PAPI Saigon (123 Lê Lợi), CINÉ Saigon (148 Cống Quỳnh) | [PAPI Instagram](https://www.instagram.com/papi.sgn/)·[Facebook](https://www.facebook.com/p/PAPI-61584855027300/) 및 [CINÉ Instagram](https://www.instagram.com/cine.sgn/) 모두 공개 본문 열람 실패. 현 예약 안내 전체는 미확인이며 기존 경로·확인일 유지, 2026-12-21 재확인. |
+| Opera, Square One (Park Hyatt Saigon) | [Opera 공식 안내](https://www.parkhyattsaigonrestaurants.com/opera)·[Square One 공식 안내](https://www.parkhyattsaigonrestaurants.com/square-one)의 Reserve Now는 각각 기존 TableCheck 지점 목적지로 연결된다. 두 도착 화면에서 상호·인원·날짜·시간 선택 초기 화면을 대조했다. 실제 잔여석·전체 예약 조건·신청 완료는 확인하지 않았으며 기존 연결 유지, 2027-01-07 재확인. |
+
+새로 검증된 경로 변경이나 새로 확정된 주소 불일치·끊어진 링크는 없었다. 운영 코드·업체 데이터는 유지하고 조사 결과·실패 원인·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-12-06
 
 기준 main: `dfaecd70805d01416634f90abb0381f9bdb6f0a9`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 7곳과 기존 문의 경로 3곳을 점검했다. 골든로터스의 동적 양식은 더 최근인 12월 4일 기록의 12월 18일 재확인 일정을 유지했다.
