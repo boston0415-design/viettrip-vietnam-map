@@ -1,5 +1,17 @@
 # 예약 경로 점검 기록
 
+## 2026-12-09
+
+기준 main: `b75ada44ba229b53acbedf86f1745a2079629710`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 미연결 업체는 최근 기록의 재확인일이 아직 도래하지 않아 보류 일정을 유지하고, 오늘 재확인 예정인 기존 경로 3곳을 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Sushi Hokkaido Sachi (139 A–B Nguyễn Trãi) | [공식 지점 목록](https://sushihokkaidosachi.com.vn/en/location/)의 주소와 [예약 화면](https://sushihokkaidosachi.com.vn/en/reservation/)의 Ho Chi Minh · Nguyen Trai, 이름·전화·인원·날짜·시간 항목을 대조했다. 기존 양식 연결 유지, 2027-01-09 재확인. 신청·잔여석·확정 여부는 확인하지 않았다. |
+| Yakiniku Yazawa Saigon (219 Điện Biên Phủ) | [공식 사이트](https://yazawameat.vn/vi/)의 지점 주소 및 ĐẶT BÀN ONLINE이 연결하는 기존 [TableCheck](https://www.tablecheck.com/ja/yazawa-saigon/reserve/landing)를 확인했다. 도착 화면의 상호·인원·날짜·시간과 지각·당일 확인 전화 안내를 대조했다. 기존 연결 유지, 2027-01-09 재확인. 예약 진행·잔여석 조회는 하지 않았다. |
+| 라 브라세리 (235 Nguyễn Văn Cừ, 호텔 2층) | [호텔 공식 식당 페이지](https://hotelnikkosaigon.com.vn/dining/la-brasserie-restaurant/)의 지점·층수, 식당 전용 +84 28 3929 5520 및 기존 Zalo 목적지가 유지된다. 식당 전화와 객실 대표 예약을 구분했다. Zalo 목적지의 도구 열람은 실패하여 내부 화면·실제 대화 가능 여부는 미확인. 기존 연결 유지, 2027-01-09 재확인. |
+
+새로 검증된 경로 변경이나 새로 확정된 주소 불일치·끊어진 링크는 없었다. 운영 코드·업체 데이터·기존 확인일은 유지하고 점검 기록만 갱신했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-12-08
 
 기준 main: `0d80a65ec3ff9153bbb76a27bd0677ef278fb27b`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 예정인 미연결 2곳과 기존 경로 2곳을 점검했다. 아일라스파·템플리프는 더 최근 기록의 12월 26일·1월 4일 재확인 일정을 유지했다.
