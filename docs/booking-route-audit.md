@@ -1,5 +1,20 @@
 # 예약 경로 점검 기록
 
+## 2026-12-11
+
+기준 main: `20bf8d05cc50705e7decf8a46a26051aceef9483`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 1곳과 기존 경로 7곳(12월 10일 예정 호텔 3곳 포함)을 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Miyakoyaお好み焼き本舗 みやこ屋 (등록 8/6 Lê Thánh Tôn) | [브랜드 공식 지점 안내](https://sple.jp/miyakoya/info.html)는 여전히 8/11 LE THANH TON을 게시한다. 제3자 목록의 이전 표기만으로 등록 8/6과 현재 운영 관계를 확정하지 않았다. [Instagram](https://www.instagram.com/miyakoya.hiramatsu.92/)·[Facebook](https://www.facebook.com/Miyakoya-Ho-Chi-Minh-1547373408841100/)은 열람 실패. 이미 기록한 주소 불일치 보류를 유지하고 예약 연결·등록 주소를 수정하지 않았다. 2026-12-25 또는 등록 정보 변경 시 재확인. |
+| 냐 항 응온 (160 Pasteur) | [공식 사이트](https://nhahangngon.com.vn/)는 해당 지점의 Gọi Đặt Bàn Ngay 번호 028 3827 7131을 유지한다. 공개 본문에서 실제 날짜·시간·인원 신청 양식은 확인되지 않아 기존 전화 예약 문의를 유지했다. 다른 지점 번호와 예약 성공 안내 텍스트만으로 직접 예약을 추가하지 않았다. 2027-01-11 재확인. |
+| 벱메인 1·2 (136/9 Lê Thánh Tôn, 165/50 Nguyễn Thái Bình) | [공식 홈페이지 예약 안내](https://bep.mein.vn/)의 각 지점 Messenger 및 공통 예약 전화 +84 28 2211 1119가 유지된다. [연락 페이지](https://bep.mein.vn/contact/)도 두 주소를 확인하며 2호점 일반 Dining 번호는 별도로 표시한다. 예약 안내의 기존 공통 번호를 임의 교체하지 않았다. Messenger 내부는 열람 실패. 공식 홈페이지가 게시한 [카카오 경유 경로](https://bep.mein.vn/kakao)는 [벱메인(메인그룹) 채널](https://pf.kakao.com/_IxjTyG)로 이동하지만 공개 본문·예약 문의 안내를 열람하지 못했다. 채널 존재만으로 예약 경로를 추가하지 않고 카카오 후보는 2026-12-25 재확인. 기존 연결은 유지, 2027-01-11 재확인. |
+| MIUMIU SPA 2 (2B Chu Mạnh Trinh) | [공식 사이트](https://miumiuspa.com/)의 주소·028.6680.2652와 Booking Via Whatsapp의 Miumiu 2 목적지 `https://wa.me/84971769659`, 공통 Facebook이 기존 연결과 같다. 다른 지점 번호를 섞지 않고 기존 연결 유지, 2027-01-11 재확인. 앱 내부·실제 예약 가능 시간은 확인하지 않았다. |
+| Wink Saigon Centre (75 Nguyễn Bỉnh Khiêm) | [Wink 지점 안내](https://wink-hotels.com/hotel/wink-hotel-saigon-centre/)와 기존 [Hyatt 지점 화면](https://www.hyatt.com/unscripted-by-hyatt/en-US/vn100-wink-saigon-centre)의 상호·주소를 대조했다. Wink의 객실·날짜 예약 진입점은 유지되지만 Hyatt 공개 텍스트만으로 동적 예약 위젯 전체를 재검증하지 못했다. 기존 목적지·확인일 유지, 2026-12-25 재확인. |
+| 뉴월드 사이공 호텔 (76 Lê Lai), 베이 호텔 호치민 (7 Ngô Văn Năm) | [뉴월드 공식 사이트](https://saigon.newworldhotels.com/en/)의 BOOK NOW 및 [지점 주소](https://saigon.newworldhotels.com/en/location/), [베이 호텔 공식 사이트](https://www.bayhotelhcm.com/)의 주소·체크인/체크아웃·성인/어린이 인원·CHECK AVAILABILITY를 확인했다. 기존 공식 진입점 유지, 2027-01-11 재확인. 실제 객실 재고·최종 예약 조건·결제는 확인하지 않았다. |
+
+새로 검증된 경로 변경이나 새로 확정된 주소 불일치·끊어진 링크는 없었다. 운영 코드·업체 데이터·기존 확인일은 유지하고 결과·미확인 사유·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-12-09
 
 기준 main: `b75ada44ba229b53acbedf86f1745a2079629710`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 미연결 업체는 최근 기록의 재확인일이 아직 도래하지 않아 보류 일정을 유지하고, 오늘 재확인 예정인 기존 경로 3곳을 점검했다.
