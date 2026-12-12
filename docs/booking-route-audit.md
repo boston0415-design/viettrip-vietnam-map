@@ -1,5 +1,24 @@
 # 예약 경로 점검 기록
 
+## 2026-12-12
+
+기준 main: `a44b842611af614ca5dfa39c0cb7f33f9e97c03b`. 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 14곳과 기존 경로 5곳을 점검했다. 부뚜막 타오디엔은 더 최근인 12월 8일 기록의 12월 22일 일정을 유지했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Uraetei (545 Trần Hưng Đạo) | [공식 사이트](https://www.uraetei-yakiniku.com.vn/)와 [공식 Facebook](https://www.facebook.com/uraeteiBBQJapan)은 열람 실패. 제3자 목록·이용자 게시물의 공통 예약 번호를 현재 운영자 원문으로 대조하지 못해 추가하지 않았다. 보류, 2026-12-26 재확인. |
+| 더 챔버 (21 Nguyễn Như Uyên), Gardenia (CT5 Trần Văn Lai) | 챔버는 지역 목록·광고 제휴 글, Gardenia는 지역 식당 목록·사업자 자료만 확인됐다. 광고·대행 카카오톡이나 제3자 일반 번호를 운영자 예약 채널로 채택하지 않고 두 곳 보류, 2026-12-26 재확인. |
+| 이가철판, 가마솥, 새우공장, 남매식당 (하노이) | 여행 후기·지역 업체 목록·배달 소개·사업자 자료 위주이며 운영자 직접 예약 안내를 확인하지 못했다. 새우공장 CT4 사업자 자료의 잘린 전화는 추측하지 않았고 한국 동명 업체는 제외했다. 네 곳 보류, 2026-12-26 재확인. |
+| 꾹각꽌 (10 Đặng Tất), Tib (187 Ter Hai Bà Trưng) | [꾹각꽌 공식 길 안내](https://cucgachquan.com/vi/an-bua-com-nha/duong-den-cuc-gach-quan.html)는 구형 전화 표기이며 [Chọn bàn](https://cucgachquan.com/vi/mam-com-gia-dinh-viet-nam/chon-ban.html)은 좌석 소개만 있다. 현재 예약 전화·신청 양식을 확정하지 못했다. [Tib 공식 연락 페이지](https://www.tib-huerestaurant.com.vn/lien-he/)는 열람 실패. 두 곳 보류, 2026-12-26 재확인. |
+| 행님아 푸미흥·빈홈, 보배반점 (S36 Sky Garden 1), 바다마트, Quán 79 (44 Đề Thám) | 지점 방문기·지역 목록·배달 소개의 번호는 운영자 직접 예약 안내로 대조하지 못했다. [보배반점 공식 해외 목록](https://bobaebanjum.co.kr/store/foreign_find.php)에도 등록 지점의 예약 연락처를 확인하지 못했으며 본사 가맹 문의는 제외했다. 다섯 곳 보류, 2026-12-26 재확인. |
+| 포한푹 (19 Ngô Gia Tự) | [기존 공식 Facebook](https://www.facebook.com/phohanhphuc/)과 제3자 목록이 제시한 [웹사이트 후보](https://phohanhphuc.com/)는 공개 열람 실패. 제3자 식당 목록의 전화·예약 표기를 공식 변경으로 간주하지 않고 기존 연결·확인일 유지, 2026-12-26 재확인. |
+| MZ Club (56 Bùi Thị Xuân) | [기존 예약·연락 화면](https://mzentertainment.vn/lien-he)은 검색 도구 열람 실패. 일반 HTTP 본문에서는 지점 주소와 예약 이름·전화·인원·날짜·시간 항목 및 확정 연락 요청을 확인했다. 초기 제출 버튼은 비활성 상태이며 전체 양식 동작·접수 가능 여부는 재검증하지 않았다. 검색의 [공식 홈페이지](https://mzentertainment.vn/index.php)도 같은 지점·ĐẶT BÀN을 유지한다. 기존 연결·확인일 유지, 2026-12-26 재확인. |
+| 사이공 프린세스 | [공식 달력](https://www.saigonprincess.com.vn/calendar)과 [연락 안내](https://www.saigonprincess.com.vn/contact)의 승선 장소 05 Nguyễn Tất Thành와 예약 문의가 유지된다. 공개 달력의 날짜·잔여석은 여전히 동적 템플릿이므로 매진·예약 가능 여부를 단정하지 않았다. 기존 연결·확인일 유지, 2026-12-26 재확인. |
+| Another Bake Shop (25/27 Nguyễn Bỉnh Khiêm) | [기존 Facebook](https://www.facebook.com/another.sgbakeshop/)과 [Instagram 후보](https://www.instagram.com/another.bakeshop/)의 운영자 게시 내용을 열람하지 못했다. 제3자 목록마다 전화가 달라 기존 공식 주문 문의를 교체할 근거가 부족하다. 기존 연결·확인일 유지, 2026-12-26 재확인. |
+| 오니스시 하노이 (21 Ngõ 39 Đình Thôn) | [기존 Facebook](https://www.facebook.com/onisushihanoi/)과 [카카오 오픈채팅](https://open.kakao.com/o/gxpspU3b)은 공개 열람 실패. 접근 오류만으로 폐업·채널 폐기라고 판단하거나 다른 업소 번호를 연결하지 않았다. 기존 연결·확인일 유지, 2026-12-26 재확인. |
+
+새로 검증된 경로 변경이나 새로 확정된 주소 불일치·끊어진 링크는 없었다. 운영 코드·업체 데이터는 유지하고 조사 결과·실패 원인·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-12-11
 
 기준 main: `20bf8d05cc50705e7decf8a46a26051aceef9483`. 현재 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 1곳과 기존 경로 7곳(12월 10일 예정 호텔 3곳 포함)을 점검했다.
