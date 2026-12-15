@@ -1,5 +1,21 @@
 # 예약 경로 점검 기록
 
+## 2026-12-15
+
+기준 main: `155e632045076f7706317c2f46040cc60843dd00`. 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 7곳과 기존 경로 5곳을 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Dong Pho Restaurant (57 Hồ Xuân Hương), Onsi Spa | [Dong Pho 공식 연락 페이지](https://www.dongphorest.vn/contact-1)는 등록 주소·일반 전화·이메일을 유지하지만 운영자의 예약 접수 안내는 확인하지 못했다. [Onsi 공식 사이트](https://onsispa.com/)의 6/30 Nguyễn Thiện Thuật와 등록 08의 기존 주소 차이는 유지된다. 두 곳 보류, 2026-12-29 또는 등록 정보 변경 시 재확인. |
+| 꽌 94 게요리 전문점 (94 Đinh Tiên Hoàng), 1군 맛찬들 (6–8 Tôn Thất Tùng) | Quán 94는 제3자 목록의 예약 가능·불가 표기가 엇갈리며 운영자 직접 안내는 미확인. 84번지 동명 업소는 제외했다. [맛찬들 Facebook 후보](https://www.facebook.com/Matchandeulbbq.hcm)·웹사이트는 열람 실패. 제3자 목록의 상이한 번호로 연결하지 않고 두 곳 보류, 2026-12-29 재확인. |
+| Pearl 93 KTV, 넘버원 KTV, 서울 불고기 | KTV 두 곳은 중개·광고 목록 외에 등록 지점과 운영자 지정 예약 채널을 대조할 근거가 부족하다. [서울 불고기 사이트 후보](https://seoulbulgoginhatrang.lovable.app/)의 34 Trần Quang Khải·예약 전화는 유지되나 업소가 지정한 사이트인지 확인하지 못했고 연결된 Instagram은 열람 실패. 세 곳 보류, 2026-12-29 재확인. |
+| NJ184 (184 Trần Hưng Đạo) | [공식 연락 페이지](https://nj184barbershop.com/lien-he)·홈페이지 직접 열람은 실패. 검색에 보존된 공식 본문은 동일 주소와 기존 0708 999 184를 Đặt lịch로 유지한다. 현재 사이트·외부 채널 전체는 재검증하지 못했으며 일반 번호로 교체하거나 접속 실패를 폐업·끊어진 링크로 단정하지 않았다. 기존 연결·확인일 유지, 2026-12-22 재확인. |
+| 삼원정 (Mỹ Đình) | [공식 홈페이지](https://samwonjung.vn/home)의 Booking → My Dinh가 기존 [inline 지점](https://inline.app/booking/samwonjung/mydinh)으로 연결되고 [연락 안내](https://samwonjung.vn/contact)의 지점·한국어/VN·EN 전화가 유지된다. inline 공개 텍스트는 양식 본문을 반환하지 않아 날짜·인원·조건 전체는 재검증하지 못했다. 기존 연결·확인일 유지, 2026-12-29 재확인. |
+| FOREMOST Bakery (CT6 Mỹ Đình Sông Đà) | [공식 연락·주문 안내](https://www.foremostbakery.com/lien-he/)에서 CT6 1층, 케이크 상담·주문 안내 및 기존 주문 전화 024 6689 9776을 대조했다. 같은 페이지의 운영자 게시 Zalo 목적지 `https://zalo.me/0964446362`를 원문 HTML에서도 확인해 주문 문의에 추가했다. 번호로 URL을 생성하지 않았다. 기존 전화·Facebook을 보존하고 공통 브랜드 채널에 CT6 지점·케이크·수량·수령일을 알리고 확정 답변을 확인하도록 안내했다. Zalo 내부 화면은 열람 실패하여 계정 내부·실제 대화/접수 가능 여부는 미확인. 기존 Facebook을 짧은 공유 URL로 교체하지 않았다. 2027-01-15 재확인. |
+| 갈비로만 (20 Trần Văn Lai), Cua Nghị Nguyễn 2 (150A Lý Thái Tổ) | [갈비로만 공식 Facebook](https://www.facebook.com/galbiroman20tt4tvl/)과 [Cua Nghị Nguyễn 공식 Facebook](https://www.facebook.com/p/Cua-Ngh%E1%BB%8B-Nguy%E1%BB%85n-100075508165326/)은 공개 열람 실패. 운영자의 현행 예약 안내를 재검증하지 못해 기존 연결·확인일 유지, 2026-12-29 재확인. |
+
+새로 검증한 FOREMOST 주문 문의 채널만 추가하고 나머지 운영 기능·업체 데이터는 보존했다. 새로 확정된 주소 불일치·끊어진 링크는 없다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
+
 ## 2026-12-14
 
 기준 main: `bbf7223c306f78d5972c420804a7ed27b8999eef`. 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 7곳과 기존 경로 4곳을 점검했다.

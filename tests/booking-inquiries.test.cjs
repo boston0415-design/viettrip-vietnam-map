@@ -172,10 +172,12 @@ async function check(mobile){
     assert.equal(blossom.channels[2].display,'+84 28 2210 3280');
     const foremost=VERIFIED_BUSINESS_CONTACTS.find(p=>p.id==='7576a9e9-d3c0-48c8-849b-9306dda2079c');
     assert(foremost,'FOREMOST official cake order inquiry');
-    assert.equal(foremost.verifiedOn,'2026-11-15');
-    assert.equal(foremost.sourceUrl,'https://www.foremostbakery.com/');
-    assert.deepEqual(foremost.channels.map(c=>[c.kind,c.url]),[['facebook','https://www.facebook.com/foremostbakery/'],['phone','tel:+842466899776']]);
+    assert.equal(foremost.verifiedOn,'2026-12-15');
+    assert.equal(foremost.sourceUrl,'https://www.foremostbakery.com/lien-he/');
+    assert.deepEqual(foremost.channels.map(c=>[c.kind,c.url]),[['facebook','https://www.facebook.com/foremostbakery/'],['phone','tel:+842466899776'],['zalo','https://zalo.me/0964446362']]);
     assert(foremost.note.includes('CT6 Mỹ Đình Sông Đà'));
+    assert(foremost.note.includes('브랜드 공통 전화·Facebook·Zalo'));
+    assert(foremost.note.includes('주문 확정은 매장 답변을 확인'));
     const royce=VERIFIED_BUSINESS_CONTACTS.find(p=>p.id==='bad22e55-f097-4202-beb2-f2aa82893110');
     assert(royce,'Royce Dental official appointment inquiry');
     assert.equal(royce.verifiedOn,'2026-10-04');
@@ -282,6 +284,15 @@ async function check(mobile){
       }else assert(!link.querySelector('strong').textContent.includes('예약하기'));
       if(entry.channels[i].kind==='phone')assert(!link.target);
       else {assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer')}
+      if(entry.id==='7576a9e9-d3c0-48c8-849b-9306dda2079c' && entry.channels[i].kind==='zalo'){
+        assert.equal(link.querySelector('strong').textContent,'Zalo로 문의');
+        link.addEventListener('click',event=>event.preventDefault(),{once:true});
+        link.click();await pause();
+        assert(dialog.open,'opening the official Zalo link preserves the inquiry screen');
+        assert.equal(w.location.href,url);
+        assert.equal(w.history.state.viettripPanelBack.depth,depth+1);
+        assert.equal(run('state.selected'),entry.id);
+      }
     }
     assert.equal(dialog.querySelector('#bookingInquirySource').href,entry.sourceUrl);
     assert(dialog.querySelector('#bookingInquiryChecked').textContent.includes(entry.verifiedOn));
