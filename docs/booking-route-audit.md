@@ -16,6 +16,8 @@
 
 새로 검증한 FOREMOST 주문 문의 채널만 추가하고 나머지 운영 기능·업체 데이터는 보존했다. 새로 확정된 주소 불일치·끊어진 링크는 없다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제를 하지 않았다.
 
+검증: 로컬 `booking-inquiries.test.cjs`(모바일/데스크톱 분기, 새 Zalo 링크·문의 화면 유지·뒤로가기 포함), `booking-links.test.cjs`, Pages 빌드·diff 검사는 통과했다. 커밋 `9ac0fdd9bd317a616017feab0a50914e1469a063`의 Cloudflare 배포와 운영 HTML/예약 JS 바이트 대조, production-assets 검사는 성공했다. 다만 [GitHub 전체 테스트](https://github.com/boston0415-design/viettrip-vietnam-map/actions/runs/49437007386/job/152176477836)는 ubuntu-26.04 실행기에서 기존 Playwright 1.55.0이 Chromium을 지원하지 않아 브라우저 설치 단계에서 실패했고 전체 회귀 검사는 실행되지 않았다. 예약 테스트 실패로 단정하지 않으며 전체 CI 통과·실제 브라우저 검증 완료라고 보고하지 않는다. 이번 예약 경로 변경 범위 밖인 CI 실행기·의존성 설정은 수정하지 않았다.
+
 ## 2026-12-14
 
 기준 main: `bbf7223c306f78d5972c420804a7ed27b8999eef`. 공개 업체 170곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 7곳과 기존 경로 4곳을 점검했다.
