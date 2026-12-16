@@ -80,6 +80,23 @@ function setMapLoadState(mode,title,text=''){
   retry.style.display=mode==='error'?'inline-flex':'none';
 }
 
+// Some Google billing failures show a provider warning but do not call gm_authFailure.
+// Observe only the map container; preserve Google's own warning and attribution.
+function watchGoogleMapWarning(mapEl){
+  const pattern=/Google 지도를 제대로 로드할 수 없습니다|Google Maps correctly|Không thể tải Google Maps đúng cách|for development purposes only/i;
+  const isWarning=node=>node && pattern.test(node.textContent||'');
+  if(isWarning(mapEl)){window.gm_authFailure();return;}
+  if(typeof MutationObserver!=='function')return;
+  const observer=new MutationObserver(records=>{
+    if(googleAuthorizationFailed){observer.disconnect();return;}
+    for(const record of records){
+      const nodes=record.type==='characterData'?[record.target]:record.addedNodes;
+      if(Array.from(nodes).some(isWarning)){window.gm_authFailure();observer.disconnect();return;}
+    }
+  });
+  observer.observe(mapEl,{childList:true,subtree:true,characterData:true});
+}
+
 function removeGoogleLoaderScripts(){
   document.querySelectorAll('script[data-viettrip-google-loader="1"]').forEach(s=>s.remove());
 }
@@ -269,6 +286,7 @@ function initMap(){
   }
   const mapEl=$('#map');
   if(!mapEl)throw new Error('지도 영역을 찾지 못했습니다.');
+  watchGoogleMapWarning(mapEl);
   state.map=new google.maps.Map(mapEl,{center:CITY_DATA.hcmc.center,zoom:CITY_DATA.hcmc.zoom,mapTypeControl:false,streetViewControl:false,fullscreenControl:false,zoomControl:false,gestureHandling:'greedy',scrollwheel:true,isFractionalZoomEnabled:true});
   // Zoom changes also fire during search camera animations. Only a deliberate
   // map drag dismisses transient cards; the selected detail sheet stays open.
