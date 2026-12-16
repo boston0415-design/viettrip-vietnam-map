@@ -25,7 +25,7 @@
     if(activeSearch===kind)return;
     activeSearch=kind;
     document.querySelector('.content')?.classList.add('searchActive');
-    if(kind==='ai')window.PlaceSearch?.dismiss();else{window.AIMapSearch?.close();window.ChatDock?.close();}
+    if(kind==='ai')window.PlaceSearch?.dismiss();else{window.AIMapSearch?.close({cancelPending:true});window.ChatDock?.close();}
     // Close the old view without resetting its filters, places or reviews.
     window.BodySheetDrag?.cancel(el('businessSide'));
     closeMobileBusinessList();window.ListLayout?.setCollapsed(true);
@@ -37,7 +37,7 @@
     if(activeSearch!==kind)return;
     activeSearch=null;document.querySelector('.content')?.classList.remove('searchActive');syncNearby();
   }
-  function dismissSearch(){window.AIMapSearch?.close();window.PlaceSearch?.dismiss();}
+  function dismissSearch(){window.AIMapSearch?.close({cancelPending:true});window.PlaceSearch?.dismiss();}
   function onSelection(){dismissSearch();if(!opening)browse=null;}
   function onDetailClosed(){if(!closing)browse=null;}
   function openBusiness(id,source='list'){

@@ -221,7 +221,7 @@
   function show(){window.MapUX?.beginSearch('ai');panel.hidden=false;input.setAttribute('aria-expanded','true');fitPanel();}
   function syncInput(){send.disabled=!!controller||input.value.trim().length<2;if(clear)clear.hidden=!input.value;}
   function cancel(){revision++;controller?.abort();hoursController?.abort();googleController?.abort();window.AIResultActions?.cancel();window.AIMapAnswer?.cancel();controller=null;hoursController=null;googleController=null;syncInput();form.removeAttribute('aria-busy');}
-  function close(){panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');if(document.body.classList.contains('chatExpanded')&&byId('aiTab')?.getAttribute('aria-selected')==='true')window.ChatDock?.close();}
+  function close(options={}){if(options.cancelPending&&controller){cancel();last=null;reset();status.textContent='다른 검색으로 이동하여 질문이 중단됐어요. 다시 질문할 수 있어요.';}panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');if(document.body.classList.contains('chatExpanded')&&byId('aiTab')?.getAttribute('aria-selected')==='true')window.ChatDock?.close();}
   function reopen(){show();}
   function newQuestion(){window.MapSearchTrail?.exit();window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();show();input.focus();}
   function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection()});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
@@ -470,7 +470,7 @@
   }
   input.addEventListener('focus',()=>{window.PlaceSearch?.dismiss();show();});
   input.addEventListener('input',()=>{cancel();last=null;reset();show();});
-  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();form.requestSubmit();}if(event.key==='Escape'){event.preventDefault();close();input.blur();}});
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();form.requestSubmit();}if(event.key==='Escape'){event.preventDefault();close({cancelPending:true});input.blur();}});
   examples.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;cancel();last=null;input.value=button.dataset.question||button.textContent;syncInput();form.requestSubmit();});
   clear?.addEventListener('click',newQuestion);
   byId('aiMapClose').addEventListener('click',newQuestion);
