@@ -450,6 +450,7 @@ const server=http.createServer((req,res)=>{
    const nearbyHeight=await page.locator('#nearbyResults').evaluate(n=>n.getBoundingClientRect().height);
    assert(nearbyHeight<=166,'nearby defaults to one readable card row and direct controls');
    assert(await page.locator('#nearbyResultsRadius').isVisible());
+   assert(await page.locator('.nearbyResultCard').evaluateAll(cards=>cards.every(card=>card.querySelector('strong').getBoundingClientRect().top-card.getBoundingClientRect().top<16)),'long benefits cannot push neighboring titles below the fold');
    assert(await page.locator('#nearbyAllResults').isVisible());
    assert(await page.locator('#nearbyResultsClear').isVisible());
    assert(!await page.locator('.mapRegisterAction').isVisible(),'register cannot cover nearby cards');

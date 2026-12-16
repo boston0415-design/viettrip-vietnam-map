@@ -373,3 +373,10 @@ body.cleanMap .nearbyResults .nearbyResultCard>span{margin-top:2px}
 body.cleanMap .mapwrap:has(#nearbyResults:not([hidden]),#nearbyReopen:not([hidden])) .mapRegisterAction{display:none!important}
 @media(max-width:360px){body.cleanMap .nearbyResultsMeta small{display:none}body.cleanMap .nearbyResultsMeta select{margin-right:auto}}
 @media(max-height:440px){body.cleanMap .nearbyResults:not(.isCollapsed){height:142px}}
+
+/* A long benefit or venue name must never push every nearby card's title below the fold. */
+body.cleanMap .nearbyResults:not(.nearbyTall) .nearbyResultCards{align-items:flex-start}
+body.cleanMap .nearbyResults .nearbyResultCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:70px}
+body.cleanMap .nearbyResults .nearbyResultCard>strong,
+body.cleanMap .nearbyResults .nearbyResultCard>span{max-width:100%}
+body.cleanMap .nearbyResults:not(.nearbyTall) .nearbyResultCard .uxBenefit{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
