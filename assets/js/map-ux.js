@@ -101,6 +101,7 @@
     const note=el('nearbyResultsNote');note.textContent=`직선거리순${all.length>30?' · 30곳 표시':''}`;
     // A user may choose another sort in the full list. Describe the actual order.
     if(state.sort!=='distance')note.textContent=`등록업소${all.length>30?' · 30곳 표시':''}`;
+    if(origin.kind==='current'&&Number.isFinite(origin.accuracy))note.textContent+=' · 위치 오차 ±'+window.NearbyBusinesses.distanceLabel(origin.accuracy);
     const html=shown.length?shown.map(p=>{
       const meta=info(p),distance=Number.isFinite(p.distanceMeters)?window.NearbyBusinesses.distanceLabel(p.distanceMeters):'';
       return `<button type="button" class="nearbyResultCard${p.memberBenefit?' hasBenefit':''}" data-nearby-business="${esc(p.id)}"><strong>${esc(p.name)}</strong><span>${esc(meta.category)}${distance?' · 직선 '+esc(distance):''}</span><span>${esc(meta.score)}</span>${benefit(p)}</button>`;

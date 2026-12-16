@@ -8,7 +8,7 @@ const tick=()=>new Promise(r=>setTimeout(r,10));
  w.googlePhotoRequest=(svc,method,req)=>method==='getDetails'?Promise.resolve({name:'Sunrise Cityview',place_id:req.placeId,formatted_address:'호치민',geometry:{location:{lat:10.746,lng:106.701}}}):new Promise(resolve=>predictions.push({req,resolve}));
  w.google={maps:{places:{AutocompleteService:class{},PlacesService:class{}},SymbolPath:{CIRCLE:'circle'},Polyline:class{setMap(){}},LatLngBounds:class{extend(){}},importLibrary:async()=>({DirectionsService:class{async route(req){calls.push(req);return {routes:[{legs:[{distance:{value:4000},duration:{value:720},steps:[{instructions:'직진',path:[{lat:10.77,lng:106.69},{lat:10.75,lng:106.7}]}]}]}]}}}})}};
  Object.defineProperty(w.navigator,'geolocation',{value:{getCurrentPosition:(ok,fail)=>fail()}});
- for(const f of ['name-search','route-place-search','destination-line'])w.eval(fs.readFileSync('assets/js/'+f+'.js','utf8'));
+ for(const f of ['name-search','route-place-search','device-location','destination-line'])w.eval(fs.readFileSync('assets/js/'+f+'.js','utf8'));
  w.DestinationLine.open();await tick();const d=w.document,from=d.getElementById('route-origin'),to=d.getElementById('route-destination');assert(!d.querySelector('select'),'no travel mode control');
  const type=(input,text)=>{input.value=text;input.dispatchEvent(new w.Event('input'))},enter=input=>input.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
  type(from,'벤탄시장');enter(from);await tick();assert.equal(calls.length,1,'immediate Enter selects exact origin and calculates');assert.equal(calls[0].origin.lat,10.77);assert(d.body.textContent.includes('4.0km'));assert(!d.body.textContent.includes('자동차'));

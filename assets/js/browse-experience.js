@@ -145,7 +145,7 @@
   const mapNear=el('mapNearbyButton'),mapMenu=el('mapNearbyMenu');
   function openMapNearby(open){mapMenu.hidden=!open;mapNear.setAttribute('aria-expanded',String(open));}
   mapNear.onclick=()=>openMapNearby(mapMenu.hidden);
-  mapMenu.querySelectorAll('[data-nearby-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.nearbyAction!=='nearbyCurrent')openMapNearby(false);el(btn.dataset.nearbyAction).click();});
+  mapMenu.querySelectorAll('[data-nearby-action]').forEach(btn=>btn.onclick=()=>{openMapNearby(false);el(btn.dataset.nearbyAction).click();});
   el('mapNearbyApproximate').onclick=()=>{el('nearbyApproximate').click();openMapNearby(false);};
   const mirrorNear=()=>{
     const source=el('nearbyMessage'),approx=el('nearbyApproximate'),currentButton=el('nearbyCurrent'),status=el('mapNearbyMessage'),choice=el('mapNearbyApproximate'),currentProxy=mapMenu.querySelector('[data-nearby-action="nearbyCurrent"]');

@@ -454,3 +454,18 @@ body.cleanMap:has(#destinationLineHint) :is(.mapRegisterAction,#nearbyResults,#n
  #memberDialog{max-height:calc(100dvh - 18px)!important}
 }
 @media(max-width:360px){body.cleanMap #mapBottomNav button{font-size:10px!important}body.cleanMap #mapBottomNav #memberBarRank{font-size:9px!important;gap:1px!important}body.cleanMap #mapBottomNav #memberBarRank svg{width:10px!important;height:10px!important}}
+
+/* One visible device-location status; the crosshair and nearby search are distinct. */
+body.cleanMap #mapLocationStatus{position:absolute;top:76px;right:65px;z-index:103;box-sizing:border-box;width:min(290px,calc(100% - 84px));background:#fff;border:1px solid #c7d9d3;border-radius:13px;padding:11px;box-shadow:0 5px 20px #17382d2b;color:#28463c}
+body.cleanMap #mapLocationStatus[hidden],body.cleanMap #mapLocationStatus [hidden]{display:none!important}
+body.cleanMap .locationStatusHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+body.cleanMap .locationStatusHead strong{font-size:14px;color:#183a30}
+body.cleanMap #mapLocationStatus [data-location-close]{width:32px;height:32px;min-height:32px;border:0;background:#f0f6f3;border-radius:9px;color:#49675b;font:500 20px system-ui;cursor:pointer}
+body.cleanMap #mapLocationStatus p{margin:7px 0;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+body.cleanMap .locationStatusActions{display:flex;gap:5px;flex-wrap:wrap}
+body.cleanMap .locationStatusActions button{min-height:38px;border:1px solid #d5e3dc;border-radius:8px;background:#f5f9f6;color:#17634d;font:650 12px system-ui,"Malgun Gothic",sans-serif;padding:5px 8px;cursor:pointer}
+body.cleanMap #mapLocationStatus [data-location-use]{background:#17634d;color:#fff;border-color:#17634d}
+body.cleanMap #locBtn[aria-busy="true"]{opacity:.64!important;cursor:wait}
+body.cleanMap:has(#mapLocationStatus:not([hidden])) #mapNearbyMessage{display:none!important}
+@media(max-width:900px){body.cleanMap #mapLocationStatus{top:65px;right:60px;width:min(280px,calc(100% - 72px))}}
+@media(max-height:440px){body.cleanMap #mapLocationStatus{max-height:calc(100% - 80px);overflow:auto}}

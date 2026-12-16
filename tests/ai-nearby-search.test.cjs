@@ -15,7 +15,7 @@ const {JSDOM}=require('jsdom'),read=p=>fs.readFileSync(p,'utf8');
   const dom=new JSDOM(read('index.html'),{url:'https://map.test',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,run=s=>vm.runInContext(s,dom.getInternalVMContext());
   Object.defineProperty(w,'innerWidth',{value:width});w.matchMedia=()=>({matches:width<900});
   for(const f of fs.readdirSync('assets/js').filter(n=>/^0[1-8]-/.test(n)).sort())run(read('assets/js/'+f));
-  for(const f of ['name-search','place-photos','ai-search-insights','ai-query-intent','ai-nearby-search','ai-google-search','ai-map-search','ai-map-answer'])run(read('assets/js/'+f+'.js'));
+  for(const f of ['name-search','place-photos','ai-search-insights','ai-query-intent','device-location','ai-nearby-search','ai-google-search','ai-map-search','ai-map-answer'])run(read('assets/js/'+f+'.js'));
   const fixture={places:[
    {id:'anchor',name:'벤탄시장',category:'market',address:'Ben Thanh, Ho Chi Minh',lat:10.77,lng:106.7},
    {id:'tiny',name:'회원 등록 한 표 식당',category:'restaurant',address:'Ho Chi Minh',lat:10.771,lng:106.7,initialRating:5,memberBenefit:true,tags:['강추업소']},
@@ -46,6 +46,14 @@ const {JSDOM}=require('jsdom'),read=p=>fs.readFileSync(p,'utf8');
   run('state.nearby=null;');
   const multiple=await w.AINearbySearch.resolve({...intent,nearbyReference:{kind:'named',anchor:'지점 카페'}},{places:[{id:'a',name:'지점 카페',category:'cafe',address:'Ho Chi Minh',lat:10.77,lng:106.7},{id:'b',name:'지점 카페',category:'cafe',address:'Ho Chi Minh',lat:10.80,lng:106.7}]});assert.equal(multiple.nearbyOrigin,null);assert.equal(multiple.nearbyOptions.length,2,'ambiguous branches remain a choice');
   let complete;w.google.maps.places.Place.searchByText=()=>new Promise(r=>complete=r);const controller=new w.AbortController();const pending=w.AINearbySearch.resolve({...intent,nearbyReference:{kind:'named',anchor:'새 기준 장소'}},{signal:controller.signal,places:[]});controller.abort();await assert.rejects(pending,e=>e.name==='AbortError');complete({places:[]});
+  // An old or approximate nearby origin must not be reused as live GPS.
+  const liveIntent={...intent,nearbyReference:{kind:'current',radius:1000}};
+  run('state.nearby={kind:"current",name:"기기 추정 위치",lat:21,lng:105,accuracy:2000}');
+  let geoCalls=0;Object.defineProperty(w.navigator,'geolocation',{configurable:true,value:{getCurrentPosition:(ok)=>{geoCalls++;ok({timestamp:Date.now(),coords:{latitude:10.77,longitude:106.7,accuracy:20}});}}});
+  const live=await w.AINearbySearch.resolve(liveIntent,{places:fixture.places});assert.equal(geoCalls,1);assert.equal(live.nearbyOrigin.lat,10.77);
+  Object.defineProperty(w.navigator,'geolocation',{configurable:true,value:{getCurrentPosition:ok=>ok({timestamp:Date.now(),coords:{latitude:21,longitude:105,accuracy:500}})}});
+  const coarse=await w.AINearbySearch.resolve(liveIntent,{places:fixture.places});assert.equal(coarse.nearbyOrigin,null);
+  run('state.nearby=null');
   assert.equal(JSON.stringify(fixture),before);assert.equal(run('JSON.stringify([state.city,state.nearby,state.selected])'),scope,'queries do not change map filters or save an address');
   dom.window.close();
  }

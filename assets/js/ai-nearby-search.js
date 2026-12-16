@@ -61,12 +61,12 @@
       const stay=state.nearby?.kind==='stay'?state.nearby:savedStay();
       if(stay)found=origin(stay,ref,'stay');
     }else if(ref.kind==='current'){
-      if(state.nearby?.kind==='current')found=origin(state.nearby,ref,'current');
-      else if(navigator.geolocation){
-        try{
-          const position=await bounded(new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:5500,maximumAge:60000})),signal,6000);
-          if(position.coords.accuracy<=1000)found=origin({lat:position.coords.latitude,lng:position.coords.longitude,name:'현재 위치'},ref,'current');
-        }catch(error){if(error.name==='AbortError')throw error;}
+      // Explicit current-location requests require a new device fix. A previous
+      // search origin (including a user-confirmed approximate fix) is not live GPS.
+      if(window.DeviceLocation){
+        const result=await window.DeviceLocation.acquire({signal,timeoutMs:8500});
+        if(result.kind==='aborted')throw new DOMException('Cancelled','AbortError');
+        if(result.kind==='precise')found=origin({...result.fix,name:'현재 위치'},ref,'current');
       }
     }else{
       const selected=places.find(p=>p.id===state.selected);

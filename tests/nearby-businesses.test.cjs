@@ -8,18 +8,18 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
   w.localStorage.setItem('viettrip_nearby_stay_v1',JSON.stringify({name:'이전에 지정한 숙소',address:'기억한 주소',lat:10.77,lng:106.7,expiresAt:Date.now()+(mobile?-1000:86400000)}));
   let timerId=0;const timers=new Map();
   w.setTimeout=(fn,delay)=>{timers.set(++timerId,{fn,delay});return timerId};w.clearTimeout=id=>timers.delete(id);
-  w.firePositionDeadline=()=>{const found=[...timers].find(([,t])=>t.delay===10000);assert(found,'position deadline exists');timers.delete(found[0]);found[1].fn()};w.setInterval=()=>0;w.requestAnimationFrame=()=>0;
+  w.fireLocationTimer=delay=>{const found=[...timers].find(([,t])=>t.delay===delay);assert(found,'position timer exists '+delay);timers.delete(found[0]);found[1].fn()};w.firePositionDeadline=()=>w.fireLocationTimer(12000);w.setInterval=()=>0;w.requestAnimationFrame=()=>0;
   w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new w.Event('close'))};
   try{
    for(const name of fs.readdirSync(path.join(root,'assets/js')).filter(n=>/^0[1-8]-/.test(n)).sort())run(read('assets/js/'+name));
    run(read('assets/js/10-runtime-guard.js'));run(read('assets/js/personal-places.js'));
    run(`
     class Bounds{constructor(){this.points=[]}extend(p){this.points.push(p);return this}isEmpty(){return !this.points.length}}
-    class Shape{constructor(o){this.options=o;this.map=o.map;this.events={}}setMap(m){this.map=m}getMap(){return this.map}setOptions(o){Object.assign(this.options,o)}addListener(e,f){this.events[e]=f}}
+    class Shape{constructor(o){this.options=o;this.map=o.map;this.events={}}setMap(m){this.map=m}getMap(){return this.map}setOptions(o){Object.assign(this.options,o)}setPosition(p){this.options.position=p}setCenter(p){this.options.center=p}setRadius(r){this.options.radius=r}addListener(e,f){this.events[e]=f}}
     let searches=[],geoRequests=[],lastBounds=null;const realSmoothFitBounds=smoothFitBounds;
     google={maps:{Circle:Shape,Marker:Shape,LatLngBounds:Bounds,Size:class{},Point:class{},places:{PlacesService:class{findPlaceFromQuery(request,callback){searches.push({request,callback})}}}}};
     navigator.geolocation={getCurrentPosition:(success,error,options)=>geoRequests.push({success,error,options})};
-    state.map={};bindMapFeatureInfo=()=>{};initAddressAutocomplete=()=>{};smoothFitBounds=bounds=>{lastBounds=bounds};refreshMapAfterMobileLayout=()=>{};
+    let locationCenter=null,locationZoom=null;state.map={setCenter:p=>locationCenter=p,setZoom:z=>locationZoom=z};google.maps.SymbolPath={CIRCLE:'circle'};google.maps.InfoWindow=class{close(){}};bindMapFeatureInfo=()=>{};initAddressAutocomplete=()=>{};smoothFitBounds=bounds=>{lastBounds=bounds};refreshMapAfterMobileLayout=()=>{};
     const origin={lat:10.77,lng:106.7};
     const fixture={places:[
      {id:'stay',name:'테스트 숙소',category:'stay',subcategory:'호텔',address:'호치민 테스트 주소',...origin},
@@ -31,6 +31,7 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
      {id:'hanoi',name:'하노이 식당',category:'restaurant',subcategory:'한식',lat:21.03,lng:105.85}
     ],reviews:[]};db=()=>fixture;state.sharedDbLoading=false;
    `);
+   run(read('assets/js/device-location.js'));
    run(read('assets/js/nearby-businesses.js'));
    run(read('assets/js/map-ux.js'));
    run(`
@@ -59,12 +60,16 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     $('#searchInput').value='';searchMap();assert.deepEqual(ids(),['near','far']);assert.equal(state.sub,'한식');
     window.PersonalPlaces.toggleHidden('near');renderAll();assert.deepEqual(ids(),['far']);window.PersonalPlaces.setView('hidden');renderList();assert.equal(items({forList:true})[0].id,'near');assert.equal(items().length,0);
     window.PersonalPlaces.setView('all');window.PersonalPlaces.toggleHidden('near');renderAll();
-    // Current location never overwrites a remembered stay; permission errors retain the old scope.
+    // The crosshair does not start a radius search, and does not overwrite a remembered stay.
     $('#nearbyCurrent').click();assert($('#nearbyCurrent').disabled);geoRequests.at(-1).error({code:1});assert($('#nearbyMessage').textContent.includes('권한'));assert(!$('#nearbyCurrent').disabled);assert.equal(state.nearby.kind,'stay');
-    $('#locBtn').click();geoRequests.at(-1).success({timestamp:Date.now(),coords:{latitude:origin.lat,longitude:origin.lng,accuracy:15}});assert.equal(state.nearby.kind,'current');assert.equal(localStorage.getItem('viettrip_nearby_stay_v1'),stored);
+    $('#locBtn').click();assert.equal(geoRequests.at(-1).options.maximumAge,0);assert(geoRequests.at(-1).options.enableHighAccuracy);
+    geoRequests.at(-1).success({timestamp:Date.now(),coords:{latitude:origin.lat,longitude:origin.lng,accuracy:15}});
+    assert(!state.nearby,'crosshair only locates');assert.equal(locationCenter.lat,origin.lat);assert.equal(locationCenter.lng,origin.lng);assert.equal(locationZoom,17);
+    assert.equal(state.userMarker.options.position.lat,origin.lat);assert.equal(state.userAccuracyCircle.options.radius,15);
+    assert.equal(localStorage.getItem('viettrip_nearby_stay_v1'),stored);
+    $('#nearbyCurrent').click();geoRequests.at(-1).success({timestamp:Date.now(),coords:{latitude:origin.lat,longitude:origin.lng,accuracy:15}});assert.equal(state.nearby.kind,'current');
     $('#nearbyCurrent').click();const staleLocation=geoRequests.at(-1);$('#nearbyStay').click();staleLocation.success({timestamp:Date.now(),coords:{latitude:21,longitude:105,accuracy:20}});assert.equal(state.nearby.lat,origin.lat,'late GPS cannot replace a newer action');
     assert.equal($('#nearbySavedName').textContent,'테스트 숙소');$('#nearbyUseSaved').click();assert.equal(state.nearby.kind,'stay');
-    // Fresh repeated readings must beat the first coarse result, without moving prematurely.
     let watches=[],stoppedWatches=[];
     navigator.geolocation.watchPosition=(success,error,options)=>{const id=watches.length;watches.push({success,error,options});return id};
     navigator.geolocation.clearWatch=id=>stoppedWatches.push(id);
@@ -72,9 +77,9 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     $('#nearbyCurrent').click();let watch=watches.at(-1);assert.equal(watch.options.maximumAge,0);assert(watch.options.enableHighAccuracy);
     fix(watch,21,105,5000);assert.equal(state.nearby.kind,'stay');assert.equal(state.nearby.lat,origin.lat);assert($('#nearbyMessage').textContent.includes('확인 중'));
     fix(watch,21,105,10,Date.now()-30000);assert.equal(state.nearby.lat,origin.lat,'cached precise-looking result is ignored');
-    fix(watch,origin.lat,origin.lng,20);assert.equal(state.nearby.kind,'current');assert.equal(state.nearby.accuracy,20);assert(stoppedWatches.includes(0),'watch ID zero is cleaned up');assert($('#nearbyAccuracy').textContent.includes('20m'));assert(!$('#nearbyCurrent').disabled);
+    fix(watch,origin.lat,origin.lng,20);fireLocationTimer(1200);assert.equal(state.nearby.kind,'current');assert.equal(state.nearby.accuracy,20);assert(stoppedWatches.includes(0),'watch ID zero is cleaned up');assert($('#nearbyAccuracy').textContent.includes('20m'));assert(!$('#nearbyCurrent').disabled);
     $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,21,105,2000);firePositionDeadline();assert.equal(state.nearby.lat,origin.lat);assert($('#nearbyMessage').textContent.includes('적용하지 않았습니다'));assert(stoppedWatches.includes(1));
-    $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,10.772,106.7,150);fix(watch,10.773,106.7,280);assert.equal(state.nearby.lat,10.772);assert.equal(state.nearby.accuracy,150,'usable fix applies immediately; later worse callbacks are ignored');
+    $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,10.772,106.7,30);fix(watch,10.773,106.7,280);fireLocationTimer(1200);assert.equal(state.nearby.lat,10.772);assert.equal(state.nearby.accuracy,30,'worse readings cannot replace precise fix');
     $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,21,105,NaN);fix(watch,21,105,-1);fix(watch,21,105,null);firePositionDeadline();assert.equal(state.nearby.lat,10.772);assert(!$('#nearbyCurrent').disabled);
     $('#nearbyCurrent').click();watch=watches.at(-1);watch.error({code:1});assert($('#nearbyMessage').textContent.includes('권한'));assert(stoppedWatches.includes(4));
     // Manual correction needs an explicit map point and confirmation, cancels GPS, and is private.
@@ -102,16 +107,16 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     nearby.apply({...origin,name:'숙소'});switchCity('hanoi');assert(!nearby.active());assert.equal(state.city,'hanoi');assert.equal($('#nearbySelection').hidden,true);
     $('#nearbyStay').click();$('#nearbyForgetStay').click();assert.equal(localStorage.getItem('viettrip_nearby_stay_v1'),null);
     $('#nearbyStayClose').click();
-    // Fast coarse and precise requests run together, with bounded cache age and explicit consent for coarse fixes.
-    $('#nearbyCurrent').click();const fast=geoRequests.at(-1);
-    assert.equal(fast.options.enableHighAccuracy,false);assert.equal(fast.options.maximumAge,15000);assert.equal(fast.options.timeout,4500);
-    fast.success({timestamp:Date.now()-14000,coords:{latitude:10.776,longitude:106.7,accuracy:180}});
-    assert.equal(state.nearby.lat,10.776,'recent usable fix applies without waiting for deadline');assert(!$('#nearbyCurrent').disabled);
+    // Only a fresh high-accuracy watch may initiate nearby search; inaccurate data remains opt-in.
+    const requestsBefore=geoRequests.length;
+    $('#nearbyCurrent').click();watch=watches.at(-1);assert.equal(geoRequests.length,requestsBefore,'no low-accuracy network-first request');assert(watch.options.enableHighAccuracy);assert.equal(watch.options.maximumAge,0);
+    fix(watch,37,127,5);firePositionDeadline();assert(!state.nearby,'outside-area estimate cannot start nearby search');assert($('#nearbyApproximate').hidden);
+    $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,10.776,106.7,20);fireLocationTimer(1200);assert.equal(state.nearby.lat,10.776);
     $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,10.778,106.7,2000);
-    assert.equal(state.nearby.lat,10.776,'coarse location cannot silently replace origin');assert(!$('#nearbyApproximate').hidden);
-    $('#nearbyApproximate').click();assert.equal(state.nearby.lat,10.778);assert.equal(state.nearby.accuracy,2000);assert.equal(state.nearby.name,'기기 추정 위치');assert($('#nearbyApproximate').hidden);
+    assert.equal(state.nearby.lat,10.776,'coarse location cannot silently replace origin');assert($('#nearbyApproximate').hidden);firePositionDeadline();assert(!$('#nearbyApproximate').hidden);
+    $('#nearbyApproximate').click();assert.equal(state.nearby.lat,10.778);assert.equal(state.nearby.accuracy,2000);assert.equal(state.nearby.name,'기기 추정 위치');assert.equal(state.nearby.locationQuality,'approximate');assert($('#nearbyApproximate').hidden);
     fix(watch,21,105,10);assert.equal(state.nearby.lat,10.778,'cancelled watcher cannot overwrite explicit coarse choice');
-    $('#nearbyCurrent').click();const staleFast=geoRequests.at(-1);staleFast.success({timestamp:Date.now()-30000,coords:{latitude:21,longitude:105,accuracy:5}});assert.equal(state.nearby.lat,10.778,'expired cache ignored');staleFast.error({code:1});assert(!$('#nearbyCurrent').disabled);
+    $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,21,105,5,Date.now()-30000);assert.equal(state.nearby.lat,10.778,'expired cache ignored');watch.error({code:1});assert(!$('#nearbyCurrent').disabled);
     // Fit the entire search circle above the taller controls in four viewport shapes.
     Bounds.prototype.getNorthEast=function(){return {lat:()=>Math.max(...this.points.map(p=>p.lat)),lng:()=>Math.max(...this.points.map(p=>p.lng))}};
     Bounds.prototype.getSouthWest=function(){return {lat:()=>Math.min(...this.points.map(p=>p.lat)),lng:()=>Math.min(...this.points.map(p=>p.lng))}};

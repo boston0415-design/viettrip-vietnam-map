@@ -1,58 +1,4 @@
-function locateUser(){
-  if(!navigator.geolocation){
-    alert('이 브라우저에서는 현재 위치 기능을 지원하지 않습니다.');
-    return;
-  }
-
-  const btn=$('#locBtn');
-  btn.disabled=true;
-  btn.textContent='현재 위치 확인 중…';
-
-  if(state.locationWatch!==null){
-    navigator.geolocation.clearWatch(state.locationWatch);
-    state.locationWatch=null;
-  }
-
-  let bestAccuracy=Infinity;
-  let first=true;
-  let finished=false;
-
-  const finish=()=>{
-    if(finished)return;
-    finished=true;
-    btn.disabled=false;
-    if(state.locationWatch!==null){
-      navigator.geolocation.clearWatch(state.locationWatch);
-      state.locationWatch=null;
-    }
-    if(bestAccuracy===Infinity) btn.textContent='현재 위치';
-  };
-
-  state.locationWatch=navigator.geolocation.watchPosition(pos=>{
-    const acc=pos.coords.accuracy || 999999;
-    if(acc < bestAccuracy || first){
-      bestAccuracy=acc;
-      showUserLocation(pos, first);
-      first=false;
-    }
-    // GPS 수준으로 충분히 잡히면 더 이상 대기하지 않음.
-    if(acc <= 30) finish();
-  }, err=>{
-    finish();
-    let msg='현재 위치를 가져오지 못했습니다.';
-    if(err.code===1) msg='브라우저에서 위치 권한을 허용해주세요.';
-    else if(err.code===2) msg='현재 위치를 확인할 수 없습니다. 휴대폰의 위치 서비스를 켜주세요.';
-    else if(err.code===3) msg='현재 위치 확인 시간이 초과되었습니다. 다시 눌러주세요.';
-    alert(msg);
-  },{
-    enableHighAccuracy:true,
-    timeout:15000,
-    maximumAge:0
-  });
-
-  // 여러 측정값 중 더 정확한 값을 받을 시간을 줌.
-  setTimeout(finish, 12000);
-}
+function locateUser(){window.NearbyBusinesses?.locate();}
 
 let googleLoadPromise=null;
 let googleLoadAttempt=0;
@@ -292,7 +238,7 @@ function initMap(){
   // map drag dismisses transient cards; the selected detail sheet stays open.
   for(const event of ['dragstart','zoom_changed'])state.map.addListener(event,()=>{
     hideHover();
-    if(event==='dragstart' && !supportsMapHover())closeSystemInfo();
+    if(event==='dragstart'){window.NearbyBusinesses?.stopLocation();if(!supportsMapHover())closeSystemInfo();}
     if(event==='zoom_changed')refreshReferenceRangeVisibility();
   });
   initAddressAutocomplete();

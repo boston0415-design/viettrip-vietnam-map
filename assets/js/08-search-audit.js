@@ -654,10 +654,14 @@ function isMobileMapLayout(){
 
 function refreshMapAfterMobileLayout(){
   if(!state.map)return;
-  const center=state.map.getCenter();
+  const map=state.map;
   requestAnimationFrame(()=>{
-    google.maps.event.trigger(state.map,'resize');
-    if(center)state.map.setCenter(center);
+    if(state.map!==map)return;
+    // Read the camera *after* the layout change. Never replay a stale center
+    // over a newer GPS fix, place selection, search or route.
+    const center=map.getCenter?.();
+    google.maps.event.trigger(map,'resize');
+    if(center)map.setCenter(center);
   });
 }
 
@@ -780,24 +784,24 @@ function renderPopularAreas(){
 }
 
 function clearUserLocation(){
-  window.DestinationLine?.clear();
   if(state.userMarker){state.userMarker.setMap(null);state.userMarker=null}
   if(state.userAccuracyCircle){state.userAccuracyCircle.setMap(null);state.userAccuracyCircle=null}
   if(state.userInfo){state.userInfo.close();state.userInfo=null}
+  state.userLocationInfo=null;
+  const btn=$('#locBtn');if(btn){btn.title='현재 위치 확인';btn.setAttribute('aria-label','현재 위치 찾기');}
 }
 
-function showUserLocation(pos, autoZoom=true){
-  if(!state.map)return;
-  const lat=pos.coords.latitude;
-  const lng=pos.coords.longitude;
-  const accuracy=Math.max(1, Math.round(pos.coords.accuracy || 0));
-  const point={lat,lng};
+function showUserLocation(fix, autoZoom=true){
+  if(!state.map||!window.google?.maps)return false;
+  const point=validMapLocation(fix),accuracy=fix?.accuracy;
+  if(!point||!Number.isFinite(accuracy)||accuracy<=0)return false;
+  const name=fix.approximate?'기기 추정 위치':'내 현재 위치';
 
   if(!state.userMarker){
     state.userMarker=new google.maps.Marker({
       map:state.map,
       position:point,
-      title:'내 현재 위치',
+      title:name,
       zIndex:9999,
       icon:{
         path:google.maps.SymbolPath.CIRCLE,
@@ -809,7 +813,7 @@ function showUserLocation(pos, autoZoom=true){
       }
     });
   }else{
-    state.userMarker.setPosition(point);
+    state.userMarker.setPosition(point);state.userMarker.setTitle?.(name);
   }
 
   if(!state.userAccuracyCircle){
@@ -831,7 +835,7 @@ function showUserLocation(pos, autoZoom=true){
   }
 
   window.DestinationLine?.sync();
-  state.userLocationInfo={name:'내 현재 위치',type:'브라우저 위치',description:`정확도 약 ±${accuracy}m. 파란 원은 위치 오차 범위입니다.`,...point};
+  state.userLocationInfo={name,type:'기기가 반환한 위치',description:`추정 오차 약 ±${window.DeviceLocation?.label(accuracy)||accuracy+'m'}. 파란 원은 기기 추정 오차 범위입니다.`,...point,timestamp:fix.timestamp};
   if(!state.userInfo){
     state.userInfo=new google.maps.InfoWindow();
     for(const target of [state.userMarker,state.userAccuracyCircle]){
@@ -843,10 +847,14 @@ function showUserLocation(pos, autoZoom=true){
 
   if(autoZoom){
     cancelPendingMapWork();
-    focusLocationAtZoom(point,17);
+    // Center on the validated coordinate; do not queue a second animated pan.
+    state.map.setCenter(point);
+    const zoom=fix.approximate?Math.max(3,Math.min(16,Math.floor(Math.log2(40000000/(Math.max(accuracy,75)*9))))):17;
+    state.map.setZoom(zoom);
   }
 
   const btn=$('#locBtn');
-  btn.textContent=`현재 위치 · ±${accuracy}m`;
-  btn.title=`브라우저가 제공한 위치 정확도: 약 ±${accuracy}m`;
+  btn.title=`${name} · 기기 추정 오차 ±${window.DeviceLocation?.label(accuracy)||accuracy+'m'}`;
+  btn.setAttribute('aria-label',btn.title);
+  return true;
 }

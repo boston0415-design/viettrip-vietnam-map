@@ -2,8 +2,8 @@
 (() => {
   const storageKey='viettrip_nearby_stay_v1',radii=[500,1000,3000,5000];
   let savedStay=null,previousCity='hcmc',previousSort='newest',locationToken=0,searchToken=0;
-  let circle=null,marker=null,overlayKey='',locationTimer=null,searchTimer=null,locationWatchId=null;
-  let approximateCandidate=null;
+  let circle=null,marker=null,overlayKey='',searchTimer=null,locationRequest=null,locationPending=false,statusTimer=null;
+  let approximateCandidate=null,locationMode='nearby';
   let picking=false,pickedPoint=null,pickMarker=null,oldCursor='';
   const byId=id=>document.getElementById(id);
   const active=()=>Boolean(state.nearby);
@@ -22,14 +22,28 @@
     const node=byId('nearbyMessage');if(!node)return;
     node.textContent=text;node.hidden=!text;
   }
-  function cancelLocation(){
-    locationToken++;clearTimeout(locationTimer);
-    approximateCandidate=null;if(byId('nearbyApproximate'))byId('nearbyApproximate').hidden=true;
-    if(locationWatchId!==null){navigator.geolocation?.clearWatch?.(locationWatchId);locationWatchId=null}
-    byId('nearbyCurrent').disabled=false;
-    byId('nearbyCurrent').textContent='현재 위치';
-    byId('locBtn').disabled=false;
+  // Keep a single, visible status on the map even when the legacy filter panel is hidden.
+  const locationStatus=document.createElement('section');locationStatus.id='mapLocationStatus';locationStatus.hidden=true;locationStatus.setAttribute('aria-label','현재 위치 확인');
+  locationStatus.innerHTML='<div class="locationStatusHead"><strong>현재 위치</strong><button type="button" data-location-close aria-label="위치 안내 닫기">×</button></div><p role="status" aria-live="polite"></p><div class="locationStatusActions"><button type="button" data-location-retry hidden>다시 확인</button><button type="button" data-location-use hidden>대략 위치 보기</button><button type="button" data-location-pick hidden>지도에서 위치 지정</button></div>';
+  document.querySelector('.mapwrap')?.append(locationStatus);
+  const statusText=locationStatus.querySelector('p'),statusRetry=locationStatus.querySelector('[data-location-retry]'),statusUse=locationStatus.querySelector('[data-location-use]'),statusPick=locationStatus.querySelector('[data-location-pick]');
+  function showLocationStatus(text,{retry=false,use=false,pick=false,autoHide=false}={}){
+    clearTimeout(statusTimer);statusText.textContent=text;locationStatus.hidden=false;statusRetry.hidden=!retry;statusUse.hidden=!use;statusPick.hidden=!pick;
+    if(autoHide)statusTimer=setTimeout(()=>{locationStatus.hidden=true;},4200);
   }
+  function cancelLocation(){
+    locationToken++;const request=locationRequest;locationRequest=null;locationPending=false;request?.cancel();
+    clearTimeout(statusTimer);locationStatus.hidden=true;approximateCandidate=null;
+    if(byId('nearbyApproximate'))byId('nearbyApproximate').hidden=true;
+    byId('nearbyCurrent').disabled=false;
+    byId('nearbyCurrent').textContent='내 주변';
+    byId('locBtn').disabled=false;byId('locBtn').removeAttribute('aria-busy');
+  }
+  function stopLocation(){if(locationPending){cancelLocation();message();}}
+  locationStatus.querySelector('[data-location-close]').onclick=()=>{cancelLocation();message();};
+  statusRetry.onclick=()=>requestCurrent(locationMode);
+  statusUse.onclick=()=>useApproximate();
+  statusPick.onclick=()=>startPick();
   function cancelSearch(){
     searchToken++;clearTimeout(searchTimer);
     byId('nearbyStaySearch').disabled=false;
@@ -79,7 +93,7 @@
     const category=def?.kind==='business'?def.id:({shopping:'shopping','market-nav':'market','attraction-nav':'attraction','golf-nav':'golf',hospital:'hospital',pharmacy:'pharmacy'})[def?.id];
     if(category)state.cat=category;
     state.nearby={...clean,kind,radius:state.nearby?.radius||1000};
-    if(kind==='current'&&Number.isFinite(place.accuracy))state.nearby.accuracy=place.accuracy;
+    if(kind==='current'&&Number.isFinite(place.accuracy)){state.nearby.accuracy=place.accuracy;state.nearby.locationQuality=place.locationQuality||'approximate';state.nearby.locationTimestamp=place.timestamp||null;clearUserLocation();}
     state.city='all';state.sort='distance';byId('sort').value='distance';
     state.navCategory=null;state.selectedNavItem=null;state.hospitalSpecialty='all';state.selected=null;state.areaType='all';
     state.query='';byId('searchInput').value='';
@@ -111,52 +125,70 @@
     state.nearby.radius=radius;state.selected=null;closeSystemInfo();closeDetailPanel();
     renderAll();fit();
   }
-  function current(){
-    cancelPick();cancelLocation();message();
-    const geo=navigator.geolocation;
-    if(window.isSecureContext===false){message('위치 찾기는 HTTPS 주소에서 사용할 수 있습니다. 공식 맵 주소를 열어주세요.');return;}
-    if(!geo?.watchPosition&&!geo?.getCurrentPosition){message('이 브라우저에서 현재 위치를 제공하지 않습니다. 지도 지정 또는 숙소 지정으로 찾아주세요.');return;}
-    const token=locationToken,started=Date.now();let best=null,failures=0;
-    byId('nearbyCurrent').disabled=true;byId('nearbyCurrent').textContent='위치 확인 중';byId('locBtn').disabled=true;
-    message('위치를 확인 중입니다. 권한 안내가 나오면 허용해 주세요.');
-    const showCandidate=()=>{
-      if(!best)return;
-      approximateCandidate={...best};
-      const button=byId('nearbyApproximate');
-      if(button){button.hidden=false;button.textContent=`대략 위치로 찾기 · 오차 ±${distanceLabel(best.accuracy)}`;}
-    };
-    const finish=error=>{
-      if(token!==locationToken)return;
-      const candidate=best;
-      cancelLocation();
-      if(error?.code===1){message('위치 권한이 꺼져 있습니다. 주소창의 사이트 권한과 컴퓨터·휴대폰의 위치 설정을 허용한 뒤 다시 눌러주세요. 지도 지정도 가능합니다.');return;}
-      if(candidate){
-        best=candidate;showCandidate();
-        message(`대략 위치만 확인했습니다(추정 오차 ±${distanceLabel(best.accuracy)}). 자동 적용하지 않았습니다. 아래 버튼으로 사용하거나 지도·숙소를 지정해 주세요.`);
-      }else message('기기에서 위치를 받지 못했습니다. 사이트 위치 권한·운영체제 위치 설정을 확인하거나 지도·숙소를 지정해 주세요.');
-    };
-    const receive=(position,maximumAge=0)=>{
-      if(token!==locationToken)return;
-      const coords=position?.coords,point=validMapLocation({lat:coords?.latitude,lng:coords?.longitude});
-      const accuracy=Number(coords?.accuracy),timestamp=Number(position?.timestamp);
-      if(!point||!Number.isFinite(accuracy)||accuracy<=0||!Number.isFinite(timestamp)||timestamp<started-Math.max(1000,maximumAge)||timestamp>Date.now()+1000)return;
-      if(!best||accuracy<best.accuracy)best={...point,accuracy:Math.ceil(accuracy)};
-      // No fixed 16-second wait for a usable result. These are acceptance rules, not guarantees.
-      if(best.accuracy<=250){apply({...best,name:'현재 위치'},'current');return;}
-      showCandidate();message(`위치 정밀도를 확인 중 · 추정 오차 ±${distanceLabel(best.accuracy)}. 대략 위치를 바로 사용하거나 지도 지정이 가능합니다.`);
-    };
-    const fail=error=>{if(token!==locationToken)return;if(error?.code===1){finish(error);return;}failures++;if(failures>=2)finish(error);};
-    locationTimer=setTimeout(()=>finish(),10000);
-    // A fast network/cached fix and a fresh precise fix run together; no IP service or new API.
-    try{if(geo.getCurrentPosition)geo.getCurrentPosition(p=>receive(p,15000),fail,{enableHighAccuracy:false,timeout:4500,maximumAge:15000});}catch{failures++;}
-    if(token!==locationToken)return;
-    try{
-      if(geo.watchPosition){
-        const id=geo.watchPosition(p=>receive(p),fail,{enableHighAccuracy:true,timeout:9000,maximumAge:0});
-        if(token!==locationToken)geo.clearWatch?.(id);else locationWatchId=id;
-      }else geo.getCurrentPosition(p=>receive(p),fail,{enableHighAccuracy:true,timeout:9000,maximumAge:0});
-    }catch{finish();}
+  function useFix(fix,mode,approximate=false){
+    if(!state.map)return false;
+    if(mode==='nearby'){
+      // An outside-map coordinate can be displayed on request, but is not a valid
+      // Vietnam nearby-search origin. Approximate in-area origins are opt-in only.
+      if(!window.DeviceLocation.inArea(fix))return false;
+      const ok=apply({...fix,name:approximate?'기기 추정 위치':'현재 위치',locationQuality:approximate?'approximate':'precise'},'current');
+      if(ok)showLocationStatus((approximate?'기기 추정 위치':'현재 위치')+' 주변 · 추정 오차 ±'+distanceLabel(fix.accuracy),{autoHide:!approximate,retry:approximate,pick:approximate});
+      return ok;
+    }
+    cancelLocation();message();
+    // The location crosshair only locates; the Nearby menu starts a radius search.
+    if(active()){clear({refresh:false});renderCityControls();renderAll();}
+    window.DestinationLine?.clear();window.ChatDock?.close();
+    if(state.registerMode)cancelRegisterMode();
+    window.MapUX?.dismissSearch();closeAreaPanel();closeDetailPanel();closeMobileBusinessList();setMobileLegendExpanded(false);window.ListLayout?.setCollapsed(true);
+    cancelPendingMapWork();
+    if(!showUserLocation({...fix,approximate},true)){
+      showLocationStatus('지도를 연결하지 못했습니다. 잠시 후 다시 확인해 주세요.',{retry:true});return false;
+    }
+    showLocationStatus((approximate?'기기 추정 위치':'현재 위치')+' · 추정 오차 ±'+distanceLabel(fix.accuracy)+(approximate?' (확정 아님)':''),{retry:approximate,pick:approximate,autoHide:!approximate});
+    return true;
   }
+  function useApproximate(){
+    const candidate=approximateCandidate;if(!candidate)return;
+    useFix(candidate.fix,candidate.mode,true);
+  }
+  function requestCurrent(mode='nearby'){
+    cancelPick();cancelLocation();message();locationMode=mode;window.DestinationLine?.clear();
+    if(!state.map){showLocationStatus('지도가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.',{retry:true});return;}
+    if(!window.DeviceLocation){showLocationStatus('위치 기능을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.',{retry:true});return;}
+    // A stale dot must not masquerade as this request's live location.
+    clearUserLocation();
+    if(state.nearby?.kind==='current'&&state.nearby.locationQuality==='precise'){
+      state.nearby.name='이전 확인 위치';state.nearby.locationQuality='previous';sync();window.MapUX?.syncNearby();
+    }
+    const token=locationToken;locationPending=true;
+    byId('nearbyCurrent').disabled=true;byId('nearbyCurrent').textContent='위치 확인 중';byId('locBtn').disabled=true;byId('locBtn').setAttribute('aria-busy','true');
+    const waiting='현재 위치 확인 중… 기기의 최신 위치를 기다립니다.';
+    if(mode==='nearby')message(waiting);showLocationStatus(waiting);
+    const request=window.DeviceLocation.start({
+      onUpdate:({kind,fix})=>{
+        if(token!==locationToken)return;
+        const msg=kind==='outside'?'지도 범위 밖의 위치가 반환되어 재확인 중…':kind==='conflict'?'서로 다른 위치가 반환되어 재확인 중…':'위치 확인 중 · 추정 오차 ±'+distanceLabel(fix.accuracy);
+        if(mode==='nearby')message(msg);showLocationStatus(msg);
+      },
+      onDone:result=>{
+        if(token!==locationToken)return;
+        if(result.kind==='precise'){try{useFix(result.fix,mode);}catch{cancelLocation();showLocationStatus('위치는 확인했지만 지도에 표시하지 못했습니다. 다시 확인해 주세요.',{retry:true,pick:true});}return;}
+        cancelLocation();
+        if(result.kind==='aborted')return;
+        const msg=window.DeviceLocation.describe(result);
+        if(result.fix&&result.kind!=='conflict'&&(mode==='locate'||window.DeviceLocation.inArea(result.fix))){
+          approximateCandidate={fix:result.fix,mode};
+          const choice=byId('nearbyApproximate');choice.hidden=mode!=='nearby';choice.textContent='대략 위치로 찾기 · 오차 ±'+distanceLabel(result.fix.accuracy);
+        }
+        statusUse.textContent=mode==='nearby'?'대략 위치로 찾기':'기기 추정 위치 보기';
+        if(mode==='nearby')message(msg);showLocationStatus(msg,{retry:true,use:Boolean(approximateCandidate),pick:true});
+      }
+    });
+    if(token===locationToken&&locationPending)locationRequest=request;else request.cancel();
+  }
+  function current(){requestCurrent('nearby');}
+  function locate(){requestCurrent('locate');}
   function cancelPick(){
     const wasPicking=picking;
     picking=false;pickedPoint=null;pickMarker?.setMap(null);pickMarker=null;
@@ -283,14 +315,18 @@
     }));
     return true;
   }
-  window.NearbyBusinesses={active,apply,clear,setRadius,fit,sync,current,search,renderNavigation,distanceLabel,handleMapClick,cancelPick,isPicking:()=>picking};
+  window.NearbyBusinesses={active,apply,clear,setRadius,fit,sync,current,search,renderNavigation,distanceLabel,handleMapClick,cancelPick,locate,stopLocation,isPicking:()=>picking};
   byId('nearbyPick').addEventListener('click',startPick);
   byId('nearbyPickCancel').addEventListener('click',cancelPick);
   byId('nearbyPickConfirm').addEventListener('click',()=>{if(pickedPoint)apply({...pickedPoint,name:'직접 지정한 위치'},'manual')});
-  window.addEventListener('pagehide',()=>{cancelLocation();cancelPick()});
-  byId('nearbyApproximate')?.addEventListener('click',()=>{const candidate=approximateCandidate;if(candidate)apply({...candidate,name:'기기 추정 위치'},'current');});
+  function retireLocation(){cancelLocation();clearUserLocation();if(state.nearby?.kind==='current'&&state.nearby.locationQuality==='precise'){state.nearby.name='이전 확인 위치';state.nearby.locationQuality='previous';sync();window.MapUX?.syncNearby();}};
+  window.addEventListener('pagehide',()=>{retireLocation();cancelPick()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')retireLocation();});
+  byId('nearbyApproximate')?.addEventListener('click',useApproximate);
   byId('nearbyCurrent').addEventListener('click',current);
-  byId('locBtn').onclick=current;
+  byId('locBtn').onclick=locate;
+  // A later explicit navigation supersedes a pending device reading.
+  document.addEventListener('click',e=>{if(locationPending&&!e.target.closest?.('#mapLocationStatus,#locBtn,#nearbyCurrent,[data-nearby-action="nearbyCurrent"]')&&e.target.closest?.('#map,#mapBottomNav,#mapQuickFilters,#businessSide,#mapMenuButton,#searchBtn,#addBtn'))stopLocation();},true);
   byId('nearbyStay').addEventListener('click',openStay);
   byId('nearbyClear').addEventListener('click',()=>clear());
   byId('nearbyOrigin').addEventListener('click',fit);
