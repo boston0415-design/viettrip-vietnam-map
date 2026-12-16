@@ -34,19 +34,12 @@
  document.body.append(nav);
  const menuEntry=()=>menu.close();for(const node of controls)node?.addEventListener('click',menuEntry);
  document.addEventListener('click',e=>{if(e.target.closest?.('#browseShowList,#desktopListToggle'))window.ChatDock?.close();});
- // A direct favorites shortcut; personal-place controls continue to own the data.
- const side=byId('businessSide'),contentArea=document.querySelector('.content'),favoriteSource=side?.querySelector('[data-personal-view="favorites"]');
+ // Personal-place scope lives in the single list dropdown.
+ const side=byId('businessSide'),contentArea=document.querySelector('.content');
  const mapTools=byId('areaLegendTitle');if(mapTools)mapTools.title='주변 검색·지도 도구';
  const statistics=menu.querySelector('.communityStats');
  if(statistics){const syncStats=()=>{statistics.dataset.statsReady=String(['onlineUsers','totalVisits'].some(id=>/[0-9]/.test(byId(id)?.textContent||'')));};new MutationObserver(syncStats).observe(statistics,{childList:true,subtree:true,characterData:true});syncStats();}
  const reset=byId('browseClear');if(reset&&side){const resetBar=document.createElement('div');resetBar.className='listResetBar';resetBar.append(reset);side.querySelector('.browseQuickFilters')?.after(resetBar);}
- if(side&&favoriteSource){
-   const favorite=document.createElement('button');favorite.id='listFavoriteQuick';favorite.type='button';favorite.setAttribute('aria-label','즐겨찾기 목록');favorite.setAttribute('title','즐겨찾기 목록');
-   favorite.setAttribute('aria-pressed','false');byId('mobileFilterToggle')?.before(favorite);
-   const syncFavorite=()=>favorite.setAttribute('aria-pressed',favoriteSource.getAttribute('aria-pressed')||'false');
-   favorite.onclick=()=>{const isActive=favoriteSource.getAttribute('aria-pressed')==='true';(isActive?side.querySelector('[data-personal-view="all"]'):favoriteSource)?.click();syncFavorite();};
-   new MutationObserver(syncFavorite).observe(favoriteSource,{attributes:true,attributeFilter:['aria-pressed']});syncFavorite();
- }
  function updateNav(){
    const chat=document.body.classList.contains('chatExpanded');
    const mobile=window.matchMedia?.('(max-width:900px)')?.matches??(window.innerWidth<=900);

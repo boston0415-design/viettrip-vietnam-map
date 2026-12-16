@@ -662,6 +662,7 @@ function renderList(){
   renderRatingFilterState();
   syncMobileListCount();
   window.MapUX?.syncNearby();
+  window.BrowseExperience?.sync();
 }
 function ratingStyle(r){
   if(r==null)return {color:'#94a3b8',scale:14,z:10,level:0};

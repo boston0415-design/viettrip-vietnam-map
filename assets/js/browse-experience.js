@@ -9,10 +9,17 @@
   tools.innerHTML='<div class="browseFilterButtons">'+[['city','지역'],['category','업종'],['rating','평점']].map(([key,label])=>`<label><small>${label}</small><select data-browse-filter="${key}" aria-label="${label} 바로 선택"></select></label>`).join('')+'</div><div class="browseResultBar"><button id="browseShowList" type="button" aria-controls="businessSide">업소 목록</button><span id="browseConditions"></span><button id="browseClear" type="button" hidden>초기화</button></div>';
   (document.querySelector('.mapUtilityBar')||wrap).prepend(tools);
   const quick=tools.querySelector('.browseFilterButtons');quick.classList.add('browseQuickFilters');
-  el('businessSide').querySelector('.browseListTabs').after(quick);
+  const side=el('businessSide');
+  side.querySelector('.browseListTabs').after(quick);
+  quick.querySelector('[data-browse-filter="rating"]').parentElement.hidden=true;
+  quick.insertAdjacentHTML('beforeend','<label><small>업소 구분</small><select id="compactScope" aria-label="업소 구분"><option value="all">전체 업소</option><option value="benefit">혜택업소</option><option value="recommended">강추업소</option><option value="favorites">즐겨찾기</option><option value="hidden">숨긴 업소</option></select></label>');
+  quick.after(el('hiddenPlacesHelp'));
+  // Map selection stays accessible after the list closes on phones.
+  wrap.append(el('nearbyPickControls'));
   const dialog=document.createElement('dialog');dialog.id='browseFilterDialog';dialog.className='travellerDialog browseFilterDialog';dialog.setAttribute('data-no-sheet-resize','');dialog.setAttribute('aria-labelledby','browseFilterTitle');
-  dialog.innerHTML='<div class="browseDialogHead"><div><h2 id="browseFilterTitle">상세 검색</h2><p>지역·업종·평점·혜택을 선택하세요.</p></div><button type="button" id="browseFilterClose" aria-label="찾기 조건 닫기">×</button></div><form id="browseFilterForm"><div class="browseFields"><label>지역<select id="browseCity"></select></label><label>업종<select id="browseCategory"></select></label><label>세부 업종<select id="browseSub"></select></label><label>회원 평점<select id="browseRating"></select></label><label>혜택·추천<select id="browseBenefit"></select></label><label>정렬<select id="browseSort"><option value="newest">최근 등록순</option><option value="rating">평점 높은순</option><option value="reviews">후기 많은순</option><option value="name">이름순</option><option value="distance">가까운 순</option></select></label><label class="browseWide">동네·주소·업소명<input id="browseQuery" type="search" maxlength="200" placeholder="예: 푸미흥, 미딩, 업소 이름"></label><label id="browseTagField" class="browseWide">식당 메뉴<select id="browseTag"></select></label><p id="browseNearbyNote" class="browseWide" hidden></p></div><div class="browseDialogFoot"><button type="button" id="browseReset">조건 초기화</button><button type="submit" id="browseApply">업소 보기</button><p id="browsePreview" role="status" aria-live="polite"></p></div></form>';
+  dialog.innerHTML='<div class="browseDialogHead"><div><h2 id="browseFilterTitle">상세 조건</h2></div><button type="button" id="browseFilterClose" aria-label="찾기 조건 닫기">×</button></div><form id="browseFilterForm"><div class="browseFields"><label>지역<select id="browseCity"></select></label><label>업종<select id="browseCategory"></select></label><label>세부 업종<select id="browseSub"></select></label><label>회원 평점<select id="browseRating"></select></label><label>혜택·추천<select id="browseBenefit"></select></label><label>정렬<select id="browseSort"><option value="newest">최근 등록순</option><option value="rating">평점 높은순</option><option value="reviews">후기 많은순</option><option value="name">이름순</option><option value="distance">가까운 순</option></select></label><label class="browseWide">동네·주소·업소명<input id="browseQuery" type="search" maxlength="200" placeholder="예: 푸미흥, 미딩, 업소 이름"></label><label id="browseTagField" class="browseWide">식당 메뉴<select id="browseTag"></select></label><p id="browseNearbyNote" class="browseWide" hidden></p></div><button type="button" id="compactMapTools" class="compactMapTools">지도 도구 · 지역 안내</button><div class="browseDialogFoot"><button type="button" id="browseReset">조건 초기화</button><button type="submit" id="browseApply">업소 보기</button><p id="browsePreview" role="status" aria-live="polite"></p></div></form>';
   document.body.append(dialog);
+  for(const id of ['browseCity','browseCategory','browseBenefit','browseQuery'])el(id).closest('label').hidden=true;
   const options=values=>values.map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('');
   el('browseCity').innerHTML=options([['all','전체 지역'],...Object.entries(CITY_DATA).map(([k,v])=>[k,v.label])]);
   el('browseCategory').innerHTML=options([['all','전체 업종'],...Object.entries(CONFIG.categories).map(([k,v])=>[k,v.label])]);
@@ -20,7 +27,7 @@
   el('browseTag').innerHTML=options([['all','전체 메뉴'],...RESTAURANT_TAGS.map(t=>[t,t])]);
   for(const [key,id] of Object.entries({city:'browseCity',category:'browseCategory',rating:'browseRating'})){
     const select=quick.querySelector(`[data-browse-filter="${key}"]`);select.innerHTML=el(id).innerHTML;
-    select.querySelector('option[value="all"]').textContent='전체';
+    // Retain the descriptive first option when labels are visually hidden.
   }
   function subOptions(value='all'){
     const category=el('browseCategory').value;
@@ -36,7 +43,9 @@
       .filter(p=>d.cat!=='restaurant'||d.restaurantTag==='all'||hasRestaurantTag(p,d.restaurantTag))
       .filter(p=>!d.query||matchesBusinessQuery(p,d.query));
     if(state.nearby&&d.city===state.city)rows=rows.filter(p=>validMapLocation(p)&&geoDistanceMeters(state.nearby,p)<=state.nearby.radius);
-    return rows.filter(p=>!window.PersonalPlaces?.isHidden(p.id));
+    const personal=window.PersonalPlaces?.getView()||'all';
+    if(personal==='hidden')return db().places.filter(p=>window.PersonalPlaces?.isHidden(p.id)&&CONFIG.categories[p.category]&&p.subcategory!=='프라이빗 룸');
+    return rows.filter(p=>!window.PersonalPlaces?.isHidden(p.id)&&(personal!=='favorites'||window.PersonalPlaces?.isFavorite(p.id)));
   }
   function preview(){
     const d=draft(),count=matching(d).length;
@@ -47,7 +56,7 @@
     const distance=el('browseSort').querySelector('[value="distance"]');distance.disabled=!state.nearby||d.city!==state.city;
     if(distance.disabled&&d.sort==='distance')el('browseSort').value='newest';
   }
-  function open(key='city'){
+  function open(key='rating'){
     el('browseCity').value=state.city;el('browseCategory').value=state.cat;subOptions(state.sub);
     el('browseRating').value=state.ratingFilter;el('browseBenefit').value=state.benefitFilter;el('browseSort').value=state.sort;el('browseQuery').value=state.query;el('browseTag').value=state.restaurantTag;
     preview();if(!dialog.open)dialog.showModal();
@@ -67,11 +76,11 @@
     window.MapUX?.syncNearby();
   }
   function current(){return {city:state.city,cat:state.cat,sub:state.sub,ratingFilter:state.ratingFilter,benefitFilter:state.benefitFilter,sort:state.sort,query:state.query,restaurantTag:state.restaurantTag};}
-  function apply(d){
+  function apply(d,{personalView='all'}={}){
     if(d.city!==state.city)switchCity(d.city);
     cancelPendingMapWork();clearSelectionRanges();clearAreaLabels();clearSelectedSystemIcons();clearSearchMarker();closeSystemInfo();closeDetailPanel();
     state.navCategory=null;state.selectedNavItem=null;state.areaType='all';state.hospitalSpecialty='all';
-    window.PersonalPlaces?.setView('all');Object.assign(state,d);
+    window.PersonalPlaces?.setView(personalView);Object.assign(state,d);
     el('searchInput').value=d.query;
     setMobileLegendExpanded(false);renderAll();renderHierarchyNav();renderCityControls();renderRatingFilterState();
     if(dialog.open)dialog.close();showList();el('businessSide').scrollTop=0;sync();
@@ -83,25 +92,31 @@
       if(rows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);
     }
   }
-  function resetForm(){el('browseCity').value='all';el('browseCategory').value='all';subOptions();for(const id of ['browseRating','browseBenefit','browseTag'])el(id).value='all';el('browseSort').value='newest';el('browseQuery').value='';preview();}
+  function resetForm(){subOptions();for(const id of ['browseRating','browseTag'])el(id).value='all';el('browseSort').value=state.nearby?'distance':'newest';preview();}
   function sync(){
     const values={city:state.city,category:state.cat,rating:state.ratingFilter};
     quick.querySelectorAll('[data-browse-filter]').forEach(select=>{select.value=values[select.dataset.browseFilter];select.parentElement.classList.toggle('isSet',select.value!=='all');});
+    const personal=window.PersonalPlaces?.getView()||'all';
+    el('compactScope').value=personal==='all'?state.benefitFilter:personal;
+    el('compactScope').parentElement.classList.toggle('isSet',el('compactScope').value!=='all');
+    el('compactNearby')?.classList.toggle('isActive',Boolean(state.nearby));
+    if(el('compactFilter'))el('compactFilter').classList.toggle('isActive',state.sub!=='all'||state.ratingFilter!=='all'||(state.restaurantTag&&state.restaurantTag!=='all')||state.sort!==(state.nearby?'distance':'newest'));
     el('businessSide').querySelectorAll('.browseListTabs button').forEach(button=>{const active=button.dataset.benefitFilter===state.benefitFilter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     const count=items({forList:true}).length;el('browseShowList').innerHTML=`<span class="navLabel">업소<span class="navLongLabel"> 목록 </span></span><span class="navCount">${count}곳</span>`;el('browseShowList').setAttribute('aria-label',`업소 목록 ${count}곳`);
     el('browseConditions').textContent=[state.sub!=='all'?state.sub:'',state.query?`“${state.query}”`:'',state.nearby?'주변 검색':''].filter(Boolean).join(' · ');
-    el('browseClear').hidden=state.cat==='all'&&state.sub==='all'&&state.ratingFilter==='all'&&state.benefitFilter==='all'&&!state.query&&!state.navCategory&&!state.nearby;
+    el('browseClear').hidden=state.sub==='all'&&state.ratingFilter==='all'&&(!state.restaurantTag||state.restaurantTag==='all')&&!state.query&&!state.navCategory&&!state.nearby&&state.sort==='newest';
     if(el('browseListCount'))el('browseListCount').textContent=`${count}곳`;
   }
   el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=showList;
   el('browseClear').onclick=()=>{window.NearbyBusinesses?.clear({refresh:false});apply({city:state.city,cat:'all',sub:'all',ratingFilter:'all',benefitFilter:'all',query:'',restaurantTag:'all',sort:'newest'});};
   el('browseCategory').onchange=()=>{subOptions();preview();};dialog.addEventListener('input',preview);dialog.addEventListener('change',preview);
-  el('browseFilterForm').onsubmit=e=>{e.preventDefault();apply(draft());};
+  el('browseFilterForm').onsubmit=e=>{e.preventDefault();apply(draft(),{personalView:window.PersonalPlaces?.getView()||'all'});};
   quick.addEventListener('change',e=>{
+    if(e.target.id==='compactScope'){const value=e.target.value;const personal=['favorites','hidden'].includes(value)?value:'all';apply({...current(),benefitFilter:personal==='all'?value:'all'},{personalView:personal});return;}
     const key=e.target.dataset.browseFilter;if(!key)return;
     const d=current();if(key==='city')d.city=e.target.value;
     if(key==='category'){d.cat=e.target.value;d.sub='all';d.restaurantTag='all';}
-    if(key==='rating')d.ratingFilter=e.target.value;apply(d);
+    if(key==='rating')d.ratingFilter=e.target.value;apply(d,{personalView:window.PersonalPlaces?.getView()||'all'});
   });
   el('businessSide').querySelector('.browseListTabs').addEventListener('click',e=>{
     const button=e.target.closest('[data-benefit-filter]');if(!button)return;
@@ -109,7 +124,12 @@
     e.stopImmediatePropagation();apply({...current(),benefitFilter:button.dataset.benefitFilter});
   },true);
   const count=document.createElement('small');count.id='browseListCount';el('businessSide').querySelector('.mobileSideHead strong').append(count);
-  const find=document.createElement('button');find.type='button';find.className='browseListFilters';find.textContent='필터';find.setAttribute('aria-label','상세 검색 조건');find.onclick=()=>open();el('mobileFilterToggle').before(find);
+  const find=document.createElement('button');find.id='compactFilter';find.type='button';find.className='browseListFilters';find.textContent='필터';find.setAttribute('aria-label','상세 검색 조건');find.onclick=()=>open();el('mobileFilterToggle').before(find);
+  const nearby=document.createElement('button');nearby.id='compactNearby';nearby.type='button';nearby.textContent='주변';nearby.setAttribute('aria-controls','areaLegend');nearby.setAttribute('aria-expanded','false');find.before(nearby);
+  function toggleNearby(open){side.classList.toggle('compactNearbyOpen',open);nearby.setAttribute('aria-expanded',String(open));}
+  nearby.onclick=()=>{const open=!side.classList.contains('compactNearbyOpen');if(open)setMobileLegendExpanded(false);toggleNearby(open);};
+  el('compactMapTools').onclick=()=>{dialog.close();toggleNearby(false);setMobileLegendExpanded(true);};
+  for(const id of ['nearbyStay','nearbyPick','nearbyCurrent'])el(id).addEventListener('click',()=>toggleNearby(false));
   document.addEventListener('map-data-saved',sync);
   window.BrowseExperience={open,sync,matching};sync();
 })();
