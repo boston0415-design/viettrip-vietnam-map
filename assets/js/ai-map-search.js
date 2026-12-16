@@ -221,8 +221,11 @@
   function show(){window.MapUX?.beginSearch('ai');panel.hidden=false;input.setAttribute('aria-expanded','true');fitPanel();}
   function syncInput(){send.disabled=!!controller||input.value.trim().length<2;if(clear)clear.hidden=!input.value;}
   function cancel(){revision++;controller?.abort();hoursController?.abort();googleController?.abort();window.AIResultActions?.cancel();window.AIMapAnswer?.cancel();controller=null;hoursController=null;googleController=null;syncInput();form.removeAttribute('aria-busy');}
-  function close(){cancel();panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');}
-  function reset(){list.replaceChildren();examples.hidden=false;status.textContent='예시를 누르면 바로 찾아드려요. 직접 질문해도 좋아요.';title.textContent='이렇게 물어보세요';byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
+  function close(){panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');}
+  function reopen(){show();}
+  function newQuestion(){window.MapSearchTrail?.exit();window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();show();input.focus();}
+  function openResult(row,member=false){close();input.blur();window.ChatDock?.close();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection()});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
+  function reset(){list.replaceChildren();examples.hidden=false;status.textContent='예시를 누르면 바로 찾아드려요. 직접 질문해도 좋아요.';title.textContent='한 번 눌러 바로 질문';byId('aiMapClose').hidden=true;panel.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
   function waitForPlaces(signal){
     if(!state.sharedDbLoading)return Promise.resolve();
     status.textContent='등록 업소를 불러오고 있어요. 준비되면 결과를 바로 보여드릴게요.';
@@ -259,7 +262,7 @@
     const pending=rows.filter(row=>!entry.hours.has(row.place.id));if(!pending.length)return;
     const work=new AbortController();hoursController=work;
     window.AIPlaceHours.checkAll(pending,{signal:work.signal,onResult:(row,result)=>{
-      if(token!==revision||last!==entry||panel.hidden)return;
+      if(token!==revision||last!==entry)return;
       entry.hours.set(row.place.id,result);
       const button=[...list.querySelectorAll('.aiResult')].find(node=>node.dataset.placeId===row.place.id);
       if(button)showHours(button,result);
@@ -275,6 +278,10 @@
     const heading=document.createElement('h3');heading.className='aiSourceHeading';heading.textContent='Google 지도에서 더 찾기';section.append(heading);
     const message=document.createElement('p');message.className='aiGoogleStatus';message.setAttribute('role','status');section.append(message);
     if(!entry.google){message.textContent='같은 지역의 평점 높은 업소를 찾고 있어요…';return;}
+    const memberCount=entry.memberRows?.length||0;
+    const pendingText=' — 맞는 회원 등록 업소가 없어 같은 조건으로 Google 지도에서도 찾아볼게요.';
+    const summary=entry.google.error?' · Google 검색 연결 실패':' · 회원 '+memberCount+'곳 · Google '+entry.google.rows.length+'곳';
+    status.textContent=status.textContent.replace(pendingText,'').replace(/ · (?:회원 \d+곳 · Google \d+곳|Google 검색 연결 실패)$/,'')+summary;
     if(entry.google.error){
       window.AITravelSearch?.fallback(section,entry.intent.requestText||entry.query,entry.intent);
       message.textContent='Google 검색에 연결하지 못했어요. 등록 업소는 계속 볼 수 있어요.';
@@ -306,7 +313,7 @@
       if(entry.intent.productSearch){const info=document.createElement('span');info.className='aiAlternativeNote';info.textContent='판매점 후보 · 요청 모델 취급·재고·판매가 미확인';button.append(info);}
       if(entry.intent.terms.length){const info=document.createElement('span');info.className='aiAlternativeNote';info.textContent=entry.intent.service==='florist'?'꽃 종류·가격·배달 가능 여부는 꽃집에 확인해 주세요.':entry.intent.terms.join('·')+' 검색 결과 · '+(entry.intent.category==='shopping'?'취급 상품·재고·판매가는 매장에 확인해 주세요.':'메뉴·서비스 제공 여부는 업소에 확인해 주세요.');button.append(info);}
       if(entry.intent.visitToday){const hours=document.createElement('span');hours.className='aiHours';hours.innerHTML='<b></b><span class="aiHoursTimes"></span><span class="aiHoursSource"></span>';button.append(hours);}
-      button.addEventListener('click',()=>{close();input.blur();window.PlaceSearch?.openGoogle(row);});li.append(button);(row.room?.kind==='unknown'&&unknownResults?unknownResults:results).append(li);
+      button.addEventListener('click',()=>openResult(row));li.append(button);(row.room?.kind==='unknown'&&unknownResults?unknownResults:results).append(li);
       window.AIResultActions?.appendDelivery(li,row,entry.intent);
       for(const review of new Set([row.room?.review,...(row.proofs||[]).map(p=>p.source.review)].filter(Boolean)))appendReviewAttribution(li,review);
       if(row.hours)showHours(button,row.hours);
@@ -375,7 +382,7 @@
     list.append(box);
   }
   function render(intent){
-    list.replaceChildren();examples.hidden=true;title.textContent='AI 검색 결과';
+    list.replaceChildren();examples.hidden=true;byId('aiMapClose').hidden=false;title.textContent='AI 검색 결과';
     list.classList.remove('aiRankingPending');
     const note=byId('aiMapNote');note.textContent='질문 조건에 맞는 업소만 표시하고, 그 안에서 회원 등록·강추·혜택 정보를 보여드려요. Google 검색은 최대 20곳의 업종·지역·평점을 확인합니다.';
     if(intent?.mode==='advice'){title.textContent='AI 답변';status.textContent='';note.textContent='AI의 일반 안내입니다. 현재 가격·영업·예약 정보는 별도 확인이 필요합니다.';window.AIMapAnswer?.advice(list,intent.answer,intent.answerModel,intent.relatedSearches);if(intent.verifiedDishComparison){note.textContent='베트남 관광청 음식 안내 기준 · 2026.10.06 확인';const source=document.createElement('a');source.href='https://vietnam.travel/things-to-do/must-try-noodles-vietnam';source.target='_blank';source.rel='noopener noreferrer';source.textContent='베트남 관광청 원문 ↗';list.append(source);}return;}
@@ -450,7 +457,7 @@
       for(const text of evidence.slice(0,2)){const proof=document.createElement('span');proof.className='aiEvidence';proof.textContent=text;button.append(proof);}
       const unconfirmed=[intent.recommended&&!row.recommended?'강추 지정 없음':'',intent.benefit&&!place.memberBenefit?'등록된 혜택 없음':'',...row.missingTerms.map(term=>term+' 정보 미확인'),intent.preferences?.some(key=>PREFERENCES[key])&&!row.preferenceHits.length?'분위기·방문 목적은 직접 확인해 주세요':''].filter(Boolean);
       if(unconfirmed.length){const info=document.createElement('span');info.className='aiAlternativeNote';info.textContent=unconfirmed.join(' · ');button.append(info);}
-      button.addEventListener('click',()=>{if(!db().places.some(p=>p.id===place.id)){render(intent);return;}close();input.blur();window.PlaceSearch?.openMember(place.id);});
+      button.addEventListener('click',()=>{if(!db().places.some(p=>p.id===place.id)){render(intent);return;}openResult(place,true);});
       li.append(button);(row.room?.kind==='unknown'&&unknownList?unknownList:list).append(li);
       window.AIResultActions?.appendDelivery(li,row,intent);
       const result=last?.hours?.get(place.id);if(intent.visitToday&&result)showHours(button,result);
@@ -461,14 +468,13 @@
     if(window.AIGoogleSearch&&last&&!memberOnly){list.classList.toggle('aiRankingPending',!!intent.sortBy&&!last.google);renderGoogle(last);searchGoogle(last);}
     window.AIMapAnswer?.render(list,last,{pending:!!window.AIGoogleSearch&&!memberOnly&&!last?.google});
   }
-  input.addEventListener('focus',()=>{window.PlaceSearch?.dismiss();if(window.AIAirportPickup?.active){window.AIAirportPickup.render(list);show();return;}if(last?.query===input.value.trim()){if(last.intent.visitToday&&Date.now()-last.checkedAt>60000){last.hours.clear();last.google=null;last.answer=null;window.AIMapAnswer?.cancel();last.checkedAt=Date.now();}render(last.intent);}else reset();show();});
+  input.addEventListener('focus',()=>{window.PlaceSearch?.dismiss();show();});
   input.addEventListener('input',()=>{cancel();last=null;reset();show();});
   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();form.requestSubmit();}if(event.key==='Escape'){event.preventDefault();close();input.blur();}});
-  examples.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;cancel();last=null;input.value=button.textContent;syncInput();form.requestSubmit();});
-  clear?.addEventListener('click',()=>{window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();input.focus();show();});
-  byId('aiMapClose').addEventListener('click',()=>{input.focus();close();});
-  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.aiMapSearch'))close();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){input.focus();close();}});
+  examples.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;cancel();last=null;input.value=button.dataset.question||button.textContent;syncInput();form.requestSubmit();});
+  clear?.addEventListener('click',newQuestion);
+  byId('aiMapClose').addEventListener('click',newQuestion);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&document.body.classList.contains('chatExpanded')){close();window.ChatDock?.close();}});
   window.addEventListener('resize',fitPanel);window.visualViewport?.addEventListener('resize',fitPanel);
   async function prepareIntent(intent,query,signal){
     const recovered=window.AIQueryIntent?.recoveryIntent(query,state.city);
@@ -484,7 +490,7 @@
   }
   form.addEventListener('submit',async event=>{
     event.preventDefault();const query=input.value.trim();if(query.length<2||query.length>300||controller)return;
-    cancel();if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();window.AIAirportPickup.showMap(true);return;}const token=revision;controller=new AbortController();const signal=controller.signal;
+    cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
     send.disabled=true;form.setAttribute('aria-busy','true');examples.hidden=true;list.replaceChildren();title.textContent='질문을 이해하고 있어요';status.textContent='필요한 정보와 추천 근거를 확인할게요…';show();input.blur();
     const pending=controller;const timeout=setTimeout(()=>pending.abort(),30000);
     try{
@@ -508,10 +514,10 @@
         try{recovered=await prepareIntent(recovered,query,controller.signal);}catch{}
         if(token!==revision)return;
         last={query,intent:recovered,hours:new Map(),checkedAt:Date.now()};render(recovered);fitPanel();
-      }else{window.AITravelSearch?.fallback(list,query);title.textContent='장소 검색 연결';status.textContent=error.message;}
+      }else{window.AITravelSearch?.fallback(list,query);title.textContent='장소 검색 연결';status.textContent=error.name==='AbortError'?'AI 응답 시간이 초과됐어요. 다시 질문하거나 아래 검색을 이용하세요.':error.message;}
     }
     finally{clearTimeout(timeout);if(token===revision){controller=null;syncInput();form.removeAttribute('aria-busy');}}
   });
-  syncInput();
-  window.AIMapSearch={findMatches,buildResults,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close};
+  reset();syncInput();
+  window.AIMapSearch={findMatches,buildResults,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen};
 })();

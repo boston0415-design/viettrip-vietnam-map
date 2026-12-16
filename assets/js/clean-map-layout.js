@@ -34,6 +34,15 @@
  focused.querySelector('.mapFocusedDetail').onclick=()=>{const id=focusedBusinessId();if(id)selectPlace(id,true,false);};
  focused.querySelector('.mapFocusedClear').onclick=()=>{clearFocusedMapPlace();renderMarkers();};
  wrap.append(focused);
+ // Search handoff stays visible on the map; returning does not rerun the query.
+ const trail=document.createElement('section');trail.id='mapSearchTrail';trail.hidden=true;trail.setAttribute('aria-label','선택한 검색 결과');
+ const trailTitle=document.createElement('strong'),trailReturn=document.createElement('button'),trailExit=document.createElement('button');
+ trailReturn.type=trailExit.type='button';trailExit.textContent='검색 종료';trail.append(trailTitle,trailReturn,trailExit);wrap.append(trail);
+ let searchTrail=null;
+ function exitSearch(){const previous=searchTrail;if(!previous)return;searchTrail=null;trail.hidden=true;previous.clear?.();}
+ function backToSearch(){const previous=searchTrail;if(!previous)return;exitSearch();previous.back?.();}
+ trailReturn.onclick=backToSearch;trailExit.onclick=exitSearch;
+ window.MapSearchTrail={show(name,actions){exitSearch();searchTrail=actions;trailTitle.textContent=name||'선택한 위치';trailReturn.textContent=actions.label;trail.hidden=false;},exit:exitSearch,back:backToSearch};
  // Use one navigation everywhere. Keep the original controls and their event handlers.
  const nav=document.createElement('nav');nav.id='mapBottomNav';nav.setAttribute('aria-label','주요 메뉴');
  const brand=document.createElement('a');brand.className='vietBrand';brand.href='./';brand.setAttribute('aria-label','일상탈출 베트남맵 지도');brand.innerHTML='<img src="./assets/icons/vietmap.svg?v=20261216-v2" alt=""><span><small>일상탈출</small>베트남맵</span>';top.prepend(brand);
@@ -46,14 +55,12 @@
    window.ListLayout?.setCollapsed(true);updateNav();
  }
  explore.onclick=showMap;brand.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();showMap();}});nav.append(explore);
- const browse=byId('browseShowList');if(browse){browse.addEventListener('click',()=>{window.ChatDock?.close();});nav.append(browse);}
+ const browse=byId('browseShowList');if(browse){browse.addEventListener('click',()=>{exitSearch();window.ChatDock?.close();},{capture:true});nav.append(browse);}
  const materials=document.createElement('button');materials.type='button';materials.id='cleanTravelMaterials';materials.textContent='여행자료';materials.setAttribute('aria-label','여행자료 62개 보기');materials.onclick=()=>window.location.assign('./guide/materials/');nav.append(materials);
- for(const [id,label] of [['chatQuickPeople','채팅'],['chatQuickAi','AI 질문']]){const node=byId(id);if(!node)continue;const text=[...node.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=label;node.querySelector('[aria-hidden="true"]')?.remove();node.addEventListener('click',()=>{window.DestinationLine?.clear();if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);});nav.append(node);}
+ for(const [id,label] of [['chatQuickPeople','채팅'],['chatQuickAi','AI 질문']]){const node=byId(id);if(!node)continue;const text=[...node.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=label;node.querySelector('[aria-hidden="true"]')?.remove();node.addEventListener('click',()=>exitSearch(),{capture:true});node.addEventListener('click',()=>{window.DestinationLine?.clear();if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);});nav.append(node);}
  const membership=byId('openMapMembership');if(membership){membership.setAttribute('aria-label','내 계급 보기');nav.append(membership);}
  document.body.append(nav);
- // The added rank chip can grow as the rank changes. Reserve the measured header width.
- function syncHeaderSpace(){const search=top.querySelector('.search'),menuBounds=nav.getBoundingClientRect(),searchBounds=search?.getBoundingClientRect();if(innerWidth>900&&menuBounds.width&&searchBounds){document.documentElement.style.setProperty('--vm-desktop-search-max',Math.max(100,Math.floor(menuBounds.left-searchBounds.left-12))+'px');}else document.documentElement.style.removeProperty('--vm-desktop-search-max');}
- window.addEventListener('resize',syncHeaderSpace);if(window.ResizeObserver)new ResizeObserver(syncHeaderSpace).observe(nav);syncHeaderSpace();
+ // Navigation is below the map on every viewport. No header space measurement is needed.
  const menuEntry=()=>menu.close();for(const node of controls)node?.addEventListener('click',menuEntry);
  document.addEventListener('click',e=>{if(e.target.closest?.('#browseShowList,#desktopListToggle'))window.ChatDock?.close();});
  // Personal-place scope lives in the single list dropdown.

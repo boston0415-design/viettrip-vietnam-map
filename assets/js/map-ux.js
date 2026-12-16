@@ -25,7 +25,7 @@
     if(activeSearch===kind)return;
     activeSearch=kind;
     document.querySelector('.content')?.classList.add('searchActive');
-    if(kind==='ai')window.PlaceSearch?.dismiss();else window.AIMapSearch?.close();
+    if(kind==='ai')window.PlaceSearch?.dismiss();else{window.AIMapSearch?.close();window.ChatDock?.close();}
     // Close the old view without resetting its filters, places or reviews.
     window.BodySheetDrag?.cancel(el('businessSide'));
     closeMobileBusinessList();window.ListLayout?.setCollapsed(true);

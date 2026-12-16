@@ -469,3 +469,28 @@ body.cleanMap #locBtn[aria-busy="true"]{opacity:.64!important;cursor:wait}
 body.cleanMap:has(#mapLocationStatus:not([hidden])) #mapNearbyMessage{display:none!important}
 @media(max-width:900px){body.cleanMap #mapLocationStatus{top:65px;right:60px;width:min(280px,calc(100% - 72px))}}
 @media(max-height:440px){body.cleanMap #mapLocationStatus{max-height:calc(100% - 80px);overflow:auto}}
+
+/* AI and search: direct questions, preserved results, one navigation at the bottom. */
+body.cleanMap .chatTabs{display:none!important}
+body.cleanMap #aiChat .aiExamples[hidden],body.cleanMap #aiChat #aiMapClose[hidden],body.cleanMap #mapSearchTrail[hidden]{display:none!important}
+body.cleanMap #aiChat .aiPanelHead{padding:5px 8px 9px!important;gap:8px!important}
+body.cleanMap #aiChat #aiMapClose{width:auto!important;min-width:64px!important;height:36px!important;padding:6px 9px!important;background:#e6f3ed!important;color:#0e5147!important;font-size:12px!important;border-radius:9px!important;white-space:nowrap}
+body.cleanMap #aiChat .aiExamples{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 4px 10px!important;gap:7px!important}
+body.cleanMap #aiChat .aiExamples button{min-height:43px!important;padding:9px 8px!important;line-height:1.35!important;font-size:13px!important;font-weight:650!important;white-space:normal!important}
+body.cleanMap #aiChat .aiExamples button:hover{background:#e6f3ed!important;border-color:#92bdae!important}
+body.cleanMap #mapSearchTrail{position:absolute;z-index:70;top:60px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 30px);display:flex;align-items:center;gap:6px;padding:7px;background:#fff;border:1px solid #bcd5cb;border-radius:13px;box-shadow:0 5px 20px #183a3029;font-size:13px;color:#172e2b;box-sizing:border-box}
+body.cleanMap #mapSearchTrail strong{max-width:38vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-inline:5px;font-weight:700}
+body.cleanMap #mapSearchTrail button{min-height:36px;min-width:64px;white-space:nowrap;border:0;border-radius:9px;padding:6px 10px;background:#e6f3ed;color:#0e5147;font-size:12px;font-weight:700;cursor:pointer}
+body.cleanMap #mapSearchTrail button:last-child{background:#f1f4f2;color:#53695f}
+body.cleanMap.chatExpanded #mapSearchTrail,body.cleanMap.routeNavigating #mapSearchTrail,body.cleanMap .content.searchActive #mapSearchTrail{display:none!important}
+@media(min-width:901px){
+ body.cleanMap .content{bottom:var(--vm-nav)!important}
+ body.cleanMap #mapBottomNav{top:auto!important;bottom:0!important;left:0!important;right:0!important;height:var(--vm-nav)!important;justify-content:center;gap:12px!important;padding:5px 16px!important;background:#fff!important;border-top:1px solid var(--vm-border)!important;box-shadow:0 -2px 13px #203a2911!important}
+ body.cleanMap #mapBottomNav button{min-width:110px!important;height:52px!important;min-height:52px!important}
+ body.cleanMap .top .search{flex:1 1 0!important;max-width:min(680px,calc(100vw - 240px))!important}
+ body.cleanMap #mapMenuButton{margin-left:auto!important}
+ body.cleanMap .chatDock{bottom:calc(var(--vm-nav) + 12px)!important}
+ body.cleanMap .content:not(.desktopListCollapsed) #mapSearchTrail{left:calc(50% + var(--vm-side)/2)}
+}
+@media(max-width:900px){body.cleanMap #mapSearchTrail{top:55px;width:calc(100% - 20px);max-width:400px;flex-wrap:wrap;justify-content:flex-end}body.cleanMap #mapSearchTrail strong{flex:1;max-width:none;min-width:0}body.cleanMap:has(#businessSide.mobileOpen) #mapSearchTrail{top:55px}}
+@media(max-width:360px){body.cleanMap #mapSearchTrail button{min-width:0;padding-inline:6px;font-size:11px}}

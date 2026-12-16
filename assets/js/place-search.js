@@ -145,14 +145,15 @@
     }
     return true;
   }
-  function select(row){if(!row)return;return row.source==='member'?openMember(row.id):openGoogle(row);}
+  function exitSelection(){dismiss();closeDetailPanel();clearSearchMarker();resetScope();input().value='';syncClear();renderCityControls();renderAll();renderHierarchyNav();if(state.map&&typeof fitSelectedCityView==='function')fitSelectedCityView(state.city);}
+  function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',back:()=>{input().value=original;input().focus();changed();},clear:exitSelection});return row.source==='member'?openMember(row.id):openGoogle(row);}
   async function submit(){
     if(composing)return;
     const q=input().value.trim();
     if(!q){dismiss();session=null;closeDetailPanel();clearSearchMarker();resetScope();renderAll();renderHierarchyNav();return;}
     if(!byId('placeSearchResults').hidden && active>=0)return select(rows[active]);
     const matches=localMatches(q),exact=matches.filter(p=>text(p.name)===text(q));
-    if(exact.length===1)return openMember(exact[0].id);
+    if(exact.length===1)return select(exact[0]);
     if(q!==query || byId('placeSearchResults').hidden)changed();
     clearTimeout(timer);timer=null;
     const version=revision;const found=await suggestions(q,version);
@@ -237,5 +238,5 @@
     const resize=()=>{const rect=field.closest('.search').getBoundingClientRect(),viewport=window.visualViewport;byId('placeSearchResults').style.maxHeight=Math.max(100,(viewport?.height||innerHeight)+(viewport?.offsetTop||0)-rect.bottom-12)+'px'};
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);field.addEventListener('focus',resize);resize();
   }
-  window.PlaceSearch={init,submit,openGoogle,openMember,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss};
+  window.PlaceSearch={init,submit,openGoogle,openMember,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection};
 })();

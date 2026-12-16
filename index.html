@@ -45,7 +45,7 @@
 <link rel="stylesheet" href="./assets/css/chat-messages.css?v=20261006-ownsync">
 <link rel="stylesheet" href="./assets/css/destination-line.css?v=20261028-route-map-free3">
 <link rel="stylesheet" href="./assets/css/clean-map-layout.css?v=20261014-modal1">
-<link rel="stylesheet" href="./assets/css/interface-v2.css?v=20261217-location1">
+<link rel="stylesheet" href="./assets/css/interface-v2.css?v=20261217-aiux1">
 </head>
 <body>
 <div class="app">
@@ -425,20 +425,28 @@
       <form id="chatForm" autocomplete="off"><div class="chatCompose"><textarea id="chatMessage" maxlength="1000" rows="2" required aria-label="공개 채팅 메시지" placeholder="메시지를 입력하세요"></textarea><button id="chatSend" type="submit">보내기</button></div><small>Enter 전송 · Shift+Enter 줄바꿈</small></form>
     </section>
     <section id="aiChat" role="tabpanel" aria-labelledby="aiTab" hidden><p class="chatNotice">AI 질문과 답변은 비공개입니다.</p>
-    <section class="aiMapSearch" aria-label="AI에게 업소 질문하기">
+    <section class="aiMapSearch" aria-label="AI에게 여행 정보 질문하기">
       <form id="aiMapForm" class="aiComposer" autocomplete="off">
         <label for="aiMapQuestion">AI</label>
-        <input id="aiMapQuestion" type="text" maxlength="300" autocomplete="off" aria-label="AI에게 찾고 싶은 업소 질문하기" aria-controls="aiMapPanel" aria-expanded="false" placeholder="예: 공항에서 숙소까지 어떻게 가요?">
+        <input id="aiMapQuestion" type="text" maxlength="300" autocomplete="off" aria-label="AI에게 찾고 싶은 업소 질문하기" aria-controls="aiMapPanel" aria-expanded="false" placeholder="장소·여행 정보를 질문하세요">
         <button id="aiMapClear" class="searchClear" type="button" aria-label="AI 질문 지우기" hidden>×</button>
         <button id="aiMapSend" type="submit" aria-label="AI에게 질문 보내기" disabled>질문</button>
       </form>
       <section id="aiMapPanel" class="aiPanel" aria-label="AI 업소 검색" hidden>
-        <div class="aiPanelHead"><strong id="aiMapTitle">무엇이 궁금하세요?</strong><button id="aiMapClose" type="button" aria-label="AI 검색 결과 닫기">×</button></div>
+        <div class="aiPanelHead"><strong id="aiMapTitle">무엇이 궁금하세요?</strong><button id="aiMapClose" type="button" aria-label="새 질문" hidden>새 질문</button></div>
         <div id="aiMapExamples" class="aiExamples">
-          <details open><summary>공항·이동</summary><button type="button">공항에서 그랩 타고 싶어</button><button type="button">떤선녓 국제선에서 그랩 타는 곳 보여줘</button><button type="button">호치민에서 달랏으로 가는 교통편 찾아줘</button></details>
-          <details><summary>숙소 주변·맛집</summary><button type="button">선라이즈 근처 껌승집 추천해줘</button><button type="button">푸미흥에서 맛있는 고기집 찾아줘</button><button type="button">호치민에서 맛있는 라멘집 추천해줘</button></details>
-          <details><summary>데이트·모임</summary><button type="button">오늘 여자친구와 갈 만한 1군 분위기 좋은 바 찾아줘</button><button type="button">2군에서 룸 있는 한식당 찾아줘</button><button type="button">호치민 프랑스 음식점 추천해줘</button></details>
-          <details><summary>배달·혜택·생활</summary><button type="button">맛있는 햄버거집 찾아서 그랩푸드로 연결해줘</button><button type="button">호치민에서 회원 혜택이 있는 마사지 찾아줘</button><button type="button">푸미흥에서 동물병원 찾아줘</button></details>
+          <button type="button" data-question="공항에서 그랩 타고 싶어" aria-label="공항에서 그랩 타고 싶어">공항 Grab 승차장 선택</button>
+          <button type="button" data-question="떤선녓 국제선에서 그랩 타는 곳 보여줘" aria-label="떤선녓 국제선에서 그랩 타는 곳 보여줘">떤선녓 T2 Grab 승차장</button>
+          <button type="button" data-question="호치민에서 달랏으로 가는 교통편 찾아줘" aria-label="호치민에서 달랏으로 가는 교통편 찾아줘">호치민 → 달랏 교통편</button>
+          <button type="button" data-question="선라이즈 근처 껌승집 추천해줘" aria-label="선라이즈 근처 껌승집 추천해줘">선라이즈 근처 껌승</button>
+          <button type="button" data-question="푸미흥에서 맛있는 고기집 찾아줘" aria-label="푸미흥에서 맛있는 고기집 찾아줘">푸미흥 고기집</button>
+          <button type="button" data-question="호치민에서 맛있는 라멘집 추천해줘" aria-label="호치민에서 맛있는 라멘집 추천해줘">호치민 라멘집</button>
+          <button type="button" data-question="오늘 여자친구와 갈 만한 1군 분위기 좋은 바 찾아줘" aria-label="오늘 여자친구와 갈 만한 1군 분위기 좋은 바 찾아줘">1군 데이트 바</button>
+          <button type="button" data-question="2군에서 룸 있는 한식당 찾아줘" aria-label="2군에서 룸 있는 한식당 찾아줘">2군 룸 있는 한식당</button>
+          <button type="button" data-question="호치민 프랑스 음식점 추천해줘" aria-label="호치민 프랑스 음식점 추천해줘">호치민 프랑스 식당</button>
+          <button type="button" data-question="맛있는 햄버거집 찾아서 그랩푸드로 연결해줘" aria-label="맛있는 햄버거집 찾아서 그랩푸드로 연결해줘">GrabFood 햄버거 배달</button>
+          <button type="button" data-question="호치민에서 회원 혜택이 있는 마사지 찾아줘" aria-label="호치민에서 회원 혜택이 있는 마사지 찾아줘">회원 혜택 마사지</button>
+          <button type="button" data-question="푸미흥에서 동물병원 찾아줘" aria-label="푸미흥에서 동물병원 찾아줘">푸미흥 동물병원</button>
         </div>
         <p id="aiMapStatus" role="status" aria-live="polite"></p>
         <ul id="aiMapResults" class="aiResults" aria-label="회원 등록 업소와 Google 검색 결과"></ul>
@@ -472,7 +480,7 @@
 <script src="./assets/js/06-save-motion.js?v=20260923-ux1"></script>
 <script src="./assets/js/07-ranges-categories.js?v=20261217-nearbyflow1"></script>
 <script src="./assets/js/08-search-audit.js?v=20261217-location1"></script>
-<script src="./assets/js/place-search.js?v=20261014-route-enter1"></script>
+<script src="./assets/js/place-search.js?v=20261217-aiux1"></script>
 <script src="./assets/js/09-init-events.js?v=20261217-location1"></script>
 <script src="./assets/js/10-runtime-guard.js?v=20260918-all-cities1"></script>
 <script src="./assets/js/community-stats.js?v=20260924-clean1"></script>
@@ -488,7 +496,7 @@
 <script src="./assets/js/home-screen.js?v=20260918-booking-back1"></script>
 <script src="./assets/js/guide-map-link.js?v=20260919-share1"></script>
 <script src="./assets/js/nearby-businesses.js?v=20261217-location1"></script>
-<script src="./assets/js/map-ux.js?v=20261217-location1"></script>
+<script src="./assets/js/map-ux.js?v=20261217-aiux1"></script>
 <script src="./assets/js/browse-experience.js?v=20261217-location1"></script>
 <script src="./assets/js/map-weather.js?v=20261006-1"></script>
 <script src="./assets/js/road-condition-data.js?v=20261002-road1"></script>
@@ -504,12 +512,12 @@
 <script src="./assets/js/ai-map-answer.js?v=20261005-korean-vocabulary2"></script>
 <script src="./assets/js/ai-query-intent.js?v=20261006-validation3"></script>
 <script src="./assets/js/ai-nearby-search.js?v=20261217-location1"></script>
-<script src="./assets/js/ai-airport-pickup.js?v=20261006-2"></script>
-<script src="./assets/js/ai-map-search.js?v=20261006-validation3"></script>
+<script src="./assets/js/ai-airport-pickup.js?v=20261217-aiux1"></script>
+<script src="./assets/js/ai-map-search.js?v=20261217-aiux1"></script>
 
 <script src="./assets/js/chat-comfort.js?v=20261006-badge"></script>
-<script src="./assets/js/chat-dock.js?v=20261006-ownsync"></script>
+<script src="./assets/js/chat-dock.js?v=20261217-aiux1"></script>
 <script src="./assets/js/chat-push.js?v=20261006-push"></script>
-<script src="./assets/js/clean-map-layout.js?v=20261217-quickactions2"></script>
+<script src="./assets/js/clean-map-layout.js?v=20261217-aiux1"></script>
 </body>
 </html>
