@@ -96,10 +96,11 @@
     if(!origin){nearbyKey='';return;}
     const all=collection(),shown=all.slice(0,30);
     if(reopen)reopen.textContent=`주변 결과 ${all.length}곳 ▴`;
+    el('nearbyResultsRadius').value=String(origin.radius);
     const title=el('nearbyResultsTitle');title.textContent=`${origin.name} 주변 · ${all.length}곳`;
-    const note=el('nearbyResultsNote');note.textContent=`현재 반경·필터의 등록업소 · 직선거리순${all.length>30?' · 가까운 30곳 표시':''}`;
+    const note=el('nearbyResultsNote');note.textContent=`직선거리순${all.length>30?' · 30곳 표시':''}`;
     // A user may choose another sort in the full list. Describe the actual order.
-    if(state.sort!=='distance')note.textContent=`현재 반경·필터의 등록업소${all.length>30?' · 30곳 표시':''}`;
+    if(state.sort!=='distance')note.textContent=`등록업소${all.length>30?' · 30곳 표시':''}`;
     const html=shown.length?shown.map(p=>{
       const meta=info(p),distance=Number.isFinite(p.distanceMeters)?window.NearbyBusinesses.distanceLabel(p.distanceMeters):'';
       return `<button type="button" class="nearbyResultCard${p.memberBenefit?' hasBenefit':''}" data-nearby-business="${esc(p.id)}"><strong>${esc(p.name)}</strong><span>${esc(meta.category)}${distance?' · 직선 '+esc(distance):''}</span><span>${esc(meta.score)}</span>${benefit(p)}</button>`;
@@ -148,7 +149,7 @@
       size(h){
         nearbyMode=h<=56?'collapsed':'expanded';
         tray.classList.toggle('isCollapsed',nearbyMode==='collapsed');
-        tray.classList.toggle('nearbyTall',h>140);
+        tray.classList.toggle('nearbyTall',h>195);
         el('nearbyResultsBody').hidden=nearbyMode==='collapsed';
         tray.style.height=h+'px';
       },
@@ -183,12 +184,14 @@
     if(wrap&&!el('nearbyResults')){
       const tray=document.createElement('section');tray.id='nearbyResults';tray.className='nearbyResults';tray.hidden=true;
       tray.setAttribute('aria-label','주변 등록업소 미리보기');
-      tray.innerHTML='<div id="nearbyResizeGrip" class="nearbyResizeGrip" tabindex="0" role="separator" aria-label="주변 결과 접기·펼치기" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1" aria-controls="nearbyResultsBody" title="아래로 끌어 접기 · 위로 끌어 펼치기"><span aria-hidden="true"></span></div><div class="nearbyResultsHead"><strong id="nearbyResultsTitle"></strong><button id="nearbyCollapse" type="button" aria-controls="nearbyResultsBody" aria-expanded="true">접기</button><button id="nearbyClose" type="button" aria-label="주변 결과 닫기">×</button></div><div id="nearbyResultsBody"><div class="nearbyResultsMeta"><small id="nearbyResultsNote"></small><button id="nearbyAllResults" type="button">전체 목록 ›</button></div><div id="nearbyResultCards" class="nearbyResultCards"></div></div>';
+      tray.innerHTML='<div id="nearbyResizeGrip" class="nearbyResizeGrip" tabindex="0" role="separator" aria-label="주변 결과 접기·펼치기" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1" aria-controls="nearbyResultsBody" title="아래로 끌어 접기 · 위로 끌어 펼치기"><span aria-hidden="true"></span></div><div class="nearbyResultsHead"><strong id="nearbyResultsTitle"></strong><button id="nearbyCollapse" type="button" aria-controls="nearbyResultsBody" aria-expanded="true">접기</button><button id="nearbyClose" type="button" aria-label="주변 결과 닫기">×</button></div><div id="nearbyResultsBody"><div class="nearbyResultsMeta"><select id="nearbyResultsRadius" aria-label="지도 주변 검색 반경"><option value="500">반경 500m</option><option value="1000">반경 1km</option><option value="3000">반경 3km</option><option value="5000">반경 5km</option></select><small id="nearbyResultsNote"></small><button id="nearbyAllResults" type="button">전체 목록 ›</button><button id="nearbyResultsClear" type="button">해제</button></div><div id="nearbyResultCards" class="nearbyResultCards"></div></div>';
       wrap.append(tray);
       const reopen=document.createElement('button');reopen.id='nearbyReopen';reopen.className='nearbyReopen';reopen.type='button';reopen.hidden=true;reopen.setAttribute('aria-controls','nearbyResults');wrap.append(reopen);
       reopen.onclick=()=>setNearbyMode('expanded');
       el('nearbyCollapse').onclick=()=>setNearbyMode(nearbyMode==='collapsed'?'expanded':'collapsed');
       el('nearbyClose').onclick=()=>setNearbyMode('closed');
+      el('nearbyResultsRadius').onchange=event=>window.NearbyBusinesses?.setRadius(event.target.value);
+      el('nearbyResultsClear').onclick=()=>window.NearbyBusinesses?.clear();
       bindNearbyGrip(tray);
       el('nearbyAllResults').onclick=()=>{if(mobile())openMobileBusinessList();else{if(document.querySelector('.content')?.classList.contains('desktopListCollapsed'))el('desktopListToggle')?.click();el('list')?.scrollIntoView({block:'nearest'});}};
       tray.addEventListener('click',event=>{const b=event.target.closest('[data-nearby-business]');if(b)openBusiness(b.dataset.nearbyBusiness,'nearby');});

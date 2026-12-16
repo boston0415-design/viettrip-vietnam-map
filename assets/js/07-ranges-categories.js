@@ -16,6 +16,11 @@ function rangeViewportPadding(padding=78){
       result.bottom=Math.max(result.bottom,Math.min(mapRect.height-result.top-16,mapRect.bottom-legendRect.top+8));
     }
   }
+  const trayRect=state.nearby && $('#nearbyResults')?.getBoundingClientRect?.();
+  if(mapRect && trayRect && trayRect.width>0 && trayRect.height>0 && trayRect.top<mapRect.bottom && trayRect.bottom>mapRect.top){
+    // The result rail is a real map occlusion, not just a hidden list filter.
+    result.bottom=Math.max(result.bottom,Math.min(Math.max(0,mapRect.height-result.top-16),mapRect.bottom-trayRect.top+16));
+  }
   return result;
 }
 

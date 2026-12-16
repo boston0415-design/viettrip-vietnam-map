@@ -360,3 +360,16 @@ body.cleanMap #detail:not(.externalDetail) .detailQuickActions.hasBooking{grid-t
 body.cleanMap #detail:not(.externalDetail) .detailQuickActions>:is(button,a):not(#detailExpandBtn){width:100%!important;min-width:0!important;max-width:100%!important;padding:7px 3px!important;gap:3px!important;font-size:12px!important;white-space:nowrap!important}
 body.cleanMap #detail:not(.externalDetail) .detailQuickActions>:is(button,a)>svg{width:15px!important;height:15px!important;flex:none!important}
 @media(max-width:360px){body.cleanMap #detail:not(.externalDetail) .detailQuickActions.hasBooking{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Nearby search owns the lower map edge; keep complete cards and radius in reach. */
+body.cleanMap .nearbyResults:not(.isCollapsed){height:164px}
+body.cleanMap .nearbyResults .nearbyResultsMeta{display:flex;align-items:center;gap:5px;margin:3px 0 5px}
+body.cleanMap .nearbyResults .nearbyResultsMeta select{flex:none;width:auto;max-width:106px;height:32px;border:1px solid var(--vm-border);border-radius:7px;background:#fff;color:#264e43;font:600 12px/1.4 system-ui,sans-serif;padding:3px 5px}
+body.cleanMap .nearbyResultsMeta small{min-width:0;font-size:10px;line-height:1.3}
+body.cleanMap .nearbyResultsMeta button{min-height:32px;white-space:nowrap;font-weight:650;padding-inline:6px}
+body.cleanMap #nearbyResultsClear{color:#65746e;border:1px solid var(--vm-border);border-radius:7px}
+body.cleanMap .nearbyResults .nearbyResultCard{padding:6px 8px}
+body.cleanMap .nearbyResults .nearbyResultCard>span{margin-top:2px}
+body.cleanMap .mapwrap:has(#nearbyResults:not([hidden]),#nearbyReopen:not([hidden])) .mapRegisterAction{display:none!important}
+@media(max-width:360px){body.cleanMap .nearbyResultsMeta small{display:none}body.cleanMap .nearbyResultsMeta select{margin-right:auto}}
+@media(max-height:440px){body.cleanMap .nearbyResults:not(.isCollapsed){height:142px}}

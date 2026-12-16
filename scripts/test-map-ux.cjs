@@ -448,7 +448,14 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('#nearbyResultCards').innerText(),/회원 평가|직선/);
    assert.match(await page.locator('#nearbyResultCards').innerText(),/숙소 2박/);
    const nearbyHeight=await page.locator('#nearbyResults').evaluate(n=>n.getBoundingClientRect().height);
-   assert(nearbyHeight<=96,'nearby defaults to a vertically small tray');
+   assert(nearbyHeight<=166,'nearby defaults to one readable card row and direct controls');
+   assert(await page.locator('#nearbyResultsRadius').isVisible());
+   assert(await page.locator('#nearbyAllResults').isVisible());
+   assert(await page.locator('#nearbyResultsClear').isVisible());
+   assert(!await page.locator('.mapRegisterAction').isVisible(),'register cannot cover nearby cards');
+   await page.locator('#nearbyResultsRadius').selectOption('500');
+   assert.equal(await page.locator('#nearbyRadius').inputValue(),'500');
+   await page.locator('#nearbyResultsRadius').selectOption('1000');
    const criteria=await page.evaluate(()=>JSON.stringify([state.nearby,state.city,state.cat,state.sub,state.query,state.benefitFilter,state.sort]));
    await page.locator('#nearbyCollapse').click();
    assert(!await page.locator('#nearbyResultsBody').isVisible());
@@ -468,9 +475,9 @@ const server=http.createServer((req,res)=>{
    if(width<901){
     const cdp=await context.newCDPSession(page),x=Math.round(grip.x+grip.width/2),y=Math.round(grip.y+grip.height/2);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+65}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+135}]});
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
-   }else{await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await page.mouse.down();await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2+65,{steps:8});await page.mouse.up();}
+   }else{await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);await page.mouse.down();await page.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2+135,{steps:8});await page.mouse.up();}
    assert(!await page.locator('#nearbyResultsBody').isVisible(),'drag down folds nearby results');
    await page.locator('#nearbyCollapse').click();
    assert(await page.locator('#nearbyResultsBody').isVisible());
@@ -478,7 +485,7 @@ const server=http.createServer((req,res)=>{
    await dragAt('#nearbyResultCards .nearbyResultCard',65);
    assert((await page.locator('#nearbyResults').boundingBox()).height>smallNearby+30,'swipe on nearby business card expands panel instead of opening it');
    assert.equal(await page.evaluate(()=>state.selected),null);
-   await dragAt('#nearbyResultsTitle',-150);
+   await dragAt('#nearbyResultsTitle',-250);
    assert(!await page.locator('#nearbyResultsBody').isVisible(),'nearby TITLE also folds panel');
    await page.locator('#nearbyCollapse').click();
    if(kind==='stay')await page.screenshot({path:path.join(out,`nearby-${width}.png`)});

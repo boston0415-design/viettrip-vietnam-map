@@ -32,6 +32,7 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     ],reviews:[]};db=()=>fixture;state.sharedDbLoading=false;
    `);
    run(read('assets/js/nearby-businesses.js'));
+   run(read('assets/js/map-ux.js'));
    run(`
     const nearby=window.NearbyBusinesses,ids=()=>items().map(p=>p.id);
     const assertMapList=()=>{assert.deepEqual(state.markers.map(m=>m._placeId).sort(),ids().slice().sort());assert.equal($('#list').querySelectorAll('[data-id]').length,items().length)};
@@ -45,7 +46,9 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     assert.equal($('#activeCityName').textContent,'주변');assert.equal($('#nearbySelection').hidden,false);
     assert(lastBounds.points.some(p=>p.lat>origin.lat)&&lastBounds.points.some(p=>p.lat<origin.lat),'camera fits both sides of search circle');
     assert(!$('#nearbyDistanceSort').disabled);const stored=localStorage.getItem('viettrip_nearby_stay_v1');assert(stored.includes('테스트 숙소'));
-    $('#nearbyRadius').value='500';$('#nearbyRadius').dispatchEvent(new Event('change'));assert.deepEqual(ids(),['near']);assertMapList();
+    assert.equal($('#nearbyResultsRadius').value,'1000');
+    $('#nearbyResultsRadius').value='500';$('#nearbyResultsRadius').dispatchEvent(new Event('change'));assert.deepEqual(ids(),['near']);assertMapList();assert.equal($('#nearbyRadius').value,'500','map radius stays in sync with list radius');
+    $('#nearbyRadius').value='1000';$('#nearbyRadius').dispatchEvent(new Event('change'));assert.equal($('#nearbyResultsRadius').value,'1000');assert.deepEqual(ids(),['near','middle']);
     nearby.setRadius(3000);assert.deepEqual(ids(),['near','middle','far']);assert.equal(searches.length,0);
     const radius=state.nearby.radius;nearby.setRadius(-1);assert.equal(state.nearby.radius,radius);
     state.ratingFilter='4.5';state.benefitFilter='benefit';renderAll();assert.deepEqual(ids(),['near']);
@@ -95,7 +98,7 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     $('#nearbyStay').click();$('#nearbyStayQuery').value='없는 호텔';$('#nearbyStayForm').dispatchEvent(new Event('submit',{cancelable:true}));searches.at(-1).callback([],'ZERO_RESULTS');assert($('#nearbyStayStatus').textContent.includes('결과가 없습니다'));assert(!$('#nearbyStaySearch').disabled);
     $('#nearbyStayClose').click();assert(!$('#nearbyStayDialog').open);
     const oldOrigin=state.nearby;assert.equal(nearby.apply({name:'잘못된 위치',lat:null,lng:106}),false);assert.equal(state.nearby,oldOrigin);
-    $('#nearbyClear').click();assert(!nearby.active());assert.equal(state.city,'hcmc');assert.equal(state.sort,'newest');assert($('#nearbyDistanceSort').disabled);assert(!$('#list .nearbyDistance'));
+    $('#nearbyResultsClear').click();assert(!nearby.active());assert($('#nearbyResults').hidden,'direct clear hides results');assert.equal(state.city,'hcmc');assert.equal(state.sort,'newest');assert($('#nearbyDistanceSort').disabled);assert(!$('#list .nearbyDistance'));
     nearby.apply({...origin,name:'숙소'});switchCity('hanoi');assert(!nearby.active());assert.equal(state.city,'hanoi');assert.equal($('#nearbySelection').hidden,true);
     $('#nearbyStay').click();$('#nearbyForgetStay').click();assert.equal(localStorage.getItem('viettrip_nearby_stay_v1'),null);
     $('#nearbyStayClose').click();
