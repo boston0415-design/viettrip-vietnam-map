@@ -195,3 +195,36 @@ body.cleanMap #businessSide[data-detail="true"]>.listResetBar{display:none!impor
 body.cleanMap #businessSide .browseQuickFilters label[hidden]{display:none!important}
 body.cleanMap #businessSide .card .venueTitle{max-width:calc(100% - 100px)}
 body.cleanMap #mapBottomNav #browseShowList .navLabel{font-weight:inherit}
+
+/* Keep more results above the fold without removing any search functions. */
+body.cleanMap #businessSide .areaLegend{display:grid!important;grid-template-columns:minmax(0,1fr) 42px!important;align-items:start!important;gap:0!important}
+body.cleanMap #businessSide .areaLegend .nearbyTools{grid-column:1!important;grid-row:1!important;padding:5px!important;min-width:0!important}
+body.cleanMap #businessSide .areaLegend .nearbyActions{gap:4px!important}
+body.cleanMap #businessSide .areaLegend .nearbyActions button{min-height:35px!important;padding:5px 2px!important;font-size:12px!important}
+body.cleanMap #businessSide #areaLegendTitle{grid-column:2!important;grid-row:1!important;display:grid!important;place-items:center!important;height:37px!important;min-height:37px!important;width:36px!important;margin:5px 5px 5px 0!important;padding:0!important;border:1px solid var(--vm-border)!important;border-radius:8px!important;background:#f7faf8!important;box-shadow:none!important;font-size:0!important}
+body.cleanMap #businessSide #areaLegendTitle .filterGlyph{display:block!important;width:20px!important;height:20px!important;margin:0!important;color:#42705b!important}
+body.cleanMap #businessSide #areaLegendTitle :is(.filterSummary,.filterToggleLabel,.filterChevron){display:none!important}
+body.cleanMap #businessSide #areaLegendTitle[aria-expanded="true"]{background:#e1f1e8!important;border-color:#9bc8b4!important}
+body.cleanMap #businessSide #areaLegendBody{grid-column:1/-1!important;grid-row:2!important;min-width:0!important;border-top:1px solid var(--vm-border)!important}
+body.cleanMap #businessSide #areaLegendBody[hidden]{display:none!important}
+body.cleanMap #businessSide .areaLegend:has(#nearbySelection:not([hidden]),#nearbyPickControls:not([hidden])){grid-template-columns:minmax(0,1fr) 42px!important}
+body.cleanMap #businessSide .card{padding:10px!important}
+body.cleanMap #businessSide .cardtop{gap:8px!important}
+body.cleanMap #businessSide .venueIcon{width:36px!important;height:36px!important;border-radius:10px!important}
+body.cleanMap #businessSide .venueIcon .businessGlyph{width:20px!important;height:20px!important}
+body.cleanMap #businessSide .venueTitle{max-width:calc(100% - 85px)!important}
+body.cleanMap #businessSide .businessRegion{font-size:11px!important;line-height:1.4!important}
+body.cleanMap #businessSide .badges{margin:4px 0 0 44px!important}
+body.cleanMap #businessSide .badges:empty{display:none!important}
+body.cleanMap #businessSide .meta{margin-top:5px!important}
+body.cleanMap #businessSide .cardFooter{margin-top:5px!important;padding-top:4px!important}
+body.cleanMap #businessSide .cardPersonalActions button{height:30px!important;min-height:30px!important}
+body.cleanMap #businessSide .cardReviewLink{min-height:30px!important}
+body.cleanMap #businessSide #list{gap:6px!important}
+body.cleanMap #detail .detailTitleWrap h2{display:block!important;max-height:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere!important}
+body.cleanMap #chatDock #aiChat #aiMapSend{background:var(--vm-primary)!important;color:white!important}
+body.cleanMap #chatDock #aiChat #aiMapSend:disabled{background:#dce8e0!important;color:#758b7c!important}
+body.cleanMap #mapMainMenu .mapWeather[title]:not([title=""]){font-size:0!important;display:flex!important;align-items:center!important;padding:10px 12px!important;color:#3e654f!important}
+body.cleanMap #mapMainMenu .mapWeather[title]:not([title=""])::after{content:attr(title) " ›";font-size:13px!important;line-height:1.4}
+body.cleanMap #mapMainMenu .communityStats[data-stats-ready="false"]{display:none!important}
+@media(max-width:360px){body.cleanMap #businessSide .areaLegend .nearbyActions button{font-size:11px!important}}

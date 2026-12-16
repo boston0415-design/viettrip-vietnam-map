@@ -36,6 +36,9 @@
  document.addEventListener('click',e=>{if(e.target.closest?.('#browseShowList,#desktopListToggle'))window.ChatDock?.close();});
  // A direct favorites shortcut; personal-place controls continue to own the data.
  const side=byId('businessSide'),contentArea=document.querySelector('.content'),favoriteSource=side?.querySelector('[data-personal-view="favorites"]');
+ const mapTools=byId('areaLegendTitle');if(mapTools)mapTools.title='주변 검색·지도 도구';
+ const statistics=menu.querySelector('.communityStats');
+ if(statistics){const syncStats=()=>{statistics.dataset.statsReady=String(['onlineUsers','totalVisits'].some(id=>/[0-9]/.test(byId(id)?.textContent||'')));};new MutationObserver(syncStats).observe(statistics,{childList:true,subtree:true,characterData:true});syncStats();}
  const reset=byId('browseClear');if(reset&&side){const resetBar=document.createElement('div');resetBar.className='listResetBar';resetBar.append(reset);side.querySelector('.browseQuickFilters')?.after(resetBar);}
  if(side&&favoriteSource){
    const favorite=document.createElement('button');favorite.id='listFavoriteQuick';favorite.type='button';favorite.setAttribute('aria-label','즐겨찾기 목록');favorite.setAttribute('title','즐겨찾기 목록');
