@@ -12,7 +12,7 @@
  const title=document.createElement('strong');title.textContent='일상탈출 베트남맵';
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','메뉴 닫기');close.onclick=()=>menu.close();head.append(title,close);menu.append(head);
  const content=document.createElement('div');content.className='cleanMenuContent';menu.append(content);document.body.append(menu);
- const controls=[document.querySelector('.brand'),byId('openMapMembership'),byId('shareMapApp'),byId('homeScreenBar'),document.querySelector('.communityStats'),document.querySelector('.operatorOptions')];
+ const controls=[document.querySelector('.brand'),byId('shareMapApp'),byId('homeScreenBar'),document.querySelector('.communityStats'),document.querySelector('.operatorOptions')];
  for(const node of controls)if(node)content.append(node);
  // Travel materials already have a permanent tab; do not duplicate them in the menu.
  content.querySelector('a[href="./guide/materials/"]')?.remove();
@@ -49,6 +49,7 @@
  const browse=byId('browseShowList');if(browse){browse.addEventListener('click',()=>{window.ChatDock?.close();});nav.append(browse);}
  const materials=document.createElement('button');materials.type='button';materials.id='cleanTravelMaterials';materials.textContent='여행자료';materials.setAttribute('aria-label','여행자료 62개 보기');materials.onclick=()=>window.location.assign('./guide/materials/');nav.append(materials);
  for(const [id,label] of [['chatQuickPeople','채팅'],['chatQuickAi','AI 질문']]){const node=byId(id);if(!node)continue;const text=[...node.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=label;node.querySelector('[aria-hidden="true"]')?.remove();node.addEventListener('click',()=>{window.DestinationLine?.clear();if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);});nav.append(node);}
+ const membership=byId('openMapMembership');if(membership){membership.setAttribute('aria-label','내 계급 보기');nav.append(membership);}
  document.body.append(nav);
  const menuEntry=()=>menu.close();for(const node of controls)node?.addEventListener('click',menuEntry);
  document.addEventListener('click',e=>{if(e.target.closest?.('#browseShowList,#desktopListToggle'))window.ChatDock?.close();});

@@ -39,7 +39,7 @@ for(const width of [360,768,1440]){
  const badge=d.createElement('div');badge.innerHTML=w.MapMembership.badgeHtml(other);d.getElementById('detail').append(badge);
  await w.MapMembership.loadBadges(false,[other]);await flush();assert.match(badge.textContent,/상병/);
  d.getElementById('openMapMembership').click();await flush();assert(d.getElementById('memberDialog').open);
- assert.equal(d.querySelectorAll('#memberGradeSteps li').length,6);
+ assert.equal(d.querySelectorAll('#memberGradeSteps li').length,6);assert.equal(d.querySelectorAll('#memberDialog > details').length,3);assert([...d.querySelectorAll('#memberDialog > details')].every(n=>!n.open),'secondary controls start collapsed');
  assert.equal(d.querySelector('#memberGradeSteps [aria-current=step] .mapRank').textContent,'이등병');
  assert(!d.querySelector('#memberActivityList img'),'activity name is escaped');
  assert(!d.body.innerHTML.includes(secret),'private credentials never rendered');

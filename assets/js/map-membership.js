@@ -94,6 +94,7 @@
     el('memberBarRank').innerHTML=insignia(profile.level)+name;
     el('memberBarRank').className=`mapRank rank${profile.level}`;
     el('memberBarProgress').textContent=next?`${next[0]}까지 ${Math.max(0,next[1]-profile.total)}건`:`기여 ${profile.total}건`;
+    el('openMapMembership').title=`내 계급 · ${name} · ${el('memberBarProgress').textContent}`;
     el('memberHeroRank').innerHTML=insignia(profile.level)+name;
     el('memberHeroRank').className=`memberHeroRank rank${profile.level}`;
     el('memberHeroName').textContent=profile.nickname||'나의 맵 활동';
@@ -122,8 +123,8 @@
       el('memberModeration')?.replaceChildren();
       document.querySelectorAll('[data-operator-count]').forEach(n=>{n.textContent='—';});
     }
-    if(el('memberTitle'))el('memberTitle').textContent=admin?'관리자 · 맵 운영':'내 맵 등급 · 활동';
-    if(el('memberBarLabel'))el('memberBarLabel').textContent=admin?'맵 관리':'내 맵 등급';
+    if(el('memberTitle'))el('memberTitle').textContent=admin?'관리자 · 맵 운영':'내 계급';
+    if(el('memberBarLabel'))el('memberBarLabel').textContent=admin?'맵 관리':'내 계급';
     if(admin){
       for(const id of ['memberBarRank','memberHeroRank']){const node=el(id);if(node){node.textContent='관리자';node.className=id==='memberBarRank'?'mapRank rankAdmin':'memberHeroRank rankAdmin';}}
       if(el('memberBarProgress'))el('memberBarProgress').textContent='운영 권한';
@@ -138,10 +139,10 @@
   }
   async function open(){
     if(state.isAdmin)return openOperator();
-    const dialog=el('memberDialog');if(!dialog.open)dialog.showModal();
+    const dialog=el('memberDialog');if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}
     el('memberAdminTools').hidden=!state.isAdmin;
     message('활동 정보를 확인하고 있어요.');
-    if(await refresh())message('지도 이용에는 등급 제한이 없습니다. 카페 등급과는 별도로 적용됩니다.');
+    if(await refresh())message('');
     loadBadges(true);
   }
   async function perform(button,task){
@@ -234,7 +235,7 @@
         message('연결했습니다. 두 기기의 활동이 같은 등급에 반영됩니다.');
       });
     };
-    el('memberDialog').addEventListener('close',()=>{el('memberCode').value='';el('memberCodeBox').hidden=true;el('memberConnectCode').value=''});
+    el('memberDialog').addEventListener('close',()=>{el('memberCode').value='';el('memberCodeBox').hidden=true;el('memberConnectCode').value='';el('memberDialog').querySelectorAll('details').forEach(section=>section.open=false);el('openMapMembership')?.focus({preventScroll:true});});
     el('memberModerationLoad').onclick=loadModeration;
     document.addEventListener('click',event=>{
       const place=event.target.closest('[data-member-place]');if(place){showPlace(place.dataset.memberPlace);return}

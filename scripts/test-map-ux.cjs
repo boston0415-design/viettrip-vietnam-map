@@ -324,9 +324,9 @@ const server=http.createServer((req,res)=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.locator('#detail [data-business-share]').click();
   assert(await page.locator('#businessShareDialog').evaluate(n=>n.open));
-  assert.equal(await page.locator('#businessShareOptions .copyBtn').count(),5,'all previous copy options remain available');
+  assert.equal(await page.locator('#businessShareOptions [data-copy-value]').count(),2,'two distinct copy choices remain');
   await page.screenshot({path:path.join(out,`detail-share-${width}.png`)});
-  for(const button of await page.locator('#businessShareOptions .copyBtn').all()){
+  for(const button of await page.locator('#businessShareOptions [data-copy-value]').all()){
     const value=decodeURIComponent(await button.getAttribute('data-copy-value'));await button.click();
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),value,'copy targets the selected business');
   }

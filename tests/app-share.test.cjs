@@ -42,6 +42,6 @@ function fixture({width=1440,native=false,key=''}={}){
   f.button.click();if(fail==='timeout')f.timeout();else f.w.document.querySelector('script')[fail==='load'?'onerror':'onload']();
   assert.equal(f.w.MapSharing.kakaoState,'error');assert(f.dialog.querySelector('.kakaoShareButton').hidden);assert.match(f.dialog.textContent,/연결하지 못했습니다/);f.close();
  }
- const unsupported=fixture({native:true});unsupported.w.navigator.canShare=()=>false;unsupported.button.click();assert(unsupported.dialog.querySelector('button').hidden);assert.equal(await unsupported.w.MapSharing.share(),false);unsupported.close();
+ const unsupported=fixture({native:true});unsupported.w.navigator.canShare=()=>false;unsupported.button.click();assert(unsupported.dialog.querySelector('[data-native-share]').hidden);assert.equal(await unsupported.w.MapSharing.share(),false);unsupported.close();
  console.log('PASS desktop/mobile app share, capability-based chooser, missing/configured/failed Kakao, dialog clipboard fallback, cancellation and focus restoration (native APIs mocked)');
 })().catch(e=>{console.error(e);process.exitCode=1;});

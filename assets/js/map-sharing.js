@@ -28,11 +28,11 @@
   try{return typeof navigator.canShare!=='function'||navigator.canShare(payload(place));}catch{return false;}
  }
  function helpText(place){
-  if(ready)return '카카오톡으로 공유하거나 내용을 복사해 보내세요.';
-  if(nativeAvailable(place))return '공유 앱 선택에서 카카오톡을 선택하세요. 목록에 없으면 내용을 복사해 대화방에 붙여넣어 주세요.';
-  if(kakaoState==='loading')return '카카오톡 공유를 연결하고 있습니다. 기다리지 않고 내용을 복사할 수도 있어요.';
-  if(kakaoState==='error')return '카카오톡 공유를 연결하지 못했습니다. 내용을 복사해 대화방에 붙여넣어 주세요.';
-  return '카카오톡 직접 공유는 아직 연결되지 않았습니다. 내용을 복사해 카카오톡 대화방에 붙여넣어 주세요.';
+  if(ready)return place?'업소 정보 복사: 이름·주소·링크가 포함됩니다.':'카카오톡이나 링크 복사로 지도를 공유하세요.';
+  if(nativeAvailable(place))return '공유 앱에서 카카오톡을 선택하세요. 없으면 복사해 붙여넣으세요.';
+  if(kakaoState==='loading')return '카카오톡 연결 중 · 지금 복사할 수 있어요.';
+  if(kakaoState==='error')return '카카오톡을 연결하지 못했습니다. 복사해 붙여넣으세요.';
+  return '직접 공유가 지원되지 않으면 복사해 붙여넣으세요.';
  }
  async function share(place,{kakao=false}={}){const data=payload(place);
   if(kakao){if(!ready)return false;try{if(place&&!place.photoUrls?.some(value=>{try{return new URL(value).protocol==='https:'}catch{return false}})){window.Kakao.Share.sendDefault({objectType:'text',text:data.text,link:{mobileWebUrl:data.url,webUrl:data.url},buttonTitle:'길찾기'});return true;}window.Kakao.Share.sendDefault({objectType:'feed',content:{title:data.title,description:data.text,imageUrl:place?.photoUrls?.find(value=>{try{return new URL(value).protocol==='https:'}catch{return false}})||origin+'/assets/icons/vietmap-192.png',link:{mobileWebUrl:data.url,webUrl:data.url}},buttons:[{title:place?'업소 위치 보기':'베트남맵 열기',link:{mobileWebUrl:data.url,webUrl:data.url}}]});return true;}catch{return false;}}

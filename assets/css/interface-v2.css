@@ -380,3 +380,77 @@ body.cleanMap .nearbyResults .nearbyResultCard{display:flex;flex-direction:colum
 body.cleanMap .nearbyResults .nearbyResultCard>strong,
 body.cleanMap .nearbyResults .nearbyResultCard>span{max-width:100%}
 body.cleanMap .nearbyResults:not(.nearbyTall) .nearbyResultCard .uxBenefit{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* One-tap membership, fixed venue actions and compact route controls. */
+body.cleanMap #mapBottomNav #openMapMembership[hidden]{display:none!important}
+body.cleanMap #mapBottomNav #openMapMembership::before,body.cleanMap #mapBottomNav #memberBarProgress,body.cleanMap #mapBottomNav #openMapMembership>span[aria-hidden="true"]{display:none!important}
+body.cleanMap #mapBottomNav #openMapMembership{gap:5px!important;min-width:84px;padding-inline:8px!important}
+body.cleanMap #mapBottomNav #memberBarRank{order:-1;font-size:11px!important;min-height:21px;padding:2px 5px!important;line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+body.cleanMap #mapBottomNav #memberBarRank:before{flex:none}
+@media(min-width:901px) and (max-width:1199px){body.cleanMap .top .search{max-width:calc(100vw - 690px)!important}body.cleanMap #mapBottomNav #openMapMembership{min-width:84px!important}}
+@media(min-width:1200px) and (max-width:1400px){body.cleanMap .top .search{max-width:min(480px,calc(100vw - 815px))!important}}
+body.cleanMap #businessSide>#detail.show{padding-bottom:9px!important}
+body.cleanMap #businessSide #detail>.detailQuickActions{flex:none!important;order:3;border-top:1px solid var(--vm-border)!important;border-bottom:0!important;margin:0!important;padding:8px 0 2px!important;background:#fff!important}
+body.cleanMap #businessSide #detail .detailScroll{padding-bottom:12px!important;min-height:0}
+#memberDialog{width:min(440px,calc(100% - 24px))!important;padding:16px!important;border-radius:16px!important;max-height:calc(100dvh - 28px)!important;overflow:auto!important}
+#memberDialog .travellerDialogHead{padding:0!important;margin:0 0 12px!important;gap:8px;align-items:center}
+#memberDialog .travellerDialogHead h2{font-size:20px!important}
+#memberDialog .memberHeadActions{display:flex;flex:none;gap:6px;align-items:center}
+#memberDialog .memberHeadActions button{min-width:40px!important;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:11px!important;font-size:22px!important}
+#memberDialog .memberHero{padding:13px!important;margin:0 0 8px!important;border:1px solid #d7e4dc!important;border-radius:12px!important;background:#f5faf7!important;text-align:left!important;box-shadow:none!important}
+#memberDialog .memberHeroTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#memberDialog .memberHeroTop>div{display:grid;gap:3px;min-width:0}
+#memberDialog #memberHeroName{font-size:12px!important;color:#53695f!important;overflow-wrap:anywhere}
+#memberDialog #memberHeroRank{font-size:24px!important;line-height:1.2!important;max-width:100%;margin:0!important}
+#memberDialog .memberHeroTop>p{font-size:12px!important;white-space:nowrap;margin:0!important;color:#50655d}
+#memberDialog #memberTotal{font-size:23px!important;color:#18594b;font-weight:800}
+#memberDialog #memberProgress{height:8px!important;margin:0!important;width:100%;accent-color:#17634d}
+#memberDialog #memberNext{font-size:12px!important;line-height:1.5!important;margin:5px 0 0!important;color:#355d4e!important}
+#memberDialog .memberRankNote{font-size:11px!important;margin:0 0 10px!important;line-height:1.5}
+#memberDialog .memberStatus:empty{display:none}
+#memberDialog .memberStatus{margin:6px 0!important;min-height:0!important;font-size:12px}
+#memberDialog .memberCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;margin:0 0 12px!important}
+#memberDialog .memberCounts>div{padding:9px 4px!important;border-radius:9px!important;text-align:center}
+#memberDialog .memberCounts dt{font-size:11px!important}
+#memberDialog .memberCounts dd{font-size:19px!important;margin:3px 0 0!important}
+#memberDialog .memberSection{margin:0!important;padding:0!important;border:0!important;border-top:1px solid #e4ebe6!important;border-radius:0!important;box-shadow:none!important}
+#memberDialog .memberSection>summary{list-style:none;display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-height:47px!important;padding:10px 2px!important;cursor:pointer;font-weight:700;color:#263e34}
+#memberDialog .memberSection>summary::-webkit-details-marker{display:none}
+#memberDialog .memberSection>summary::after{content:"⌄";font-size:19px;line-height:1;color:#567467}
+#memberDialog .memberSection[open]>summary::after{transform:rotate(180deg)}
+#memberDialog .memberSection[open]{padding-bottom:12px!important}
+#memberDialog .memberSection h3{font-size:13px!important;margin:14px 0 6px!important}
+#businessShareDialog,.appShareDialog{width:min(360px,calc(100% - 24px))!important;padding:16px!important;border-radius:16px!important;box-sizing:border-box}
+#businessShareDialog .travellerDialogHead,.appShareDialog .simpleShareHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px!important}
+#businessShareDialog .travellerDialogHead h2,.appShareDialog .simpleShareHead h3{font-size:19px!important;margin:0!important;color:#173a30}
+.appShareDialog .simpleShareHead button{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border:1px solid #dce7e1!important;border-radius:10px!important;background:#f6faf7!important;color:#38564b!important;font-size:22px!important}
+#businessSharePlace{font-size:14px!important;margin:0 0 12px!important;line-height:1.4;overflow-wrap:anywhere}
+#businessShareOptions,.appShareDialog .simpleShareOptions{display:grid!important;grid-template-columns:1fr!important;gap:7px!important}
+#businessShareOptions button,.appShareDialog .simpleShareOptions button{width:100%!important;min-height:46px!important;box-sizing:border-box;border-radius:10px!important;font-weight:700!important;cursor:pointer}
+#businessShareOptions :is([hidden]),.appShareDialog [hidden]{display:none!important}
+#businessShareOptions .shareInfoCopy,.appShareDialog .simpleShareOptions [data-copy]{background:#17634d!important;color:#fff!important;border:1px solid #17634d!important}
+#businessShareHint,.appShareDialog [role=status]{margin:10px 0 0!important;font-size:12px!important;line-height:1.5;color:#53695f}
+.appShareDialog input:not([hidden]){margin-top:8px;width:100%!important;box-sizing:border-box}
+body.cleanMap .destinationRoute{top:auto!important;bottom:23px!important;left:12px!important;right:auto!important;width:min(380px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important;max-height:calc(100% - 50px)!important;padding:12px!important;border:1px solid #d9e4dd!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 20px #17382d2b!important}
+body.cleanMap .destinationRoute.routeCompact{pointer-events:none;top:auto!important;bottom:23px!important;left:12px!important;width:min(350px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important;padding:10px!important;border-radius:14px!important;background:#fff!important;border:1px solid #d9e4dd!important;box-shadow:0 4px 20px #17382d2b!important}
+body.cleanMap .destinationRoute.routeCompact .routeActions>*{pointer-events:auto}
+body.cleanMap .destinationRoute .routeCompactSummary{display:grid;gap:2px;margin:0 0 8px;min-width:0}
+body.cleanMap .destinationRoute .routeCompactSummary strong{font-size:14px;color:#203b32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.cleanMap .destinationRoute .routeCompactSummary span{font-size:15px;font-weight:750;color:#17634d;line-height:1.4}
+body.cleanMap .destinationRoute .routeFold{min-width:48px!important;width:auto!important;min-height:36px!important;padding:0 8px!important;font-size:13px!important;white-space:nowrap}
+body.cleanMap .destinationRoute .routeSubmit,body.cleanMap .destinationRoute .routeReopen{background:#17634d!important;border:1px solid #17634d!important;color:white!important;box-shadow:none!important;border-radius:9px!important}
+body.cleanMap .destinationRoute .routeActions{display:flex;gap:5px;align-items:center}
+body.cleanMap .destinationRoute .routeActions>:is(button,a){padding:7px 8px!important;font-size:12px!important;line-height:1.3;min-height:40px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+body.cleanMap .destinationRoute .routeActions .routeEnd{margin-left:auto;color:#784b40;background:#fff;border-color:#e2d9d2}
+body.cleanMap .destinationRoute .routeStatus{color:#365b4f;font-size:13px!important;font-weight:600!important}
+body.cleanMap .destinationRoute.routeReady .routeStatus{font-size:18px!important;color:#17634d}
+body.cleanMap:has(#destinationLineHint) :is(.mapRegisterAction,#nearbyResults,#nearbyReopen,#focusedMapPlace){display:none!important}
+@media(max-width:900px){
+ body.cleanMap #mapBottomNav #openMapMembership{min-width:0!important;gap:3px!important;padding-inline:1px!important}
+ body.cleanMap #mapBottomNav #memberBarRank{font-size:10px!important;min-height:21px;max-width:100%;padding:2px 3px!important}
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show) #detail.show{padding:0 12px 8px!important}
+ body.cleanMap .destinationRoute,body.cleanMap .destinationRoute.routeCompact{bottom:24px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;max-height:calc(100% - 48px)!important}
+ body.cleanMap .destinationRoute .routeActions>:is(button,a){flex:1;min-width:0}
+ #memberDialog{max-height:calc(100dvh - 18px)!important}
+}
+@media(max-width:360px){body.cleanMap #mapBottomNav button{font-size:10px!important}body.cleanMap #mapBottomNav #memberBarRank{font-size:9px!important;gap:1px!important}body.cleanMap #mapBottomNav #memberBarRank svg{width:10px!important;height:10px!important}}

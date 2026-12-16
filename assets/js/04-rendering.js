@@ -587,7 +587,7 @@ function renderDetail(){
   <div class="detailSummary">
     <div class="detailSummaryMeta"><span>${catLabel(p.category)}${p.subcategory?' · '+esc(p.subcategory):''}</span><span class="detailSummaryRating">${st.rating==null?'평가 없음':`★ ${st.rating.toFixed(1)} <small>(${st.count})</small>`}</span></div>
   </div>
-  <div class="detailQuickActions${booking?' hasBooking':''}" role="group" aria-label="업소 기능 · 좌우로 이동" tabindex="0">
+  <div class="detailQuickActions${booking?' hasBooking':''}" role="group" aria-label="업소 주요 기능">
     ${businessDirectionsLinkHtml(p,true)}
     <button type="button" class="grabButton" data-grab-place="${esc(p.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>그랩</span></button>
     ${window.BusinessShare?.html(p)||''}

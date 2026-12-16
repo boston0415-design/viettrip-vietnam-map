@@ -49,11 +49,10 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     trigger.click();
     const dialog=f.w.document.getElementById('businessShareDialog');assert(dialog.open);
     assert.equal(f.w.document.getElementById('businessSharePlace').textContent,'테스트 <업소>');
-    const buttons=dialog.querySelectorAll('[data-copy-value]');assert.equal(buttons.length,3);
+    const buttons=dialog.querySelectorAll('[data-copy-value]');assert.equal(buttons.length,2);
     assert(dialog.querySelector('[data-kakao-share]').hidden,'never display an unusable Kakao button');
     assert(dialog.querySelector('[data-native-share]').hidden);
-    assert.equal(decodeURIComponent(buttons[1].dataset.copyValue),'나트랑 테스트 주소');
-    assert.equal(decodeURIComponent(buttons[2].dataset.copyValue),'https://viettrip-vietnam-map.pages.dev/share/place/shared-1');
+    assert.equal(decodeURIComponent(buttons[1].dataset.copyValue),'https://viettrip-vietnam-map.pages.dev/share/place/shared-1');
     const copied=decodeURIComponent(buttons[0].dataset.copyValue);
     assert.equal(copied,'테스트 <업소>\n나트랑 테스트 주소\nhttps://viettrip-vietnam-map.pages.dev/share/place/shared-1');
     assert.equal(decodeURIComponent(buttons[0].dataset.copyValue),copied);

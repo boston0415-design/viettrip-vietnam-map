@@ -32,9 +32,9 @@
  function fit(path=fullPath){
   if(!path.length||!state.map)return;
   const bounds=new google.maps.LatLngBounds();path.forEach(p=>bounds.extend(p));
-  const box=document.getElementById('destinationLineHint')?.getBoundingClientRect(),map=document.getElementById('map')?.getBoundingClientRect(),padding={top:Math.min(Math.max(70,(box?.bottom||80)-(map?.top||0)+48),(map?.height||600)*.6),right:40,bottom:45,left:40};
-  if(!active?.expanded){padding.top=140;padding.bottom=110;}
-  if(innerWidth>900&&box&&active?.expanded){padding.top=70;padding.left=Math.min(box.right-(map?.left||0)+24,(map?.width||1200)*.45);}
+  const box=document.getElementById('destinationLineHint')?.getBoundingClientRect(),map=document.getElementById('map')?.getBoundingClientRect(),padding={top:72,right:45,bottom:45,left:40};
+  // The controls sit at the bottom; fit the actual visible road geometry above them.
+  if(box&&map&&box.height>0&&map.height>0){if(innerWidth>900&&active?.expanded)padding.left=Math.min(box.right-map.left+28,map.width*.45);else padding.bottom=Math.min(Math.max(60,map.bottom-box.top+18),map.height*.65);}
   if(typeof cancelPendingMapWork==='function')cancelPendingMapWork();state.map.fitBounds(bounds,padding);
  }
  function draw(path,segments=[]){
@@ -59,13 +59,13 @@
  function endpoint(p){return p?.placeId?{placeId:p.placeId}:point(p)||p?.address;}
  function externalUrl(){
   const url=new URL(businessDirectionsUrl(active.place,{travelmode:active.mode.toLowerCase()}));
-  if(active.origin){const p=point(active.origin);url.searchParams.set('origin',p?`${p.lat},${p.lng}`:active.origin.address||active.origin.name);if(active.origin.placeId)url.searchParams.set('origin_place_id',active.origin.placeId);}
+  if(active.originReady&&active.origin){const p=point(active.origin);url.searchParams.set('origin',p?`${p.lat},${p.lng}`:active.origin.address||active.origin.name);if(active.origin.placeId)url.searchParams.set('origin_place_id',active.origin.placeId);}
   if(active.place.placeId)url.searchParams.set('destination_place_id',active.place.placeId);return url.href;
  }
  function editor(box){
   const form=element('form');form.className='routeEditor';
   const header=element('div');header.className='routeEditorHeader';header.append(element('strong','길찾기'));
-  const close=element('button','×');close.type='button';close.setAttribute('aria-label','길찾기 창 접기');close.title='창만 접고 경로는 유지합니다';close.onclick=minimize;header.append(close);form.append(header);
+  const close=element('button','접기');close.type='button';close.className='routeFold';close.setAttribute('aria-label','길찾기 창 접기');close.title='창만 접고 경로는 유지합니다';close.onclick=minimize;header.append(close);form.append(header);
   for(const [name,label,value] of [['origin','출발지','현재 위치'],['destination','목적지',active.place.name]]){
    const row=element('div');row.className='routeField';const title=element('label',label),input=element('input');input.id='route-'+name;title.htmlFor=input.id;input.setAttribute('aria-label',label);input.placeholder=label+' 장소·주소 검색';input.autocomplete='off';input.value=value||'';row.append(title,input);form.append(row);
    active[name+'Input']=input;
@@ -73,8 +73,8 @@
    current[name+'Search']=window.RoutePlaceSearch?.bind(input,p=>{if(active!==current)return;if(name==='origin'){active.origin=p;active.useLocation=false;}else{active.place=p;active.key=key(p);}active[name+'Ready']=true;invalidate();calculate();},()=>{if(active!==current)return;active[name+'Ready']=false;if(name==='origin')active.useLocation=false;invalidate();},()=>calculate());
   }
   const controls=element('div');controls.className='routeEditorControls';
-  const gps=element('button','내 위치');gps.type='button';gps.onclick=()=>{active.origin=null;active.useLocation=true;active.originReady=true;active.originInput.value='현재 위치';active.originSearch?.hide();invalidate();calculate();};
-  const swap=element('button','⇅');swap.type='button';swap.setAttribute('aria-label','출발지와 목적지 바꾸기');swap.onclick=async()=>{
+  const gps=element('button','내 위치 사용');gps.type='button';gps.className='routeUseLocation';gps.onclick=()=>{active.origin=null;active.useLocation=true;active.originReady=true;active.originInput.value='현재 위치';active.originSearch?.hide();invalidate();calculate();};
+  const swap=element('button','⇅');swap.type='button';swap.className='routeSwap';swap.setAttribute('aria-label','출발지와 목적지 바꾸기');swap.onclick=async()=>{
    if(!active.originReady||!active.destinationReady){status('먼저 출발지와 목적지를 선택하세요.');return;}
    const current=active;invalidate();const token=serial;
    try{const origin=current.useLocation?{...await locate(),name:'현재 위치'}:current.origin;if(active!==current||serial!==token)return;const previous=current.place;current.place=origin;current.origin=previous;current.useLocation=false;current.key=key(origin);current.originInput.value=previous.name;current.destinationInput.value=origin.name;current.originSearch?.hide();current.destinationSearch?.hide();calculate();}catch{if(active===current&&serial===token)status('현재 위치를 확인할 수 없습니다. 출발지를 검색해 주세요.');}
@@ -87,13 +87,15 @@
   let box=document.getElementById('destinationLineHint');if(!box){box=element('section');box.id='destinationLineHint';box.className='destinationRoute';box.setAttribute('aria-label','길찾기');panel.append(box);editor(box);box.append(Object.assign(element('div'),{className:'routeResult'}));box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();minimize();}});}
   if(box.dataset.revision===String(active.revision))return;box.dataset.revision=String(active.revision);const result=box.querySelector('.routeResult');result.replaceChildren();
   box.classList.toggle('routeCompact',!active.expanded);box.classList.toggle('routeReady',fullPath.length>1);box.querySelector('.routeEditor').hidden=!active.expanded;
-  const submit=box.querySelector('.routeSubmit');submit.disabled=active.loading;submit.textContent=active.loading?'경로 찾는 중…':'경로 찾기';
-  const trip=element('p',`${active.origin?.name||'현재 위치'} → ${active.place.name||'목적지'}`);trip.className='routeTrip';trip.title=trip.textContent;trip.hidden=!active.expanded;result.append(trip);
+  const submit=box.querySelector('.routeSubmit');submit.disabled=active.loading;submit.textContent=active.loading?'경로 찾는 중…':active.useLocation?'내 위치에서 출발':'경로 찾기';
+  box.querySelector('.routeUseLocation').hidden=active.useLocation;
+  box.querySelector('.routeSwap').hidden=active.useLocation||!active.originReady||!active.destinationReady;
+  const trip=element('p',`${active.origin?.name||'현재 위치'} → ${active.place.name||'목적지'}`);trip.className='routeTrip';trip.title=trip.textContent;trip.hidden=true;result.append(trip);
   const message=element('p',active.message);message.className='routeStatus';message.setAttribute('role','status');message.hidden=!active.expanded;result.append(message);
   const actions=element('div');actions.className='routeActions';
-  if(!active.expanded){const reopen=element('button',`경로 안내 · ${fullPath.length?active.message:active.loading?'검색 중…':'확인 필요'}`);reopen.type='button';reopen.className='routeReopen';reopen.setAttribute('aria-expanded','false');reopen.setAttribute('aria-label','경로 안내 열기');reopen.onclick=()=>setExpanded(true,true);actions.append(reopen);}
+  if(!active.expanded){const summary=element('div');summary.className='routeCompactSummary';const name=element('strong',active.place.name||'목적지');name.title=name.textContent;summary.append(name,element('span',fullPath.length?`차량 · ${active.message}`:active.loading?'경로 찾는 중…':'출발지 입력 후 경로 찾기'));result.append(summary);const reopen=element('button',fullPath.length?'경로 수정':'길찾기 열기');reopen.type='button';reopen.className='routeReopen';reopen.setAttribute('aria-expanded','false');reopen.setAttribute('aria-label','경로 안내 열기');reopen.onclick=()=>setExpanded(true,true);actions.append(reopen);}
   if(fullPath.length){const all=element('button','전체 경로');all.type='button';all.hidden=!active.expanded;all.onclick=()=>fit();actions.append(all);if(alleyPath.length){const near=element('button','골목 보기');near.type='button';near.hidden=!active.expanded;near.onclick=()=>fit(alleyPath);actions.append(near);}}
-  if(active.originReady&&active.destinationReady){const fallback=element('a','Google 지도에서 열기');fallback.href=externalUrl();fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.hidden=!active.expanded;actions.append(fallback);}const end=element('button','경로 종료');end.type='button';end.className='routeEnd';end.hidden=!active.expanded;end.onclick=clear;actions.append(end);result.append(actions);
+  if(active.destinationReady){const fallback=element('a','Google 지도');fallback.href=externalUrl();fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.setAttribute('aria-label','Google 지도에서 길찾기 열기');fallback.className='routeGoogle';if(!active.originReady)fallback.hidden=true;actions.append(fallback);}const end=element('button','종료');end.type='button';end.className='routeEnd';end.setAttribute('aria-label','경로 종료');end.onclick=clear;actions.append(end);result.append(actions);
   if(active.steps?.length){const details=element('details'),summary=element('summary','상세 경로'),list=element('ol');for(const step of active.steps)list.append(element('li',step));details.hidden=!active.expanded;details.append(summary,list);result.append(details);}
  }
  function status(message,loading=false){if(!active)return;active.message=message;active.loading=loading;active.revision++;render();}
@@ -130,7 +132,7 @@
   }catch(error){if(request!==serial)return;erase();current.steps=[];current.expanded=true;status(error.message==='LOCATION'?'현재 위치를 확인할 수 없습니다. 출발지에 장소·주소를 검색하거나 위치 권한을 켜 주세요.':(String(error.code||error.message).includes('ZERO_RESULTS')?'두 장소를 잇는 도로 경로가 없습니다. 출발지와 목적지를 확인하세요.':'도로 경로 연결이 지연됩니다. 경로 찾기를 다시 누르거나 Google 지도에서 열어 주세요.'));console.warn('Route unavailable',error?.code||error?.message);}
  }
  function open(){const p=destination();if(!p)return;if(active?.key===key(p)&&active.loading)return;clear();if(typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);window.ChatDock?.close();// Route drawing must not hide map markers or disable normal map controls.
- active={place:p,origin:null,useLocation:true,originReady:true,destinationReady:true,key:key(p),mode:'DRIVING',message:'',loading:false,expanded:true,revision:0,steps:[]};calculate();}
+ active={place:p,origin:null,useLocation:true,originReady:true,destinationReady:true,key:key(p),mode:'DRIVING',message:'차량 경로 · 출발지를 선택하거나 내 위치에서 출발하세요.',loading:false,expanded:true,revision:0,steps:[]};render();}
  document.addEventListener('click',e=>{if(active&&e.target.closest?.('#chatLauncher'))clear();const link=e.target.closest?.('#detail [data-map-route]');if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open();});
  window.DestinationLine={sync,clear,fit,open,minimize,stepInfo};
 })();

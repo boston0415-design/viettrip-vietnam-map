@@ -27,9 +27,8 @@
     dialog.querySelector('#businessShareOptions').innerHTML=[
       '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>',
       '<button type="button" class="copyBtn" data-native-share hidden>공유 앱 선택</button>',
-      copyButtonHtml('공유 내용 복사',text(place)),
-      copyButtonHtml('주소만 복사',String(place.address||'').trim()),
-      copyButtonHtml('링크만 복사',url(place))
+      copyButtonHtml('업소 정보 복사',text(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
+      copyButtonHtml('링크만 복사',url(place)).replace('class="copyBtn"','class="copyBtn shareLinkCopy"')
     ].join('');
     const hint=dialog.querySelector('#businessShareHint');
     const kakaoButton=dialog.querySelector('[data-kakao-share]');
@@ -37,7 +36,8 @@
     const update=()=>{
       kakaoButton.hidden=!window.MapSharing?.kakaoReady;
       nativeButton.hidden=!window.MapSharing?.nativeAvailable(place);
-      hint.textContent=window.MapSharing?.helpText(place)||'공유 내용을 복사해 카카오톡 대화방에 붙여넣어 주세요.';
+      nativeButton.textContent=window.MapSharing?.kakaoReady?'다른 앱으로 공유':'공유 앱 선택';
+      hint.textContent=window.MapSharing?.helpText(place)||'업소 정보를 복사해 카카오톡이나 카페 글에 붙여넣으세요.';
     };
     update();
     // One listener per opening; never retain callbacks for previous businesses.
@@ -46,7 +46,7 @@
     document.addEventListener('map-sharing-change',update);
     const share=async kakao=>{
       const ok=await window.MapSharing?.share(place,{kakao});
-      if(!ok)hint.textContent='공유창을 열지 못했습니다. 공유 내용을 복사해 카카오톡 대화방에 붙여넣어 주세요.';
+      if(!ok)hint.textContent='공유창을 열지 못했습니다. 업소 정보 복사를 이용해 주세요.';
     };
     dialog.querySelector('[data-native-share]')?.addEventListener('click',()=>share(false));
     kakaoButton.onclick=()=>share(true);

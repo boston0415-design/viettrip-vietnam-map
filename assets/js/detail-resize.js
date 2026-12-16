@@ -14,7 +14,7 @@
     // Keep the phone search header visible at every sheet height.
     const area=mobile()?{height:window.innerHeight,bottom:window.innerHeight}:map;
     const gap=bottom??Math.max(12,area.bottom-rect.bottom),max=Math.max(80,area.height-gap-topGap());
-    // Title and actions now share the panel's native scroll container.
+    // The docked title and action row stay outside the native reading scroll.
     // Long names must not force the entire sheet to stay tall.
     return {min:Math.min(180,max),max,gap};
   }
@@ -73,7 +73,7 @@
         const content=document.createElement('div');content.className='detailScroll';
         const header=p.querySelector('.detailHeader');
         for(const child of [...p.children])if(child!==header&&!child.classList.contains('detailResizeHandle')&&!child.classList.contains('detailQuickActions'))content.append(child);
-        p.append(content);p.scrollTop=0;
+        p.append(content);const actions=p.querySelector('.detailQuickActions');if(actions)p.append(actions);p.scrollTop=0;
       }
       return;
     }
