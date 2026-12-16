@@ -69,7 +69,7 @@
   function render(list,entry,{pending=false}={}){
     if(!list||!entry||entry.intent.exploratory)return;
     let box=list.querySelector(':scope > .aiAnswer');if(!box){box=node('li','','aiAnswer');list.prepend(box);}
-    if(pending){box.replaceChildren(node('p','조건에 맞는 업소를 찾고, 추천 이유까지 정리할게요.'));return;}
+    if(pending){const candidates=snapshot(entry);if(candidates.length){paint(box,{...entry,answerCandidates:candidates,answer:{basis:'search',picks:candidates.slice(0,entry.intent.pickOne?1:3).map(c=>({id:c.id,reasons:[...(entry.intent.benefit&&c.benefit?['benefit']:[]),...(entry.intent.recommended&&c.recommended?['recommended']:[]),...(c.rating!=null?['rating']:['match'])]}))}});box.append(node('small','Google 지도에서 추가 후보도 확인 중이에요.','aiAnswerSource'));}else box.replaceChildren(node('p','조건에 맞는 업소를 찾고 있어요.'));return;}
     if(entry.answer){paint(box,entry);return;}
     if(active){paint(box,entry);return;}
     entry.answerCandidates=snapshot(entry);
@@ -78,7 +78,8 @@
       entry.answer={basis:'search',picks:entry.answerCandidates.slice(0,entry.intent.pickOne?1:3).map(c=>({id:c.id,reasons:[...(c.preferences.length?['preference']:[]),...(c.rating!=null?['rating']:['match']),'distance']}))};
       paint(box,entry);return;
     }
-    paint(box,entry);const work=new AbortController();active=work;
+    const provisional={basis:'search',picks:entry.answerCandidates.slice(0,entry.intent.pickOne?1:3).map(c=>({id:c.id,reasons:[...(entry.intent.benefit&&c.benefit?['benefit']:[]),...(entry.intent.recommended&&c.recommended?['recommended']:[]),...(c.preferences.length?['preference']:[]),...(c.menuNamed?['specialty']:[]),...(c.rating!=null?['rating']:['match'])].slice(0,3)}))};
+    paint(box,{...entry,answer:provisional});const work=new AbortController();active=work;
     const timer=setTimeout(()=>work.abort(),26000);
     const candidates=entry.answerCandidates.map(({row,...publicFacts})=>publicFacts);
     fetch('/api/answer-map',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:entry.query,sortBy:entry.intent.sortBy,pickOne:entry.intent.pickOne,candidates}),signal:work.signal})

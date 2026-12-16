@@ -41,7 +41,7 @@ const intent={relevant:true,city:'hcmc',district:'1',area:'',preferences:[],visi
    const wanted={...intent,city:'hanoi',district:'',subcategory:'',terms:[],recommended:true};
    const alternativesBefore=JSON.stringify(data),result=AIMapSearch.buildResults(wanted,data,null);
    assert(!result.fallback);assert.equal(result.rows.length,0,'no unendorsed alternatives for an explicit member endorsement request');
-   assert(result.rows.every(row=>!row.recommended),'fallback cannot invent recommendation flags');assert.equal(JSON.stringify(data),alternativesBefore);
+   assert(result.rows.every(row=>!row.recommended),'fallback cannot invent recommendation flags');const leads=AIMapSearch.membershipAlternatives(wanted,data,null);assert.equal(leads.length,2);assert(leads.every(row=>row.place.area==='하노이'&&!row.recommended));assert.equal(AIMapSearch.membershipAlternatives({...wanted,terms:['동태탕']},data,null).length,0);assert.equal(JSON.stringify(data),alternativesBefore);
    data.reviews.push({id:'ha-review',placeId:'ha1',rating:4,recommended:true,text:'맛있어요'});
    const exact=AIMapSearch.buildResults(wanted,data,null);assert(!exact.fallback);assert.equal(exact.rows.length,1);assert.equal(exact.rows[0].place.id,'ha1');
    const menu=AIMapSearch.buildResults({...wanted,recommended:false,terms:['동태탕']},data,null);assert(!menu.fallback);assert.equal(menu.rows.length,0,'missing dishes must never broaden to all restaurants');
@@ -69,5 +69,18 @@ const intent={relevant:true,city:'hcmc',district:'1',area:'',preferences:[],visi
  let sampleCalls=0;w.fetch=async url=>{if(String(url).includes('/api/ask-map'))sampleCalls++;return {ok:true,json:async()=>({intent})}};
  w.document.querySelector('#aiMapExamples button').click();await new Promise(r=>setTimeout(r,5));assert.equal(sampleCalls,1,'sample selection submits without a second button');assert.equal(w.document.querySelectorAll('.aiResult').length,1);
  w.document.getElementById('aiMapClear').click();run('state.sharedDbLoading=true');w.document.querySelector('#aiMapExamples button').click();await new Promise(r=>setTimeout(r,5));assert.match(w.document.getElementById('aiMapStatus').textContent,/준비되면 결과/);run('state.sharedDbLoading=false');await new Promise(r=>setTimeout(r,120));assert.equal(w.document.querySelectorAll('.aiResult').length,1,'first-visit search resumes automatically when places load');
+ w.document.getElementById('aiMapClear').click();
+ run(read('assets/js/ai-map-answer.js'));
+ run(`aiFixture.places.push({id:'spa1',name:'호치민 마사지 A',category:'spa',subcategory:'마사지',area:'호치민',address:'Hồ Chí Minh',lat:10.77,lng:106.7,initialRating:4.5},{id:'spa2',name:'하노이 마사지 B',category:'spa',subcategory:'마사지',area:'하노이',address:'Hà Nội',lat:21.03,lng:105.84,memberBenefit:true})`);
+ const massage={...intent,district:'',category:'spa',subcategory:'마사지',terms:[],benefit:true};
+ let alternativeCalls=0;
+ w.AIGoogleSearch={search:async(plan,options)=>{alternativeCalls++;assert.equal(plan.benefit,false);assert.equal(plan.city,'hcmc');assert.equal(plan.category,'spa');assert.equal(options.limit,6);return [{placeId:'g1',name:'Google 마사지 C',address:'Hồ Chí Minh',rating:4.7,ratingCount:15,attributions:[]}];}};
+ w.fetch=async()=>({ok:true,json:async()=>({intent:massage})});
+ input.value='호치민에서 회원 혜택이 있는 마사지 찾아줘';input.dispatchEvent(new w.Event('input'));form.dispatchEvent(new w.Event('submit',{cancelable:true}));await new Promise(r=>setTimeout(r,30));
+ assert.equal(alternativeCalls,1);assert.match(w.document.getElementById('aiMapTitle').textContent,/회원 혜택 확인 0곳 · 문의 후보 2곳/);
+ assert.match(w.document.querySelector('.aiAnswer').textContent,/문의 후보 · 호치민 마사지 A/);
+ assert.match(w.document.querySelector('.aiGoogleResult').textContent,/회원 혜택 미확인/);
+ assert(!w.document.querySelector('.aiMemberResult').textContent.includes('하노이 마사지 B'));
+ w.document.querySelector('.aiAnswerPick').click();assert.equal(opened,'spa1');
  dom.window.close();console.log('PASS AI endpoint validation, grounded district/review matching, stale response, failure and detail selection');
 })().catch(e=>{console.error(e);process.exitCode=1});

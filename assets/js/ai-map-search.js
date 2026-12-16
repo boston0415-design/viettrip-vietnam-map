@@ -184,6 +184,15 @@
     // replace a requested cuisine, dish or membership condition with alternatives.
     return {rows:findMatches(intent,data,nearby),fallback:false,missing:[]};
   }
+  // Only the membership-specific requirement is relaxed, and only for a
+  // distinctly labelled alternative section after an empty exact search.
+  function membershipAlternatives(intent,data,nearby){
+    if(!intent.benefit&&!intent.recommended)return [];
+    return findMatches({...intent,benefit:false,recommended:false},data,nearby).slice(0,8);
+  }
+  function membershipLabel(intent){
+    return intent.benefit&&intent.recommended?'회원 혜택·강추':intent.benefit?'회원 혜택':'회원 강추';
+  }
   function appendRoomInfo(button,row){
     if(!row.room)return;
     const label=document.createElement('span');label.className='aiRoomInfo aiRoom-'+row.room.kind;
@@ -201,6 +210,7 @@
   }
   function resultTitle(entry){
     const rows=[...(entry.memberRows||[]),...(entry.google?.rows||[])];
+    if(entry.membershipFallback){title.textContent=membershipLabel(entry.intent)+' 확인 0곳 · '+(!rows.length&&entry.googleEnabled&&!entry.google?'후보 확인 중':'문의 후보 '+rows.length+'곳');return;}
     if(entry.intent.productSearch){title.textContent='판매점 문의 후보 · '+rows.length+'곳';return;}
     if(entry.intent.category==='shopping'&&entry.intent.terms?.some(t=>window.AIQueryIntent?.searchItemFor(t)?.category==='shopping')){title.textContent='상품 관련 매장 · '+rows.length+'곳';return;}
     if(entry.intent.hotelStars){const count=rows.filter(r=>r.insights?.hotelClass?.kind==='confirmed').length;title.textContent=entry.intent.hotelStars+'성급 안내 '+count+'곳 · 성급 문의 '+(rows.length-count)+'곳';return;}
@@ -266,7 +276,7 @@
       entry.hours.set(row.place.id,result);
       const button=[...list.querySelectorAll('.aiResult')].find(node=>node.dataset.placeId===row.place.id);
       if(button)showHours(button,result);
-      if(entry.google||entry.intent.benefit||entry.intent.recommended){if(entry.answer?.basis==='empty')entry.answer=null;window.AIMapAnswer?.render(list,entry);}
+      if(entry.google||entry.intent.benefit||entry.intent.recommended){if(entry.answer?.basis==='empty')entry.answer=null;renderAnswer(entry);}
       // Keep each card in place during a touch/scroll instead of rebuilding the
       // list as hours arrive. This preserves direct selection on every row.
     }}).catch(()=>{}).finally(()=>{if(hoursController===work)hoursController=null;});
@@ -275,24 +285,27 @@
     const section=byId('aiGoogleSection');if(!section||last!==entry)return;
     section.replaceChildren();
     const roomSearch=wantsRoom(entry.intent),unknownSection=byId('aiGoogleRoomUnknown');unknownSection?.replaceChildren();
-    const heading=document.createElement('h3');heading.className='aiSourceHeading';heading.textContent='Google 지도에서 더 찾기';section.append(heading);
+    const heading=document.createElement('h3');heading.className='aiSourceHeading';heading.textContent=entry.membershipFallback?'Google 지도 · 회원 조건 미확인':'Google 지도에서 더 찾기';section.append(heading);
     const message=document.createElement('p');message.className='aiGoogleStatus';message.setAttribute('role','status');section.append(message);
-    if(!entry.google){message.textContent='같은 지역의 평점 높은 업소를 찾고 있어요…';return;}
+    if(!entry.google){message.textContent=entry.membershipFallback?'같은 지역·업종의 일반 업소를 추가로 찾고 있어요…':'같은 지역의 평점 높은 업소를 찾고 있어요…';return;}
     const memberCount=entry.memberRows?.length||0;
     const pendingText=' — 맞는 회원 등록 업소가 없어 같은 조건으로 Google 지도에서도 찾아볼게요.';
     const summary=entry.google.error?' · Google 검색 연결 실패':' · 회원 '+memberCount+'곳 · Google '+entry.google.rows.length+'곳';
-    status.textContent=status.textContent.replace(pendingText,'').replace(/ · (?:회원 \d+곳 · Google \d+곳|Google 검색 연결 실패)$/,'')+summary;
+    if(entry.membershipFallback){
+      status.textContent=entry.membershipStatus+(entry.google.error?' · Google 연결 실패':' · 일반 후보: 회원 등록 '+memberCount+'곳 / Google '+entry.google.rows.length+'곳');
+    }else status.textContent=status.textContent.replace(pendingText,'').replace(/ · (?:회원 \d+곳 · Google \d+곳|Google 검색 연결 실패)$/,'')+summary;
     if(entry.google.error){
-      window.AITravelSearch?.fallback(section,entry.intent.requestText||entry.query,entry.intent);
+      window.AITravelSearch?.fallback(section,entry.intent.requestText||entry.query,entry.searchIntent||entry.intent);
       message.textContent='Google 검색에 연결하지 못했어요. 등록 업소는 계속 볼 수 있어요.';
       const retry=document.createElement('button');retry.type='button';retry.className='aiRetry';retry.textContent='Google 검색 다시 시도';
       retry.addEventListener('click',()=>{entry.google=null;entry.answer=null;window.AIMapAnswer?.cancel();render(entry.intent);});section.append(retry);finishRanking(entry);return;
     }
     const rows=entry.google.rows;
-    if(!rows.length&&!entry.memberRows?.length)window.AITravelSearch?.fallback(section,entry.intent.requestText||entry.query,entry.intent);
+    if(!rows.length&&!entry.memberRows?.length)window.AITravelSearch?.fallback(section,entry.intent.requestText||entry.query,entry.searchIntent||entry.intent);
     const confirmed=rows.filter(row=>row.room?.kind==='confirmed'),unknown=rows.filter(row=>row.room?.kind==='unknown');
     message.textContent=roomSearch?(confirmed.length?'룸 안내를 확인한 Google 업소 · '+confirmed.length+'곳':'Google 정보에서 룸 안내를 확인한 업소는 없어요.'):
       rows.length?(entry.intent.exploratory?'관련 장소 후보 · 세부 조건 미확인 · ':entry.intent.terms.length?'업소명에 검색어가 있는 곳 우선 · ':'')+'Google 평점 4점 이상 · 평점, 후기 수 순':'이 지역에서 조건에 맞는 Google 평점 4점 이상 업소를 찾지 못했어요.';
+    if(entry.membershipFallback&&rows.length)message.textContent+=' · '+membershipLabel(entry.intent)+' 여부는 업소에 문의해 주세요.';
     resultTitle(entry);
     const results=document.createElement('ul');results.className='aiGoogleResults';results.setAttribute('aria-label','Google 지도 추천 업소');section.append(results);
     let unknownResults;
@@ -304,6 +317,7 @@
     for(const row of rows){
       const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.className='aiResult aiGoogleResult';button.dataset.googlePlaceId=row.placeId;
       const name=document.createElement('strong');name.textContent=row.name;button.append(name);
+      if(entry.membershipFallback){const badge=document.createElement('span');badge.className='aiAlternativeNote';badge.textContent=membershipLabel(entry.intent)+' 미확인 · 일반 문의 후보';button.append(badge);}
       const rating=document.createElement('span');rating.className='aiRating';rating.textContent='Google ★ '+row.rating.toFixed(1)+' · 후기 '+row.ratingCount.toLocaleString('ko-KR')+'개';button.append(rating);
       if(entry.intent.subcategory){const cuisine=document.createElement('span');cuisine.className='aiMeta';cuisine.textContent=entry.intent.subcategory==='로컬 KTV'?'가라오케 · 로컬 운영 여부 미확인':(row.cuisineByMenu?'메뉴 안내 확인 · ':'Google 업종 확인 · ')+entry.intent.subcategory;button.append(cuisine);}
       const address=document.createElement('span');address.textContent=row.address;button.append(address);
@@ -341,7 +355,7 @@
       for(const proof of row.insights?.proofs||[]){const p=document.createElement('span');p.className='aiEvidence aiEnrichedProof';p.textContent=proof.evidence;button.append(p);if(proof.source.review)appendReviewAttribution(button.parentElement,proof.source.review);}
       for(const a of row.insights?.attributions||[]){const uri=googlePhotoSafeUrl(a.providerURI);if(uri&&a.provider){const link=document.createElement('a');link.className='aiHoursAttributions';link.href=uri;link.target='_blank';link.rel='noopener noreferrer';link.textContent=a.provider;button.parentElement.append(link);}}
     }
-    if(!entry.intent.sortBy||wantsRoom(entry.intent))return;
+    if(entry.membershipFallback||!entry.intent.sortBy||wantsRoom(entry.intent))return;
     const section=byId('aiGoogleSection');if(!section)return;
     list.querySelectorAll(':scope > .aiSourceHeading').forEach(n=>n.remove());
     const h=section.querySelector('h3');if(h)h.textContent=entry.google?.rows?.some(row=>row.itemUnconfirmed?.length)?'상품 취급 확인이 필요한 매장 포함':entry.google?.rows?.some(row=>row.menuUnconfirmed?.length)?'주변 메뉴 검색 후보':'조건에 맞는 업소';
@@ -354,17 +368,36 @@
   function searchGoogle(entry){
     if(!window.AIGoogleSearch||entry.google||googleController)return;
     const token=revision,work=new AbortController();googleController=work;
-    Promise.allSettled([window.AIGoogleSearch.search(entry.intent,{signal:work.signal,boundaries:districtData,nearby:entry.intent.nearbyOrigin||state.nearby,places:(entry.memberRows||[]).map(row=>row.place)}),window.AISearchInsights?.enrich(entry.memberRows||[],entry.intent,{signal:work.signal})]).then(([result])=>{
+    Promise.allSettled([window.AIGoogleSearch.search(entry.searchIntent||entry.intent,{signal:work.signal,boundaries:districtData,nearby:entry.intent.nearbyOrigin||state.nearby,places:(entry.memberRows||[]).map(row=>row.place),limit:entry.membershipFallback?6:20}),window.AISearchInsights?.enrich(entry.memberRows||[],entry.intent,{signal:work.signal})]).then(([result])=>{
       if(token!==revision||last!==entry||work.signal.aborted)return;
       entry.google=result.status==='fulfilled'?{rows:result.value}:{error:true};
       if(result.status==='fulfilled')for(const row of entry.memberRows||[]){const info=result.value.memberUpdates?.get(row.place.id);if(info)row.insights=window.AISearchInsights?.mergeMember(row,info,entry.intent)||info;}
       entry.insights=new Map((entry.memberRows||[]).map(row=>[row.place.id,row.insights]));
-      renderGoogle(entry);window.AIMapAnswer?.render(list,entry);
-    }).catch(error=>{if(error.name!=='AbortError'&&token===revision&&last===entry){entry.google={error:true};renderGoogle(entry);window.AIMapAnswer?.render(list,entry);}})
+      renderGoogle(entry);renderAnswer(entry);
+    }).catch(error=>{if(error.name!=='AbortError'&&token===revision&&last===entry){entry.google={error:true};renderGoogle(entry);renderAnswer(entry);}})
       .finally(()=>{if(googleController===work)googleController=null;});
   }
+  function renderAnswer(entry,options={}){
+    if(!entry)return;
+    if(!entry.membershipFallback){window.AIMapAnswer?.render(list,entry,options);return;}
+    let box=list.querySelector(':scope > .aiAnswer');
+    if(!box){box=document.createElement('li');box.className='aiAnswer';list.prepend(box);}
+    box.replaceChildren();
+    const mk=(tag,value,cls)=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el;};
+    const label=membershipLabel(entry.intent),count=(entry.memberRows?.length||0)+(entry.google?.rows?.length||0);
+    box.append(mk('strong',label+' 조건을 확인한 업소는 아직 없어요.','aiAnswerHeading'));
+    box.append(mk('p',count?'대신 지역·업종 등 나머지 조건에 맞는 '+count+'곳을 찾았어요. 아래 후보에서 '+label+' 여부를 문의해 보세요.':entry.googleEnabled&&!entry.google?'다른 조건은 유지하고 일반 업소를 추가로 찾고 있어요.':entry.google?.error?'Google 검색 연결에 실패했어요. 아래 다시 시도 또는 지도 검색을 이용할 수 있어요.':'다른 조건에 맞는 일반 후보도 확인하지 못했어요. 아래에서 같은 지역을 직접 검색할 수 있어요.','aiAnswerText'));
+    const candidates=(window.AIMapAnswer?.snapshot(entry)||[]).sort((a,b)=>Number(b.member)-Number(a.member));
+    for(const c of candidates.slice(0,Math.min(3,entry.intent.pickOne?1:3))){
+      const button=mk('button','문의 후보 · '+c.name,'aiAnswerPick');button.type='button';button.addEventListener('click',()=>openResult(c.row.place||c.row,!!c.row.place));box.append(button);
+      const source=c.source==='google'?'Google':'회원';
+      const rating=c.rating!=null?' · '+source+' 평점 '+Number(c.rating).toFixed(1)+' ('+Number(c.count||0).toLocaleString('ko-KR')+'개)':'';
+      box.append(mk('p',(c.member?'회원 등록 업소':'Google 지도 업소')+rating+' · '+label+' 조건 충족 미확인','aiAnswerReason'));
+    }
+    if(entry.googleEnabled&&!entry.google&&count)box.append(mk('small','Google 지도 후보도 확인 중이에요.','aiAnswerSource'));
+  }
   function appendSearchContext(intent){
-    if(!intent.purpose&&!intent.exploratory)return;
+    if(intent.purpose!=='group'&&!intent.exploratory)return;
     const box=document.createElement('li');box.className='aiSearchContext';
     const text=document.createElement('p');
     const labels={group:'정모·단체 모임',work:'작업·대화',date:'데이트',food:'식사',drink:'가볍게 한잔',rest:'휴식',hair:'헤어 관리',explore:'구경·나들이'};
@@ -405,9 +438,15 @@
     window.AIResultActions?.deliveryIntro(list,intent);
     if(intent.action==='grabfood')note.textContent='음식 조건에 맞는 업소를 찾습니다. GrabFood 등록·배달 가능 여부는 별도이며, 확인된 주문 링크가 없으면 업소명을 복사해 찾을 수 있습니다.';
     const results=buildResults(intent,db(),intent.nearbyOrigin||state.nearby);
-    const {rows}=results;
+    const memberOnly=!!(intent.benefit||intent.recommended),roomSearch=wantsRoom(intent);
+    const membershipFallback=memberOnly&&!results.rows.length&&!state.sharedDbLoading;
+    const rows=membershipFallback?membershipAlternatives(intent,db(),intent.nearbyOrigin||state.nearby):results.rows;
+    if(last){
+      last.membershipFallback=membershipFallback;
+      last.searchIntent=membershipFallback?{...intent,benefit:false,recommended:false}:intent;
+      last.googleEnabled=!!window.AIGoogleSearch&&(!memberOnly||membershipFallback);
+    }
     if(last?.insights)for(const row of rows)if(last.insights.has(row.place.id))row.insights=last.insights.get(row.place.id);
-    const memberOnly=intent.benefit||intent.recommended,roomSearch=wantsRoom(intent);
     if(last){last.memberRows=rows;resultTitle(last);}
     status.textContent=scope+(intent.recommended?' · 회원 강추':'')+(intent.benefit?' · 혜택·제휴':'')+(rows.length?'':memberOnly?' — 모든 조건을 충족하는 회원 등록 업소를 찾지 못했어요. 다른 업종이나 혜택 미확인 업소로 대체하지 않습니다.':' — 맞는 회원 등록 업소가 없어 같은 조건으로 Google 지도에서도 찾아볼게요.');
     if(intent.productSearch){status.textContent=scope+' · 판매점 문의 후보';note.textContent='요청: '+intent.requestText+' — 제품명은 입력한 그대로 사용합니다. 판매점 평점은 제품별 가격·재고의 근거가 아닙니다. 원하는 모델·용량·보증·최종 가격은 매장에 문의해 주세요.';}
@@ -425,9 +464,15 @@
     if(intent.inquiryConditions?.length)note.textContent+=' 확인할 조건: '+intent.inquiryConditions.join(' · ')+'.';
     if(intent.visitToday){status.textContent+=' 오늘 영업시간을 확인합니다.';note.textContent+=' 베트남 현지 날짜 기준이며, 당일 변경은 업소에 확인해 주세요.';}
     if(intent.district&&intent.city==='hcmc'&&districtData.length)note.textContent+=' '+intent.district+'군은 기존 행정구역 기준입니다.';
+    if(membershipFallback){
+      status.textContent=scope+' · '+membershipLabel(intent)+' 확인 0곳';
+      if(last)last.membershipStatus=status.textContent;
+      note.textContent='일반 문의 후보는 '+membershipLabel(intent)+' 조건을 확인한 추천이 아닙니다. 업체를 선택해 위치·연락처를 확인하고 방문 전에 직접 문의해 주세요.';
+    }
+    if(memberOnly&&!results.rows.length&&state.sharedDbLoading)status.textContent=scope+' · 회원 업소 데이터 확인 중';
     if(last)last.memberCount=rows.length;
     const confirmedMembers=rows.filter(row=>row.room?.kind!=='unknown');
-    if(confirmedMembers.length){const heading=document.createElement('li');heading.className='aiSourceHeading';heading.textContent=(roomSearch?'룸 안내 있는 회원 업소':'회원 등록 업소')+' · '+confirmedMembers.length+'곳';list.append(heading);}
+    if(confirmedMembers.length){const heading=document.createElement('li');heading.className='aiSourceHeading';heading.textContent=(membershipFallback?'회원 등록 · 회원 조건 미확인':roomSearch?'룸 안내 있는 회원 업소':'회원 등록 업소')+' · '+confirmedMembers.length+'곳';list.append(heading);}
     let unknownSection,unknownList;
     if(roomSearch){
       unknownSection=document.createElement('li');unknownSection.id='aiRoomUnknownSection';unknownSection.hidden=!rows.some(row=>row.room?.kind==='unknown');
@@ -463,10 +508,10 @@
       const result=last?.hours?.get(place.id);if(intent.visitToday&&result)showHours(button,result);
     }
     checkHours(rows,intent);
-    if(window.AIGoogleSearch&&last&&!memberOnly){const section=document.createElement('li');section.id='aiGoogleSection';list.append(section);if(unknownList){const slot=document.createElement('li');slot.id='aiGoogleRoomUnknown';unknownList.append(slot);}}
+    if(last?.googleEnabled){const section=document.createElement('li');section.id='aiGoogleSection';list.append(section);if(unknownList){const slot=document.createElement('li');slot.id='aiGoogleRoomUnknown';unknownList.append(slot);}}
     if(unknownSection)list.append(unknownSection);
-    if(window.AIGoogleSearch&&last&&!memberOnly){list.classList.toggle('aiRankingPending',!!intent.sortBy&&!last.google);renderGoogle(last);searchGoogle(last);}
-    window.AIMapAnswer?.render(list,last,{pending:!!window.AIGoogleSearch&&!memberOnly&&!last?.google});
+    if(last?.googleEnabled){list.classList.toggle('aiRankingPending',!membershipFallback&&!!intent.sortBy&&!last.google);renderGoogle(last);searchGoogle(last);}
+    renderAnswer(last,{pending:!!last?.googleEnabled&&!last.google});
   }
   input.addEventListener('focus',()=>{window.PlaceSearch?.dismiss();show();});
   input.addEventListener('input',()=>{cancel();last=null;reset();show();});
@@ -519,5 +564,5 @@
     finally{clearTimeout(timeout);if(token===revision){controller=null;syncInput();form.removeAttribute('aria-busy');}}
   });
   reset();syncInput();
-  window.AIMapSearch={findMatches,buildResults,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
+  window.AIMapSearch={findMatches,buildResults,membershipAlternatives,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
 })();

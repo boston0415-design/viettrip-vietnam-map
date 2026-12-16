@@ -183,7 +183,7 @@
     }
     return rows.sort((a,b)=>Number(b.room?.kind==='confirmed')-Number(a.room?.kind==='confirmed')||(window.AISearchInsights?.compare(a,b,intent)||0)||Number(b.termMatch)-Number(a.termMatch)||b.rating-a.rating||b.ratingCount-a.ratingCount||a.name.localeCompare(b.name));
   }
-  async function search(intent,{signal,boundaries=[],nearby=null,places=[]}={}){
+  async function search(intent,{signal,boundaries=[],nearby=null,places=[],limit=20}={}){
     if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
     if(intent.benefit||intent.recommended)return [];
     const Place=window.google?.maps?.places?.Place;
@@ -198,7 +198,7 @@
     const type=includedType(intent);
     // API discovery already has an exact geographic restriction. Keep the
     // reference name in external Maps links, not in the food query itself.
-    const request={textQuery:queryFor(intent,true,false),fields,language:'ko',region:'vn',maxResultCount:20,minRating:4,...(type?{includedType:type,useStrictTypeFiltering:true}:{}),
+    const request={textQuery:queryFor(intent,true,false),fields,language:'ko',region:'vn',maxResultCount:Math.min(20,Math.max(1,limit)),minRating:4,...(type?{includedType:type,useStrictTypeFiltering:true}:{}),
       ...(bounds?{locationRestriction:bounds}:CITY_DATA[intent.city]?.center?{locationBias:{center:CITY_DATA[intent.city].center,radius:50000}}:{})};
     async function fetchPlaces(textQuery){
       if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
@@ -225,7 +225,7 @@
     if(location.hostname.endsWith('.netlify.app')&&intent.terms?.some(t=>window.AIQueryIntent?.dishFor(t))){
       console.debug('Map menu search counts',JSON.stringify({received:raw.length,qualified:rows.length,type:raw.filter(p=>typeMatches(p,intent)).length,rated:raw.filter(p=>Number(p.rating)>=4&&Number(p.userRatingCount)>0).length,menu:raw.filter(p=>(intent.terms||[]).every(t=>termProof(p,t)||relatedDishProof(p,t))).length,withinRadius:raw.filter(p=>{const pos=googlePhotoPosition(p.location),o=intent.nearbyOrigin;return pos&&(!o||geoDistanceMeters(pos,o)<=o.radius);}).length}));
     }
-    const result=rows.slice(0,20);result.memberUpdates=memberUpdates;return result;
+    const result=rows.slice(0,Math.min(20,Math.max(1,limit)));result.memberUpdates=memberUpdates;return result;
   }
   window.AIGoogleSearch={search,queryFor,rowsFrom,boundsFor,cityMatches,typeMatches,includedType,cuisineWords};
 })();
