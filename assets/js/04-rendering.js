@@ -1,18 +1,63 @@
+let mapFocusOnlyId=null;
+function focusedBusinessId(){return state.selected||mapFocusOnlyId;}
+function selectedBusinessLabel(p){
+  return {text:String(p.name||'선택 업소').slice(0,80),className:'mapSelectedLabel',color:'#172e2b',fontWeight:'700',fontSize:'13px'};
+}
+function syncFocusedBusinessMarker(){
+  const selected=focusedBusinessId();
+  for(const marker of state.markers||[]){
+    const active=marker._placeId===selected;
+    if(marker._focused===active)continue;
+    const place=db().places.find(p=>p.id===marker._placeId);
+    if(!place)continue;
+    marker.setIcon?.(businessMarkerIcon(place.category,place.subcategory,active));
+    marker.setZIndex?.(active?10000:150);
+    marker.setLabel?.(active?selectedBusinessLabel(place):null);
+    marker._focused=active;
+  }
+  const bar=$('#focusedMapPlace');
+  if(bar){
+    const p=mapFocusOnlyId&&!state.selected?db().places.find(p=>p.id===mapFocusOnlyId):null;
+    bar.hidden=!p;
+    if(p)bar.querySelector('strong').textContent=p.name||'선택 업소';
+  }
+}
+function clearFocusedMapPlace(){
+  mapFocusOnlyId=null;syncFocusedBusinessMarker();
+}
+function showFocusedPlaceOnMap(){
+  const id=state.selected||mapFocusOnlyId;
+  const p=id&&db().places.find(row=>row.id===id);
+  if(!p||!validMapLocation(p))return false;
+  closeDetailPanel();closeMobileBusinessList();window.ListLayout?.setCollapsed(true);
+  mapFocusOnlyId=id;renderMarkers();syncFocusedBusinessMarker();
+  cancelPendingMapWork();
+  requestAnimationFrame(()=>{
+    if(!state.map||mapFocusOnlyId!==id)return;
+    state.map.setCenter({lat:Number(p.lat),lng:Number(p.lng)});
+    if((state.map.getZoom()||0)<17)state.map.setZoom(17);
+  });
+  return true;
+}
 function renderMarkers(){
   state.markers.forEach(m=>m.setMap(null));state.markers=[];
   clearPremiumEffects();
   if(!state.map||document.body.classList.contains('routeNavigating'))return;
   const visible=items();
-  (window.BusinessShare?.includeSelectedPlace(visible)||visible).forEach(p=>{
+  const points=[...(window.BusinessShare?.includeSelectedPlace(visible)||visible)];
+  const focused=db().places.find(p=>p.id===focusedBusinessId());
+  if(focused&&!points.some(p=>p.id===focused.id))points.push(focused);
+  points.forEach(p=>{
     if(!validMapLocation(p))return;
     const st=stats(p.id);
     const m=new google.maps.Marker({
       map:state.map,
       position:{lat:Number(p.lat),lng:Number(p.lng)},
       title:`${p.name}${st.rating==null?'':` · ${st.rating.toFixed(1)}점`}`,
-      zIndex:150,
+      zIndex:p.id===focusedBusinessId()?10000:150,
       optimized:false,
-      icon:businessMarkerIcon(p.category,p.subcategory)
+      icon:businessMarkerIcon(p.category,p.subcategory,p.id===focusedBusinessId()),
+      label:p.id===focusedBusinessId()?selectedBusinessLabel(p):null
     });
     bindMapFeatureInfo(m,{...p,type:`${catLabel(p.category)} · ${p.subcategory||''}${st.rating==null?'':` · ${st.rating.toFixed(1)}점`}`},{lat:Number(p.lat),lng:Number(p.lng)},null,{click:false});
     m.addListener('click',async ()=>{
@@ -20,12 +65,12 @@ function renderMarkers(){
       cancelPendingMapWork();
       await selectPlace(p.id,true,false);
     });
-    m._placeId=p.id;
+    m._placeId=p.id;m._focused=p.id===focusedBusinessId();
     state.markers.push(m);
   });
 
   // Member places keep category colors; ratings remain in lists and information cards.
-  clearPremiumEffects();
+  clearPremiumEffects();syncFocusedBusinessMarker();
 }
 
 async function verifyAdminKey(key){
@@ -457,6 +502,7 @@ function syncDetailPanelLayout(){
     panel.parentElement.classList.add('mobileOpen');
   }
   const expanded=panel.parentElement?.id==='businessSide'||(panel.classList.contains('externalDetail')?detailExpanded:(!isMobileMapLayout() || detailExpanded));
+  if(panel.parentElement?.id==='businessSide')panel.parentElement.dataset.detail='true';
   panel.classList.toggle('detailExpanded',expanded);
   const body=$('#detailBody'),toggle=$('#detailExpandBtn');
   if(body)body.hidden=!expanded;
@@ -488,10 +534,11 @@ function closeDetailPanel(){
   detailExpanded=false;
   detailPlaceId=null;
   detailPositionFrame++;
-  state.selected=null;
-  if(sharedSelection)renderMarkers();
+  state.selected=null;mapFocusOnlyId=null;
+  if(sharedSelection)renderMarkers();else syncFocusedBusinessMarker();
   const d=$('#detail');
   if(d)d.classList.remove('show');
+  if($('#businessSide'))delete $('#businessSide').dataset.detail;
   $('.mapwrap')?.classList.remove('detailOpen');
   renderList();
   closeSystemInfo();
@@ -508,6 +555,7 @@ function renderDetail(){
   if(!p){
     if(typeof clearGooglePlacePhotos==='function')clearGooglePlacePhotos();
     d.classList.remove('show');
+    if($('#businessSide'))delete $('#businessSide').dataset.detail;
     $('.mapwrap')?.classList.remove('detailOpen');
     return;
   }
@@ -535,7 +583,7 @@ function renderDetail(){
 
   d.classList.add('show');
   $('.mapwrap')?.classList.add('detailOpen');
-  d.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2><span class="detailName">${esc(p.name)}</span></h2><button type="button" class="detailReviewLink reviewNameHint" data-place-reviews="${esc(p.id)}">회원 후기 ${st.reviews.length}개 보기 ›</button></div><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
+  d.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2><span class="detailName">${esc(p.name)}</span></h2><button type="button" class="detailReviewLink reviewNameHint" data-place-reviews="${esc(p.id)}">회원 후기 ${st.reviews.length}개 보기 ›</button></div><button type="button" id="detailMapFocusBtn" class="detailMapFocusBtn" aria-label="선택한 업소 지도에서 크게 보기">지도 크게</button><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
   <div class="detailSummary">
     <div class="detailSummaryMeta"><span>${catLabel(p.category)}${p.subcategory?' · '+esc(p.subcategory):''}</span><span class="detailSummaryRating">${st.rating==null?'평가 없음':`★ ${st.rating.toFixed(1)} <small>(${st.count})</small>`}</span></div>
   </div>
@@ -557,6 +605,8 @@ function renderDetail(){
   syncDetailPanelLayout();
   const readingBody=d.querySelector('.detailScroll');if(readingBody)readingBody.scrollTop=readingTop;
   $('#detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
+  $('#detailMapFocusBtn').onclick=()=>showFocusedPlaceOnMap();
+  syncFocusedBusinessMarker();
   if($('#detailCloseBtn')) $('#detailCloseBtn').onclick=()=>window.MapUX?window.MapUX.closeDetail():closeDetailPanel();
   window.MapUX?.decorateDetail();
   $('#writeReview').onclick=()=>openReview();
@@ -575,8 +625,8 @@ async function selectPlace(id,pan=true,showInfo=false){
   closeAreaPanel();
   setMobileLegendExpanded(false);
   if(isMobileMapLayout())closeMobileBusinessList();
-  state.selected=id;
-  if(previousSharedSelection || window.BusinessShare?.isSharedSelection({id}))renderMarkers();
+  mapFocusOnlyId=null;state.selected=id;
+  if(previousSharedSelection || window.BusinessShare?.isSharedSelection({id})||!state.markers.some(m=>m._placeId===id))renderMarkers();else syncFocusedBusinessMarker();
   renderList();
   renderDetail();
 
@@ -587,8 +637,12 @@ async function selectPlace(id,pan=true,showInfo=false){
 
   if(pan){
     cancelPendingMapWork();
-    await focusLocationAtZoom(pos,17);
-    if(state.selected===id)positionSelectedPlaceInView();
+    if(validMapLocation(p)){
+      // No animated zoom queue: the user's wheel immediately takes priority.
+      state.map.setCenter(pos);
+      if((state.map.getZoom()||0)<17)state.map.setZoom(17);
+      if(state.selected===id)positionSelectedPlaceInView();
+    }
   }
   // 업체 선택 시에는 오른쪽 상세패널만 보여주고, 지도 팝업은 띄우지 않는다.
   // 중복 정보가 겹쳐 보이는 문제를 방지하기 위한 통일 동작이다.

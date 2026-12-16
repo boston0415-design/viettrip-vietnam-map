@@ -76,19 +76,21 @@
     window.MapUX?.syncNearby();
   }
   function current(){return {city:state.city,cat:state.cat,sub:state.sub,ratingFilter:state.ratingFilter,benefitFilter:state.benefitFilter,sort:state.sort,query:state.query,restaurantTag:state.restaurantTag};}
-  function apply(d,{personalView='all'}={}){
+  function apply(d,{personalView='all',showResults=true}={}){
     if(d.city!==state.city)switchCity(d.city);
     cancelPendingMapWork();clearSelectionRanges();clearAreaLabels();clearSelectedSystemIcons();clearSearchMarker();closeSystemInfo();closeDetailPanel();
     state.navCategory=null;state.selectedNavItem=null;state.areaType='all';state.hospitalSpecialty='all';
     window.PersonalPlaces?.setView(personalView);Object.assign(state,d);
     el('searchInput').value=d.query;
     setMobileLegendExpanded(false);renderAll();renderHierarchyNav();renderCityControls();renderRatingFilterState();
-    if(dialog.open)dialog.close();showList();el('businessSide').scrollTop=0;sync();
+    if(dialog.open)dialog.close();
+    if(showResults)showList();else{closeMobileBusinessList();window.ListLayout?.setCollapsed(true);}
+    el('businessSide').scrollTop=0;sync();
     // Fit multiple results without selecting or dismissing a business on map idle.
     const rows=items().filter(validMapLocation);
     if(state.map&&window.google?.maps?.LatLngBounds&&rows.length){
       const bounds=new google.maps.LatLngBounds();rows.forEach(p=>bounds.extend({lat:Number(p.lat),lng:Number(p.lng)}));
-      state.map.fitBounds(bounds,{top:100,bottom:isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:45,left:isMobileMapLayout()?30:420,right:35});
+      state.map.fitBounds(bounds,{top:100,bottom:showResults&&isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:65,left:showResults&&!isMobileMapLayout()?420:30,right:60});
       if(rows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);
     }
   }
@@ -96,6 +98,9 @@
   function sync(){
     const values={city:state.city,category:state.cat,rating:state.ratingFilter};
     quick.querySelectorAll('[data-browse-filter]').forEach(select=>{select.value=values[select.dataset.browseFilter];select.parentElement.classList.toggle('isSet',select.value!=='all');});
+    if(el('mapQuickCity'))el('mapQuickCity').value=state.city;
+    if(el('mapQuickCategory'))el('mapQuickCategory').value=state.cat;
+    if(el('mapNearbyButton'))el('mapNearbyButton').classList.toggle('active',Boolean(state.nearby));
     const personal=window.PersonalPlaces?.getView()||'all';
     el('compactScope').value=personal==='all'?state.benefitFilter:personal;
     el('compactScope').parentElement.classList.toggle('isSet',el('compactScope').value!=='all');
@@ -130,6 +135,25 @@
   nearby.onclick=()=>{const open=!side.classList.contains('compactNearbyOpen');if(open)setMobileLegendExpanded(false);toggleNearby(open);};
   el('compactMapTools').onclick=()=>{dialog.close();toggleNearby(false);setMobileLegendExpanded(true);};
   for(const id of ['nearbyStay','nearbyPick','nearbyCurrent'])el(id).addEventListener('click',()=>toggleNearby(false));
+  // A map-first toolbar changes filters without opening the business list.
+  const mapFilters=document.createElement('div');mapFilters.id='mapQuickFilters';mapFilters.setAttribute('aria-label','지도 빠른 검색');
+  mapFilters.innerHTML='<select id="mapQuickCity" aria-label="지도 지역"></select><select id="mapQuickCategory" aria-label="지도 업종"></select><button type="button" id="mapNearbyButton" aria-controls="mapNearbyMenu" aria-expanded="false">주변</button><div id="mapNearbyMenu" hidden><button type="button" data-nearby-action="nearbyCurrent">내 주변</button><button type="button" data-nearby-action="nearbyStay">숙소 주변</button><button type="button" data-nearby-action="nearbyPick">지도 선택</button><p id="mapNearbyMessage" role="status" hidden></p><button type="button" id="mapNearbyApproximate" hidden></button></div>';
+  wrap.append(mapFilters);
+  el('mapQuickCity').innerHTML=el('browseCity').innerHTML;el('mapQuickCategory').innerHTML=el('browseCategory').innerHTML;
+  el('mapQuickCity').onchange=()=>apply({...current(),city:el('mapQuickCity').value},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false});
+  el('mapQuickCategory').onchange=()=>apply({...current(),cat:el('mapQuickCategory').value,sub:'all',restaurantTag:'all'},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false});
+  const mapNear=el('mapNearbyButton'),mapMenu=el('mapNearbyMenu');
+  function openMapNearby(open){mapMenu.hidden=!open;mapNear.setAttribute('aria-expanded',String(open));}
+  mapNear.onclick=()=>openMapNearby(mapMenu.hidden);
+  mapMenu.querySelectorAll('[data-nearby-action]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.nearbyAction!=='nearbyCurrent')openMapNearby(false);el(btn.dataset.nearbyAction).click();});
+  el('mapNearbyApproximate').onclick=()=>{el('nearbyApproximate').click();openMapNearby(false);};
+  const mirrorNear=()=>{
+    const source=el('nearbyMessage'),approx=el('nearbyApproximate'),currentButton=el('nearbyCurrent'),status=el('mapNearbyMessage'),choice=el('mapNearbyApproximate'),currentProxy=mapMenu.querySelector('[data-nearby-action="nearbyCurrent"]');
+    status.textContent=source.textContent;status.hidden=source.hidden;choice.textContent=approx.textContent;choice.hidden=approx.hidden;currentProxy.disabled=currentButton.disabled;currentProxy.textContent=currentButton.disabled?'위치 확인 중':'내 주변';
+    if(state.nearby&&source.hidden&&approx.hidden&&!currentButton.disabled)openMapNearby(false);
+  };
+  const observer=new MutationObserver(mirrorNear);for(const id of ['nearbyMessage','nearbyApproximate','nearbyCurrent','nearbySelection'])observer.observe(el(id),{attributes:true,childList:true,subtree:true,characterData:true});
+  document.addEventListener('click',e=>{if(!mapMenu.hidden&&!mapFilters.contains(e.target))openMapNearby(false);});
   document.addEventListener('map-data-saved',sync);
   window.BrowseExperience={open,sync,matching};sync();
 })();

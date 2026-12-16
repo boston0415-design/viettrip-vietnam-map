@@ -278,3 +278,71 @@ body.cleanMap .mapwrap>#nearbyPickControls[hidden]{display:none!important}
 body.cleanMap .mapwrap>#nearbyPickControls button{flex:1;min-height:40px;border:1px solid var(--vm-border);border-radius:8px;color:#17634d;background:#f0f7f3;font-weight:650}
 body.cleanMap .mapwrap>#nearbyPickControls button:disabled{opacity:.5}
 @media(max-width:360px){body.cleanMap #businessSide>.browseQuickFilters{padding-inline:8px!important;gap:4px!important}body.cleanMap #businessSide>.browseQuickFilters label{padding-inline:4px!important}}
+
+/* Map-first actions and a clearly identifiable selected business. */
+body.cleanMap #businessSide .venueIcon{color:var(--venue-color,#126a59)!important;background:color-mix(in srgb,var(--venue-color,#126a59) 12%,white)!important}
+body.cleanMap #businessSide .card.active{border-color:#1b7462!important;box-shadow:0 0 0 2px #1b746224!important}
+body.cleanMap .mapSelectedLabel{background:#fff;border:1px solid #244d46;border-radius:8px;padding:5px 9px;box-shadow:0 3px 12px #223a3a30;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.cleanMap #mapQuickFilters{position:absolute;top:12px;left:12px;z-index:62;display:flex;align-items:center;gap:5px;max-width:calc(100% - 98px);pointer-events:none}
+body.cleanMap #mapQuickFilters>*{pointer-events:auto}
+body.cleanMap #mapQuickFilters>select,body.cleanMap #mapNearbyButton{height:38px;min-height:38px;max-width:132px;border:1px solid #d7e1dc;border-radius:10px;box-shadow:0 3px 12px #193a3018;background:white;color:#243b35;padding:0 9px;font:650 12px/1.3 system-ui,"Malgun Gothic",sans-serif;min-width:0}
+body.cleanMap #mapNearbyButton{flex:none;color:#17634d}
+body.cleanMap #mapNearbyButton:is(.active,[aria-expanded="true"]){background:#17634d;color:#fff}
+body.cleanMap #mapNearbyMenu:not([hidden]){position:absolute;top:44px;left:0;display:grid;gap:5px;padding:7px;width:190px;border-radius:12px;background:#fff;border:1px solid var(--vm-border);box-shadow:0 6px 25px #183a3026}
+body.cleanMap #mapNearbyMenu[hidden],body.cleanMap #mapNearbyMenu [hidden]{display:none!important}
+body.cleanMap #mapNearbyMenu button{min-height:40px;background:#f4f8f5;border:1px solid var(--vm-border);border-radius:8px;font-size:13px;font-weight:650;color:#264a3b}
+body.cleanMap #mapNearbyMenu p{margin:3px;font-size:12px;line-height:1.5;color:#4c5e55}
+body.cleanMap #mapQuickControls{display:grid;gap:7px;position:absolute;right:12px;top:62px;z-index:63;width:43px;pointer-events:none}
+body.cleanMap #mapQuickControls>*{pointer-events:auto}
+body.cleanMap .mapZoomPair{display:grid;border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #163a3027;border:1px solid #d7e1dc}
+body.cleanMap .mapZoomPair button{width:42px;height:42px;min-height:42px;padding:0;color:#1f453c;background:white;border:0;font:500 25px/1 system-ui,sans-serif;cursor:pointer}
+body.cleanMap .mapZoomPair button+button{border-top:1px solid #e0e8e3}
+body.cleanMap .mapZoomPair button:hover{background:#edf5ef}
+body.cleanMap #mapQuickControls #locBtn.cleanLocation{position:relative!important;inset:auto!important;width:43px!important;min-width:43px!important;height:43px!important;min-height:43px!important;border-radius:11px!important;margin:0!important;box-shadow:0 3px 12px #163a3027!important}
+body.cleanMap .mapRegisterAction{position:absolute!important;left:12px;bottom:28px;z-index:62;min-height:43px!important;padding:0 14px!important;border-radius:12px!important;border:1px solid #b9d3c7!important;background:#fff!important;color:#17634d!important;box-shadow:0 3px 12px #163a3024!important;font-size:13px!important;font-weight:750!important;width:auto!important;max-width:175px}
+body.cleanMap .mapRegisterAction::before{content:"+";font-weight:650;font-size:17px;margin-right:5px}
+body.cleanMap #focusedMapPlace{position:absolute;z-index:65;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;width:min(340px,calc(100% - 110px));border:1px solid #bfd6ce;border-radius:13px;background:#fff;box-shadow:0 5px 25px #183a3030}
+body.cleanMap #focusedMapPlace[hidden]{display:none!important}
+body.cleanMap #focusedMapPlace .mapFocusedDetail{border:0;background:none;min-width:0;text-align:left;flex:1;display:grid;gap:3px;padding:4px;cursor:pointer}
+body.cleanMap .mapFocusedDetail small{font-size:10px;color:#5c756b}
+body.cleanMap .mapFocusedDetail strong{font-size:14px;color:#163a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cleanMap .mapFocusedDetail span{font-size:11px;color:#17634d;font-weight:650}
+body.cleanMap .mapFocusedClear{flex:none;width:37px;height:37px;border:0;border-radius:9px;background:#f4f7f5;color:#4c635a;font-size:21px;cursor:pointer}
+body.cleanMap .detailHeader .detailMapFocusBtn{flex:none;min-height:42px;height:42px;min-width:70px;border:1px solid #dce7e1;border-radius:10px;background:#f4f9f6;color:#17634d;padding:0 7px;font:650 12px system-ui,"Malgun Gothic",sans-serif;white-space:nowrap}
+body.cleanMap .detailHeader .detailTitleWrap{min-width:0;flex:1}
+body.cleanMap .detailHeader .detailTitleWrap h2{overflow-wrap:anywhere!important}
+body.cleanMap.chatExpanded :is(#mapQuickFilters,#mapQuickControls,.mapRegisterAction,#focusedMapPlace),
+body.cleanMap.routeNavigating :is(#mapQuickFilters,#mapQuickControls,.mapRegisterAction,#focusedMapPlace){display:none!important}
+body.cleanMap .content.searchActive :is(#mapQuickFilters,.mapRegisterAction,#focusedMapPlace){display:none!important}
+@media(min-width:901px){
+ body.cleanMap .content:not(.desktopListCollapsed) #mapQuickFilters{display:none!important}
+ body.cleanMap .content:not(.desktopListCollapsed) .mapRegisterAction{left:calc(var(--vm-side) + 30px)}
+ body.cleanMap .content:not(.desktopListCollapsed) #focusedMapPlace{left:calc(50% + var(--vm-side)/2)}
+}
+@media(max-width:900px){
+ /* Results still fill the screen; selecting a business reveals a usable map above its details. */
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show){top:auto!important;bottom:0!important;height:min(57%,440px)!important;max-height:57%!important;border-radius:18px 18px 0 0!important;box-shadow:0 -5px 25px #163a3035!important}
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show) #detail.show{padding:0 12px 12px!important}
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show) .detailHeader{gap:6px!important}
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show) .detailHeader h2{font-size:18px!important}
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show) .detailHeader .detailName{display:-webkit-box!important;-webkit-line-clamp:2!important;overflow:hidden!important;-webkit-box-orient:vertical!important}
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show) .detailScroll{overflow:auto!important;overscroll-behavior:contain}
+ body.cleanMap:has(#businessSide.mobileOpen:not(:has(>#detail.show))) :is(#mapQuickFilters,#mapQuickControls,.mapRegisterAction,#focusedMapPlace){display:none!important}
+ body.cleanMap:has(#businessSide.mobileOpen:has(>#detail.show)) :is(#mapQuickFilters,.mapRegisterAction,#focusedMapPlace){display:none!important}
+ body.cleanMap:has(#businessSide.mobileOpen:has(>#detail.show)) #mapQuickControls{top:12px!important}
+ body.cleanMap #mapQuickFilters{top:12px;left:8px;gap:4px;max-width:calc(100% - 88px)}
+ body.cleanMap #mapQuickFilters>select,body.cleanMap #mapNearbyButton{padding-inline:7px;max-width:110px}
+ body.cleanMap #mapQuickFilters>select:first-child{max-width:95px}
+ body.cleanMap #mapQuickControls{right:10px}
+ body.cleanMap .mapRegisterAction{left:10px;bottom:23px}
+ body.cleanMap #focusedMapPlace{bottom:23px;left:auto;right:10px;transform:none;width:min(330px,calc(100% - 118px))}
+}
+@media(min-width:600px) and (max-width:900px) and (max-height:500px){
+ body.cleanMap #businessSide.mobileOpen:has(>#detail.show){top:4px!important;bottom:4px!important;left:4px!important;right:auto!important;width:340px!important;max-width:46%!important;height:calc(100% - 8px)!important;max-height:calc(100% - 8px)!important;border-radius:14px!important}
+}
+@media(max-width:360px){
+ body.cleanMap #mapQuickFilters>select{padding-inline:3px;max-width:95px}
+ body.cleanMap #mapQuickFilters>select:first-child{max-width:80px}
+ body.cleanMap #mapNearbyButton{padding-inline:6px}
+ body.cleanMap .detailHeader .detailMapFocusBtn{min-width:57px;padding-inline:4px;font-size:11px}
+}

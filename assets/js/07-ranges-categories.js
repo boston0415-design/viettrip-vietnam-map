@@ -168,23 +168,24 @@ function fitLocations(locations){
 
 
 function categoryRangeColor(categoryId){
+  // Distinct high-contrast hues shared by list symbols, pins and map overlays.
   return ({
     stay:'#2563eb',
-    restaurant:'#f97316',
-    spa:'#ec4899',
-    barber:'#0284c7',
-    karaoke:'#8b5cf6',
-    cafe:'#b7791f',
-    shopping:'#db2777',
-    exchange:'#0f766e',
-    bar:'#6366f1',
-    golf:'#15803d',
-    market:'#8b5cf6',
-    attraction:'#10b981',
-    hospital:'#dc2626',
-    pharmacy:'#078966',
-    public_office:'#475569'
-  })[categoryId]||'#475569';
+    restaurant:'#c96b16',
+    spa:'#c32d7c',
+    barber:'#007caa',
+    karaoke:'#803db6',
+    cafe:'#89551f',
+    shopping:'#b33156',
+    exchange:'#08786c',
+    bar:'#4d51b3',
+    golf:'#27762d',
+    market:'#aa6b09',
+    attraction:'#08785a',
+    hospital:'#cc3030',
+    pharmacy:'#318863',
+    public_office:'#526276'
+  })[categoryId]||'#526276';
 }
 
 function businessCircleRadius(categoryId){

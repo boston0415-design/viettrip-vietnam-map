@@ -12,17 +12,35 @@
  const title=document.createElement('strong');title.textContent='일상탈출 베트남맵';
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','메뉴 닫기');close.onclick=()=>menu.close();head.append(title,close);menu.append(head);
  const content=document.createElement('div');content.className='cleanMenuContent';menu.append(content);document.body.append(menu);
- const controls=[document.querySelector('.brand'),byId('openMapMembership'),byId('shareMapApp'),byId('homeScreenBar'),byId('addBtn'),document.querySelector('.communityStats'),document.querySelector('.operatorOptions')];
+ const controls=[document.querySelector('.brand'),byId('openMapMembership'),byId('shareMapApp'),byId('homeScreenBar'),document.querySelector('.communityStats'),document.querySelector('.operatorOptions')];
  for(const node of controls)if(node)content.append(node);
+ // Travel materials already have a permanent tab; do not duplicate them in the menu.
+ content.querySelector('a[href="./guide/materials/"]')?.remove();
  const button=document.createElement('button');button.id='mapMenuButton';button.type='button';button.setAttribute('aria-label','메뉴 열기');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',menu.id);button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';button.onclick=()=>menu.showModal();top.append(button);
  menu.addEventListener('click',e=>{if(e.target===menu)menu.close();else if(e.target.closest('button,a')&&!e.target.closest('.cleanMenuHead'))menu.close();});
- const location=byId('locBtn');if(location){wrap.append(location);location.classList.add('cleanLocation');location.setAttribute('aria-label','현재 위치 찾기');}
+ const location=byId('locBtn');
+ const mapControls=document.createElement('div');mapControls.id='mapQuickControls';mapControls.setAttribute('role','group');mapControls.setAttribute('aria-label','지도 조작');
+ const zoom=document.createElement('div');zoom.className='mapZoomPair';
+ for(const [delta,label,sign] of [[1,'지도 확대','+'],[-1,'지도 축소','−']]){
+   const btn=document.createElement('button');btn.type='button';btn.textContent=sign;btn.setAttribute('aria-label',label);btn.title=label;
+   btn.onclick=()=>{if(!state.map)return;cancelPendingMapWork();const z=state.map.getZoom();if(Number.isFinite(z))state.map.setZoom(Math.max(3,Math.min(21,z+delta)));};zoom.append(btn);
+ }
+ mapControls.append(zoom);
+ if(location){mapControls.append(location);location.classList.add('cleanLocation');location.setAttribute('aria-label','현재 위치 찾기');}
+ wrap.append(mapControls);
+ const register=byId('addBtn');if(register){register.classList.add('mapRegisterAction');wrap.append(register);}
+ const focused=document.createElement('div');focused.id='focusedMapPlace';focused.hidden=true;focused.setAttribute('role','group');focused.setAttribute('aria-label','지도에서 선택한 업소');
+ focused.innerHTML='<button type="button" class="mapFocusedDetail"><small>선택한 업소</small><strong></strong><span>상세 보기 ›</span></button><button type="button" class="mapFocusedClear" aria-label="선택 업소 표시 해제">×</button>';
+ focused.querySelector('.mapFocusedDetail').onclick=()=>{const id=focusedBusinessId();if(id)selectPlace(id,true,false);};
+ focused.querySelector('.mapFocusedClear').onclick=()=>{clearFocusedMapPlace();renderMarkers();};
+ wrap.append(focused);
  // Use one navigation everywhere. Keep the original controls and their event handlers.
  const nav=document.createElement('nav');nav.id='mapBottomNav';nav.setAttribute('aria-label','주요 메뉴');
  const brand=document.createElement('a');brand.className='vietBrand';brand.href='./';brand.setAttribute('aria-label','일상탈출 베트남맵 지도');brand.innerHTML='<img src="./assets/icons/vietmap.svg?v=20261216-v2" alt=""><span><small>일상탈출</small>베트남맵</span>';top.prepend(brand);
  const explore=document.createElement('button');explore.type='button';explore.id='cleanExplore';explore.textContent='지도';
  function showMap(){
    window.ChatDock?.close();
+   if(byId('detail')?.classList.contains('show')&&typeof showFocusedPlaceOnMap==='function'&&showFocusedPlaceOnMap()){updateNav();return;}
    if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();
    if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();
    window.ListLayout?.setCollapsed(true);updateNav();
@@ -55,7 +73,7 @@
  if(side)navObserver.observe(side,{attributes:true,attributeFilter:['class','data-detail']});
  if(byId('aiTab'))navObserver.observe(byId('aiTab'),{attributes:true,attributeFilter:['aria-selected']});
  window.addEventListener('resize',updateNav);updateNav();
- // Members see usable venue results immediately; a shared business link keeps its detail flow.
- const initial=()=>{if(!new URLSearchParams(window.location.search).has('place'))browse?.click();updateNav();};
+ // Phones open the map itself; desktop retains simultaneous map and list.
+ const initial=()=>{if(!new URLSearchParams(window.location.search).has('place')){if(window.matchMedia('(max-width:900px)').matches)showMap();else browse?.click();}updateNav();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initial,{once:true});else initial();
 })();

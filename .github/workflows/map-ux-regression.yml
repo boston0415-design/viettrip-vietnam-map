@@ -24,7 +24,7 @@ jobs:
       - name: Install test dependencies
         run: |
           npm install --no-save --package-lock=false jsdom@26.1.0 playwright@1.55.0
-          npx playwright install chromium --with-deps
+          npx playwright install chromium # runner already has browser libraries; avoid external apt repository failures
       - name: Existing regression suite
         run: |
           mkdir -p test-results
