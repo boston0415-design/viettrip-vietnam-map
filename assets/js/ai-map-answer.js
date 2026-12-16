@@ -57,7 +57,7 @@
     box.append(node('strong',itemPending?'상품 취급을 확인할 매장 후보':menuPending?'주변에서 찾은 메뉴 후보':entry.intent.nearby?'가까운 곳 중 먼저 추천':result.basis==='search'?'검색 근거로 추린 후보':entry.intent.pickOne?'한 곳을 고르면':'질문에 맞춰 골랐어요','aiAnswerHeading'));
     for(const [i,{p,c}] of picks.entries()){
       const button=node('button',(i===0?'먼저 추천 · ':'함께 비교 · ')+c.name,'aiAnswerPick');button.type='button';
-      button.addEventListener('click',()=>{window.AIMapSearch?.close();document.getElementById('aiMapQuestion')?.blur();if(c.row.place)window.PlaceSearch?.openMember(c.row.place.id);else window.PlaceSearch?.openGoogle(c.row);});
+      button.addEventListener('click',()=>{if(window.AIMapSearch?.openResult){window.AIMapSearch.openResult(c.row.place||c.row,!!c.row.place);return;}window.AIMapSearch?.close();document.getElementById('aiMapQuestion')?.blur();if(c.row.place)window.PlaceSearch?.openMember(c.row.place.id);else window.PlaceSearch?.openGoogle(c.row);});
       box.append(button);
       const reasons=[...new Set((p.reasons||[]).map(key=>reason(c,key,entry.intent)).filter(Boolean))];
       if(c.row.menuUnconfirmed?.length)reasons.push(c.row.menuUnconfirmed.join('·')+' 메뉴 확인 필요');

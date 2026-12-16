@@ -42,7 +42,7 @@
  function exitSearch(){const previous=searchTrail;if(!previous)return;searchTrail=null;trail.hidden=true;previous.clear?.();}
  function backToSearch(){const previous=searchTrail;if(!previous)return;exitSearch();previous.back?.();}
  trailReturn.onclick=backToSearch;trailExit.onclick=exitSearch;
- window.MapSearchTrail={show(name,actions){exitSearch();searchTrail=actions;trailTitle.textContent=name||'선택한 위치';trailReturn.textContent=actions.label;trail.hidden=false;},exit:exitSearch,back:backToSearch};
+ window.MapSearchTrail={show(name,actions){exitSearch();searchTrail=actions;trailTitle.textContent=name||'선택한 위치';trailTitle.title=trailTitle.textContent;trailReturn.textContent=actions.label;trail.hidden=false;},exit:exitSearch,back:backToSearch};
  // Use one navigation everywhere. Keep the original controls and their event handlers.
  const nav=document.createElement('nav');nav.id='mapBottomNav';nav.setAttribute('aria-label','주요 메뉴');
  const brand=document.createElement('a');brand.className='vietBrand';brand.href='./';brand.setAttribute('aria-label','일상탈출 베트남맵 지도');brand.innerHTML='<img src="./assets/icons/vietmap.svg?v=20261216-v2" alt=""><span><small>일상탈출</small>베트남맵</span>';top.prepend(brand);

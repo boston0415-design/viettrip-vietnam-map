@@ -221,11 +221,11 @@
   function show(){window.MapUX?.beginSearch('ai');panel.hidden=false;input.setAttribute('aria-expanded','true');fitPanel();}
   function syncInput(){send.disabled=!!controller||input.value.trim().length<2;if(clear)clear.hidden=!input.value;}
   function cancel(){revision++;controller?.abort();hoursController?.abort();googleController?.abort();window.AIResultActions?.cancel();window.AIMapAnswer?.cancel();controller=null;hoursController=null;googleController=null;syncInput();form.removeAttribute('aria-busy');}
-  function close(){panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');}
+  function close(){panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');if(document.body.classList.contains('chatExpanded')&&byId('aiTab')?.getAttribute('aria-selected')==='true')window.ChatDock?.close();}
   function reopen(){show();}
   function newQuestion(){window.MapSearchTrail?.exit();window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();show();input.focus();}
-  function openResult(row,member=false){close();input.blur();window.ChatDock?.close();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection()});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
-  function reset(){list.replaceChildren();examples.hidden=false;status.textContent='예시를 누르면 바로 찾아드려요. 직접 질문해도 좋아요.';title.textContent='한 번 눌러 바로 질문';byId('aiMapClose').hidden=true;panel.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
+  function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection()});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
+  function reset(){list.replaceChildren();examples.hidden=false;status.textContent='';title.textContent='추천 질문';byId('aiMapClose').hidden=true;panel.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
   function waitForPlaces(signal){
     if(!state.sharedDbLoading)return Promise.resolve();
     status.textContent='등록 업소를 불러오고 있어요. 준비되면 결과를 바로 보여드릴게요.';
@@ -519,5 +519,5 @@
     finally{clearTimeout(timeout);if(token===revision){controller=null;syncInput();form.removeAttribute('aria-busy');}}
   });
   reset();syncInput();
-  window.AIMapSearch={findMatches,buildResults,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen};
+  window.AIMapSearch={findMatches,buildResults,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
 })();

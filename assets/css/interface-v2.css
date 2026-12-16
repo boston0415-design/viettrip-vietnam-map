@@ -494,3 +494,6 @@ body.cleanMap.chatExpanded #mapSearchTrail,body.cleanMap.routeNavigating #mapSea
 }
 @media(max-width:900px){body.cleanMap #mapSearchTrail{top:55px;width:calc(100% - 20px);max-width:400px;flex-wrap:wrap;justify-content:flex-end}body.cleanMap #mapSearchTrail strong{flex:1;max-width:none;min-width:0}body.cleanMap:has(#businessSide.mobileOpen) #mapSearchTrail{top:55px}}
 @media(max-width:360px){body.cleanMap #mapSearchTrail button{min-width:0;padding-inline:6px;font-size:11px}}
+
+body.cleanMap #aiChat #aiMapStatus:empty{display:none!important}
+@media(max-width:900px){body.cleanMap:has(#mapSearchTrail:not([hidden])) #mapQuickControls{top:116px!important}body.cleanMap #mapSearchTrail strong{font-size:12px;letter-spacing:-.2px}}

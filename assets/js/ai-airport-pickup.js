@@ -50,7 +50,7 @@
   if(typeof cancelPendingMapWork==='function')cancelPendingMapWork();
   marker=new google.maps.Marker({map:state.map,position,title:point.name+' (참고 위치)',label:{text:'G',color:'#fff',fontWeight:'bold'},zIndex:9999,icon:{path:google.maps.SymbolPath.CIRCLE,scale:13,fillColor:'#15945d',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});
   marker.addListener?.('click',()=>window.MapSearchTrail?.back());
-  window.MapSearchTrail?.show(point.name+' · 참고 위치',{label:'AI 답변',back:()=>el('chatQuickAi')?.click(),clear:clearMap});
+  window.MapSearchTrail?.show(airports.find(x=>x[0]===city)[1].split(' · ')[0]+' '+terminal+' Grab · 참고 위치',{label:'AI 답변',back:()=>el('chatQuickAi')?.click(),clear:clearMap});
   if(collapse)window.ChatDock?.close();
   state.map.setCenter(position);state.map.setZoom(16);
  }
