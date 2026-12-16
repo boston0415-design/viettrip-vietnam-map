@@ -233,3 +233,8 @@ body.cleanMap #businessSide .venueMeta{font-size:11px;color:#5d756b;line-height:
 body.cleanMap #businessSide .venueMeta .businessRegion{display:inline!important;white-space:nowrap!important;overflow:visible!important}
 body.cleanMap #businessSide .venueCategory{color:#5d756b;font-size:11px}
 body.cleanMap #mapBottomNav .navLongLabel{display:none}
+
+body.cleanMap #businessSide > #areaLegend{display:grid!important;grid-template-columns:minmax(0,1fr) 42px!important;align-items:start!important}
+body.cleanMap #businessSide > #areaLegend .nearbyTools{padding:5px!important;margin:0!important;min-height:0!important}
+body.cleanMap #businessSide > #areaLegend .nearbyActions{margin:0!important;padding:0!important;min-height:35px!important}
+body.cleanMap #businessSide[data-detail="true"] > #areaLegend{display:none!important}
