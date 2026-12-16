@@ -35,7 +35,7 @@ function showFocusedPlaceOnMap(){
   requestAnimationFrame(()=>{
     if(!state.map||mapFocusOnlyId!==id)return;
     state.map.setCenter({lat:Number(p.lat),lng:Number(p.lng)});
-    if((state.map.getZoom()||0)<17)state.map.setZoom(17);
+    if((state.map.getZoom?.()||0)<17)state.map.setZoom?.(17);
   });
   return true;
 }
@@ -45,7 +45,7 @@ function renderMarkers(){
   if(!state.map||document.body.classList.contains('routeNavigating'))return;
   const visible=items();
   const points=[...(window.BusinessShare?.includeSelectedPlace(visible)||visible)];
-  const focused=db().places.find(p=>p.id===focusedBusinessId());
+  const focused=mapFocusOnlyId&&db().places.find(p=>p.id===mapFocusOnlyId);
   if(focused&&!points.some(p=>p.id===focused.id))points.push(focused);
   points.forEach(p=>{
     if(!validMapLocation(p))return;
@@ -502,7 +502,7 @@ function syncDetailPanelLayout(){
     panel.parentElement.classList.add('mobileOpen');
   }
   const expanded=panel.parentElement?.id==='businessSide'||(panel.classList.contains('externalDetail')?detailExpanded:(!isMobileMapLayout() || detailExpanded));
-  if(panel.parentElement?.id==='businessSide')panel.parentElement.dataset.detail='true';
+  if(panel.parentElement?.id==='businessSide')panel.parentElement.setAttribute?.('data-detail','true');
   panel.classList.toggle('detailExpanded',expanded);
   const body=$('#detailBody'),toggle=$('#detailExpandBtn');
   if(body)body.hidden=!expanded;
@@ -538,7 +538,7 @@ function closeDetailPanel(){
   if(sharedSelection)renderMarkers();else syncFocusedBusinessMarker();
   const d=$('#detail');
   if(d)d.classList.remove('show');
-  if($('#businessSide'))delete $('#businessSide').dataset.detail;
+  $('#businessSide')?.removeAttribute?.('data-detail');
   $('.mapwrap')?.classList.remove('detailOpen');
   renderList();
   closeSystemInfo();
@@ -555,7 +555,7 @@ function renderDetail(){
   if(!p){
     if(typeof clearGooglePlacePhotos==='function')clearGooglePlacePhotos();
     d.classList.remove('show');
-    if($('#businessSide'))delete $('#businessSide').dataset.detail;
+    $('#businessSide')?.removeAttribute?.('data-detail');
     $('.mapwrap')?.classList.remove('detailOpen');
     return;
   }
@@ -626,7 +626,7 @@ async function selectPlace(id,pan=true,showInfo=false){
   setMobileLegendExpanded(false);
   if(isMobileMapLayout())closeMobileBusinessList();
   mapFocusOnlyId=null;state.selected=id;
-  if(previousSharedSelection || window.BusinessShare?.isSharedSelection({id})||!state.markers.some(m=>m._placeId===id))renderMarkers();else syncFocusedBusinessMarker();
+  if(previousSharedSelection || window.BusinessShare?.isSharedSelection({id}))renderMarkers();else syncFocusedBusinessMarker();
   renderList();
   renderDetail();
 
@@ -640,7 +640,7 @@ async function selectPlace(id,pan=true,showInfo=false){
     if(validMapLocation(p)){
       // No animated zoom queue: the user's wheel immediately takes priority.
       state.map.setCenter(pos);
-      if((state.map.getZoom()||0)<17)state.map.setZoom(17);
+      if((state.map.getZoom?.()||0)<17)state.map.setZoom?.(17);
       if(state.selected===id)positionSelectedPlaceInView();
     }
   }

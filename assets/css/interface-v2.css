@@ -346,3 +346,10 @@ body.cleanMap .content.searchActive :is(#mapQuickFilters,.mapRegisterAction,#foc
  body.cleanMap #mapNearbyButton{padding-inline:6px}
  body.cleanMap .detailHeader .detailMapFocusBtn{min-width:57px;padding-inline:4px;font-size:11px}
 }
+
+/* The legacy top/bottom/auto-height rules can shrink the desktop detail shell
+   to its empty grip. Give the actual selected-place window a real height. */
+@media(min-width:901px){
+ body.cleanMap #businessSide:has(>#detail.show):not(.menuSized){top:12px!important;bottom:12px!important;height:calc(100% - 24px)!important;max-height:calc(100% - 24px)!important}
+}
+body.cleanMap .mapRegisterAction::after{content:none!important;display:none!important}
