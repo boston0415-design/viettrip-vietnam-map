@@ -88,7 +88,7 @@
     const values={city:state.city,category:state.cat,rating:state.ratingFilter};
     quick.querySelectorAll('[data-browse-filter]').forEach(select=>{select.value=values[select.dataset.browseFilter];select.parentElement.classList.toggle('isSet',select.value!=='all');});
     el('businessSide').querySelectorAll('.browseListTabs button').forEach(button=>{const active=button.dataset.benefitFilter===state.benefitFilter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
-    const count=items({forList:true}).length;el('browseShowList').innerHTML=`<span class="navLabel">업소</span><span class="navCount">${count}곳</span>`;el('browseShowList').setAttribute('aria-label',`업소 목록 ${count}곳`);
+    const count=items({forList:true}).length;el('browseShowList').innerHTML=`<span class="navLabel">업소<span class="navLongLabel"> 목록 </span></span><span class="navCount">${count}곳</span>`;el('browseShowList').setAttribute('aria-label',`업소 목록 ${count}곳`);
     el('browseConditions').textContent=[state.sub!=='all'?state.sub:'',state.query?`“${state.query}”`:'',state.nearby?'주변 검색':''].filter(Boolean).join(' · ');
     el('browseClear').hidden=state.cat==='all'&&state.sub==='all'&&state.ratingFilter==='all'&&state.benefitFilter==='all'&&!state.query&&!state.navCategory&&!state.nearby;
     if(el('browseListCount'))el('browseListCount').textContent=`${count}곳`;

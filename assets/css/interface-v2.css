@@ -228,3 +228,8 @@ body.cleanMap #mapMainMenu .mapWeather[title]:not([title=""]){font-size:0!import
 body.cleanMap #mapMainMenu .mapWeather[title]:not([title=""])::after{content:attr(title) " ›";font-size:13px!important;line-height:1.4}
 body.cleanMap #mapMainMenu .communityStats[data-stats-ready="false"]{display:none!important}
 @media(max-width:360px){body.cleanMap #businessSide .areaLegend .nearbyActions button{font-size:11px!important}}
+
+body.cleanMap #businessSide .venueMeta{font-size:11px;color:#5d756b;line-height:1.4;font-weight:550;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cleanMap #businessSide .venueMeta .businessRegion{display:inline!important;white-space:nowrap!important;overflow:visible!important}
+body.cleanMap #businessSide .venueCategory{color:#5d756b;font-size:11px}
+body.cleanMap #mapBottomNav .navLongLabel{display:none}

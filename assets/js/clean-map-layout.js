@@ -49,7 +49,7 @@
  }
  function updateNav(){
    const chat=document.body.classList.contains('chatExpanded');
-   const mobile=matchMedia('(max-width:900px)').matches;
+   const mobile=window.matchMedia?.('(max-width:900px)')?.matches??(window.innerWidth<=900);
    const list=side&&(mobile?side.classList.contains('mobileOpen')||side.dataset.detail==='true':!contentArea?.classList.contains('desktopListCollapsed')||side.dataset.detail==='true');
    const active=chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(list?'browseShowList':'cleanExplore');
    nav.querySelectorAll('button').forEach(n=>{if(n.id===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
