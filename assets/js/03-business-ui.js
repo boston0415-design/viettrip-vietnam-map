@@ -92,7 +92,7 @@ function roundMapIcon(category,color,subcategory=''){
 }
 function businessMarkerIcon(category,subcategory){
   const color=mapIconColor(categoryRangeColor(category));
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="42" viewBox="0 0 40 42"><rect x="3" y="4" width="34" height="34" rx="10" fill="#173247" opacity=".12"/><path d="m16 34 4 6 4-6" fill="${color}" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><rect x="3" y="2" width="34" height="34" rx="10" fill="${color}" stroke="white" stroke-width="1.5"/><g transform="translate(8,7)" color="white">${businessGlyphContent(category,subcategory)}</g></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="42" viewBox="0 0 40 42"><path d="M20 40c-3-3-16-14-16-23a16 16 0 0 1 32 0c0 9-13 20-16 23Z" fill="#173247" opacity=".16" transform="translate(0 1)"/><path d="M20 39c-3-3-16-13-16-22a16 16 0 0 1 32 0c0 9-13 19-16 22Z" fill="${color}" stroke="white" stroke-width="2" stroke-linejoin="round"/><g transform="translate(9,6) scale(.92)" color="white">${businessGlyphContent(category,subcategory)}</g></svg>`;
   return {url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),scaledSize:new google.maps.Size(32,34),anchor:new google.maps.Point(16,32)};
 }
 
@@ -632,7 +632,7 @@ function selectedPlaceTags(){
 }
 function recommendationBadges(place){
   const count=new Set(db().reviews.filter(r=>r.placeId===place.id&&r.recommended).map(r=>r.createdByHash||r.createdBy||r.id)).size;
-  return `${place.tags?.includes('강추업소')?'<span class="badge recommendationBadge">👍 등록자 강추</span>':''}${count?`<span class="badge recommendationBadge">👍 회원 강추 ${count}명</span>`:''}`;
+  return `${place.tags?.includes('강추업소')?'<span class="badge recommendationBadge">등록자 강추</span>':''}${count?`<span class="badge recommendationBadge">회원 강추 ${count}명</span>`:''}`;
 }
 function placeRegionLabel(place){
   const city=CITY_DATA[placeCityKey(place)]?.label||'';
@@ -642,7 +642,7 @@ function placeRegionLabel(place){
 function renderList(){
   const arr=items({forList:true});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;
   $('#list').innerHTML=arr.length
-    ? arr.map(p=>`<article class="card ${tier(p.rating)} ${p.memberBenefit?'hasBenefit':''} ${state.selected===p.id?'active':''}" data-id="${p.id}"><div class="cardtop"><div><button type="button" class="name businessReviewName" data-open-business="${esc(p.id)}" aria-label="${esc(p.name)} 상세 보기">${esc(p.name||'업체명 미입력')}<span class="reviewNameHint">업소 상세 보기 ›</span></button><button type="button" class="cardReviewLink" data-place-reviews="${esc(p.id)}">회원 후기 ${p.reviews.length}개</button><div class="businessRegion">${esc(placeRegionLabel(p))}</div><div class="badges"><span class="badge main">${businessGlyph(p.category,p.subcategory)} ${catLabel(p.category)}</span><span class="badge">${esc(p.category==='restaurant'?normalizedRestaurantSub(p.subcategory):p.subcategory)}</span>${restaurantTagsHtml(p)}${recommendationBadges(p)}${benefitInlineBadgeHtml(p)}</div></div><div class="cardAside">${Number.isFinite(p.distanceMeters)?`<span class="nearbyDistance">직선 ${window.NearbyBusinesses.distanceLabel(p.distanceMeters)}</span>`:''}<div class="rating">${p.rating==null?'—':p.rating.toFixed(1)}<small>${p.count} 평가</small></div>${personalPlaceActionsHtml(p)}</div></div><div class="meta"><span>${esc(p.address||'')}</span></div>${p.memberBenefit?`<div class="cardBenefit"><span>${esc(p.benefitText||'혜택 조건은 업소에 확인해 주세요.')}</span></div>`:''}</article>`).join('')
+    ? arr.map(p=>`<article class="card ${tier(p.rating)} ${p.memberBenefit?'hasBenefit':''} ${state.selected===p.id?'active':''}" data-id="${p.id}"><div class="cardtop"><div class="venueIcon" aria-hidden="true">${businessGlyph(p.category,p.subcategory)}</div><div class="venueTitle"><button type="button" class="name businessReviewName" data-open-business="${esc(p.id)}" aria-label="${esc(p.name)} 상세 보기">${esc(p.name||'업체명 미입력')}</button><div class="businessRegion">${esc(placeRegionLabel(p))} · ${esc(catLabel(p.category))}</div></div><div class="cardAside">${Number.isFinite(p.distanceMeters)?`<span class="nearbyDistance">${window.NearbyBusinesses.distanceLabel(p.distanceMeters)}</span>`:''}<div class="rating">${p.rating==null?'—':p.rating.toFixed(1)}<small>${p.count} 평가</small></div></div></div><div class="badges"><span class="badge">${esc(p.category==='restaurant'?normalizedRestaurantSub(p.subcategory):p.subcategory)}</span>${restaurantTagsHtml(p)}${recommendationBadges(p)}${benefitInlineBadgeHtml(p)}</div><div class="meta" title="${esc(p.address||'')}"><span>${esc(p.address||'주소 미등록')}</span></div>${p.memberBenefit?`<div class="cardBenefit"><span>${esc(p.benefitText||'혜택 조건은 업소에 확인해 주세요.')}</span></div>`:''}<div class="cardFooter"><button type="button" class="cardReviewLink" data-place-reviews="${esc(p.id)}">후기 ${p.reviews.length}개 ›</button>${personalPlaceActionsHtml(p)}</div></article>`).join('')
     : state.sharedDbLoading
       ? '<div class="empty"><b>공용 업체 불러오는 중…</b><br>잠시만 기다려주세요.</div>'
       : window.PersonalPlaces?.getView()==='hidden'

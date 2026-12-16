@@ -60,7 +60,7 @@ let googleAuthorizationFailed=false;
 // This hook is invoked by Google Maps when API authorization fails (including billing errors).
 window.gm_authFailure=()=>{
   googleAuthorizationFailed=true;
-  setMapLoadState('error','Google 지도 연결 오류','현재 Google 지도 서비스를 사용할 수 없습니다. 업체 목록과 여행자료는 계속 이용할 수 있습니다.');
+  setMapLoadState('error','Google 지도 연결 오류','지도 연결이 중단되었습니다. 업소 목록과 여행자료는 이용할 수 있습니다.');
 };
 
 function setMapLoadState(mode,title,text=''){

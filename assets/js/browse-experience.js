@@ -11,7 +11,7 @@
   const quick=tools.querySelector('.browseFilterButtons');quick.classList.add('browseQuickFilters');
   el('businessSide').querySelector('.browseListTabs').after(quick);
   const dialog=document.createElement('dialog');dialog.id='browseFilterDialog';dialog.className='travellerDialog browseFilterDialog';dialog.setAttribute('data-no-sheet-resize','');dialog.setAttribute('aria-labelledby','browseFilterTitle');
-  dialog.innerHTML='<div class="browseDialogHead"><div><h2 id="browseFilterTitle">어떤 업소를 찾으세요?</h2><p>지역부터 고르고, 조건을 함께 적용하세요.</p></div><button type="button" id="browseFilterClose" aria-label="찾기 조건 닫기">×</button></div><form id="browseFilterForm"><div class="browseFields"><label>지역<select id="browseCity"></select></label><label>업종<select id="browseCategory"></select></label><label>세부 업종<select id="browseSub"></select></label><label>회원 평점<select id="browseRating"></select></label><label>혜택·추천<select id="browseBenefit"></select></label><label>정렬<select id="browseSort"><option value="newest">최근 등록순</option><option value="rating">평점 높은순</option><option value="reviews">후기 많은순</option><option value="name">이름순</option><option value="distance">가까운 순</option></select></label><label class="browseWide">동네·주소·업소명<input id="browseQuery" type="search" maxlength="200" placeholder="예: 푸미흥, 미딩, 업소 이름"></label><label id="browseTagField" class="browseWide">식당 메뉴<select id="browseTag"></select></label><p id="browseNearbyNote" class="browseWide" hidden></p></div><div class="browseDialogFoot"><button type="button" id="browseReset">조건 초기화</button><button type="submit" id="browseApply">업소 보기</button><p id="browsePreview" role="status" aria-live="polite"></p></div></form>';
+  dialog.innerHTML='<div class="browseDialogHead"><div><h2 id="browseFilterTitle">상세 검색</h2><p>지역·업종·평점·혜택을 선택하세요.</p></div><button type="button" id="browseFilterClose" aria-label="찾기 조건 닫기">×</button></div><form id="browseFilterForm"><div class="browseFields"><label>지역<select id="browseCity"></select></label><label>업종<select id="browseCategory"></select></label><label>세부 업종<select id="browseSub"></select></label><label>회원 평점<select id="browseRating"></select></label><label>혜택·추천<select id="browseBenefit"></select></label><label>정렬<select id="browseSort"><option value="newest">최근 등록순</option><option value="rating">평점 높은순</option><option value="reviews">후기 많은순</option><option value="name">이름순</option><option value="distance">가까운 순</option></select></label><label class="browseWide">동네·주소·업소명<input id="browseQuery" type="search" maxlength="200" placeholder="예: 푸미흥, 미딩, 업소 이름"></label><label id="browseTagField" class="browseWide">식당 메뉴<select id="browseTag"></select></label><p id="browseNearbyNote" class="browseWide" hidden></p></div><div class="browseDialogFoot"><button type="button" id="browseReset">조건 초기화</button><button type="submit" id="browseApply">업소 보기</button><p id="browsePreview" role="status" aria-live="polite"></p></div></form>';
   document.body.append(dialog);
   const options=values=>values.map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('');
   el('browseCity').innerHTML=options([['all','전체 지역'],...Object.entries(CITY_DATA).map(([k,v])=>[k,v.label])]);
@@ -59,7 +59,7 @@
     if(isMobileMapLayout())openMobileBusinessList();else if(document.querySelector('.content')?.classList.contains('desktopListCollapsed'))el('desktopListToggle')?.click();
     // A previously minimized sheet must show actual businesses when explicitly opened.
     const side=el('businessSide'),available=document.querySelector('.content').getBoundingClientRect().height;
-    side.classList.remove('mobileFiltersOpen');el('mobileFilterToggle').setAttribute('aria-expanded','false');el('mobileFilterToggle').textContent='옵션';
+    side.classList.remove('mobileFiltersOpen');el('mobileFilterToggle').setAttribute('aria-expanded','false');el('mobileFilterToggle').textContent='더보기';
     const openingHeight=Math.min(available*(isMobileMapLayout() ? .72 : .44),available-14);
     if(side.getBoundingClientRect().height<openingHeight-1){
       window.BodySheetDrag?.cancel(side);side.classList.remove('menuSized');side.style.removeProperty('--menu-height');
@@ -88,7 +88,7 @@
     const values={city:state.city,category:state.cat,rating:state.ratingFilter};
     quick.querySelectorAll('[data-browse-filter]').forEach(select=>{select.value=values[select.dataset.browseFilter];select.parentElement.classList.toggle('isSet',select.value!=='all');});
     el('businessSide').querySelectorAll('.browseListTabs button').forEach(button=>{const active=button.dataset.benefitFilter===state.benefitFilter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
-    const count=items({forList:true}).length;el('browseShowList').textContent=`업소 목록 ${count}곳`;
+    const count=items({forList:true}).length;el('browseShowList').innerHTML=`<span class="navLabel">업소</span><span class="navCount">${count}곳</span>`;el('browseShowList').setAttribute('aria-label',`업소 목록 ${count}곳`);
     el('browseConditions').textContent=[state.sub!=='all'?state.sub:'',state.query?`“${state.query}”`:'',state.nearby?'주변 검색':''].filter(Boolean).join(' · ');
     el('browseClear').hidden=state.cat==='all'&&state.sub==='all'&&state.ratingFilter==='all'&&state.benefitFilter==='all'&&!state.query&&!state.navCategory&&!state.nearby;
     if(el('browseListCount'))el('browseListCount').textContent=`${count}곳`;
@@ -109,7 +109,7 @@
     e.stopImmediatePropagation();apply({...current(),benefitFilter:button.dataset.benefitFilter});
   },true);
   const count=document.createElement('small');count.id='browseListCount';el('businessSide').querySelector('.mobileSideHead strong').append(count);
-  const find=document.createElement('button');find.type='button';find.className='browseListFilters';find.textContent='필터';find.onclick=()=>open();el('mobileFilterToggle').before(find);
+  const find=document.createElement('button');find.type='button';find.className='browseListFilters';find.textContent='필터';find.setAttribute('aria-label','상세 검색 조건');find.onclick=()=>open();el('mobileFilterToggle').before(find);
   document.addEventListener('map-data-saved',sync);
   window.BrowseExperience={open,sync,matching};sync();
 })();

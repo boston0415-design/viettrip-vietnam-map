@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-<title id="title">일상탈출 베트남맵 · 새로운 곳으로</title>
-<defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8073EB"/><stop offset="1" stop-color="#5147BD"/></linearGradient></defs>
-<path fill="url(#sky)" d="M0 0h512v512H0z"/>
-<circle cx="390" cy="112" r="108" fill="#fff" opacity=".045"/>
-<path d="M256 112c-69 0-119 49-119 111 0 84 119 180 119 180s119-96 119-180c0-62-50-111-119-111Z" fill="#fff"/>
-<circle cx="256" cy="225" r="48" fill="#7164D9"/>
-<path d="m238 242 36-49 7 33-43 16Z" fill="#FFB09D"/>
-<path d="m238 242 9-35 27-14-36 49Z" fill="#FF806F"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title"><title id="title">일상탈출 베트남맵</title><defs><linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#146a5c"/><stop offset="1" stop-color="#0b4743"/></linearGradient></defs><path fill="url(#brand)" d="M0 0h512v512H0z"/><circle cx="465" cy="33" r="125" fill="#fff" opacity=".07"/><path fill="#fff" d="M256 101c-77 0-128 56-128 124 0 83 88 157 128 189 40-32 128-106 128-189 0-68-51-124-128-124Z"/><circle cx="256" cy="226" r="75" fill="#e1f2eb"/><path fill="#0e6857" d="m291 183-23 67-47 20 23-66Z"/><circle cx="256" cy="226" r="10" fill="#f2bf5c"/></svg>

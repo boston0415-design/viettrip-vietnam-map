@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   filterToggle?.addEventListener('click',()=>{
     const open=document.getElementById('businessSide').classList.toggle('mobileFiltersOpen');
     filterToggle.setAttribute('aria-expanded',String(open));
-    filterToggle.textContent=open?'옵션 닫기':'옵션';
+    filterToggle.textContent=open?'접기':'더보기';
   });
   const button=document.getElementById('desktopListToggle');
   const content=document.querySelector('.content');
