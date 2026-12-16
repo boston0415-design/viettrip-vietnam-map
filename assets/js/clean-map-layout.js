@@ -19,6 +19,7 @@
  const location=byId('locBtn');if(location){wrap.append(location);location.classList.add('cleanLocation');location.setAttribute('aria-label','현재 위치 찾기');}
  const nav=document.createElement('nav');nav.id='mapBottomNav';nav.setAttribute('aria-label','지도 주요 기능');
  const explore=document.createElement('button');explore.type='button';explore.id='cleanExplore';explore.textContent='탐색';explore.onclick=()=>{window.ChatDock?.close();window.DestinationLine?.clear();byId('browseShowList')?.click();};nav.append(explore);
+ const materials=document.createElement('button');materials.type='button';materials.id='cleanTravelMaterials';materials.textContent='여행자료';materials.setAttribute('aria-label','여행자료 62개 보기');materials.onclick=()=>window.location.assign('./guide/materials/');nav.append(materials);
  for(const [id,label] of [['chatQuickPeople','채팅'],['chatQuickAi','AI 질문']]){const node=byId(id);if(!node)continue;const text=[...node.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=label;node.querySelector('[aria-hidden="true"]')?.remove();node.addEventListener('click',()=>{window.DestinationLine?.clear();if(typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);});nav.append(node);}
  document.body.append(nav);
  const menuEntry=()=>menu.close();for(const node of controls)node?.addEventListener('click',menuEntry);

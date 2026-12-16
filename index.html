@@ -52,7 +52,7 @@
     <div class="brand">
       <div class="brandTitle"><span class="brandMark" aria-hidden="true"><img src="./assets/icons/vietmap.svg?v=20261006-brand2" width="44" height="44" alt=""></span><span>일상탈출 <em>베트남맵</em></span></div>
       <small>베트남 여행 정보와 현지 후기를 한눈에</small>
-      <div class="brandLinks"><a class="cafeLink" href="https://cafe.naver.com/talkvietnam" target="_blank" rel="noopener"><span>일상탈출 카페 <span aria-hidden="true">↗</span></span><span class="cafeAddress">cafe.naver.com/talkvietnam</span></a><a id="mapGuideLink" class="mapGuideLink" href="./guide/">여행가이드 ↗</a></div>
+      <div class="brandLinks"><a class="cafeLink" href="https://cafe.naver.com/talkvietnam" target="_blank" rel="noopener"><span>일상탈출 카페 <span aria-hidden="true">↗</span></span><span class="cafeAddress">cafe.naver.com/talkvietnam</span></a><a id="mapGuideLink" class="mapGuideLink" href="./guide/">여행가이드 ↗</a><a class="mapGuideLink" href="./guide/materials/">여행자료 62개 ↗</a></div>
     </div>
     <div class="search" role="search"><svg class="searchGlyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="searchInput" type="search" autocomplete="off" spellcheck="false" maxlength="200" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeSearchList" aria-label="업소명 또는 주소 검색" placeholder="업소명·주소·지역 검색"><button id="searchClear" class="searchClear" type="button" aria-label="검색어 지우기" hidden>×</button><button id="searchBtn" type="button">검색</button><div id="placeSearchResults" class="placeSearchResults" hidden><div id="placeSearchList" role="listbox" aria-label="추천 장소"></div><p id="placeSearchStatus" role="status" aria-live="polite"></p><div id="placeSearchCredit" translate="no" hidden>Google Maps</div></div></div>
     <div class="actions">
@@ -176,6 +176,7 @@
           <b id="mapLoadTitle">지도 불러오는 중…</b>
           <span id="mapLoadText">잠시만 기다려주세요.</span>
           <button id="mapRetryBtn" class="btn primary" type="button" style="display:none">지도 다시 불러오기</button>
+          <div id="mapFallbackLinks" hidden style="margin-top:10px;text-align:center;font-size:14px"><a href="https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:4px 6px;color:#176b55;text-decoration:underline">Google 지도 앱/웹 열기 ↗</a><a href="./guide/materials/" style="display:inline-block;margin:4px 6px;color:#176b55;text-decoration:underline">여행자료 보기 ↗</a></div>
         </div>
       </div>
       <button id="mobileListBtn" class="mobileListBtn" type="button">업체 목록 <span id="mobileListCount">0</span></button>
@@ -471,13 +472,13 @@
 <script src="./assets/js/07-ranges-categories.js?v=20261006-admin-layout1"></script>
 <script src="./assets/js/08-search-audit.js?v=20261007-line1"></script>
 <script src="./assets/js/place-search.js?v=20261014-route-enter1"></script>
-<script src="./assets/js/09-init-events.js?v=20261002-road1"></script>
+<script src="./assets/js/09-init-events.js?v=20261216-map-auth1"></script>
 <script src="./assets/js/10-runtime-guard.js?v=20260918-all-cities1"></script>
 <script src="./assets/js/community-stats.js?v=20260924-clean1"></script>
 <script defer src="./assets/vendor/realtime-2.116.0.min.js"></script>
 <script defer src="./assets/js/online-presence.js?v=20260923-ux1"></script>
 <script src="./assets/js/list-layout.js?v=20260925-search-panels1"></script>
-<script src="./assets/js/community-reviews.js?v=20260920-rank1"></script>
+<script src="./assets/js/community-reviews.js?v=20261216-guard1"></script>
 <script src="./assets/js/map-membership.js?v=20261006-ownsync"></script>
 <script src="./assets/js/transport-guide.js?v=20260917-tools1"></script>
 <script src="./assets/js/admin-regions.js?v=20260917-tools1"></script>
@@ -508,6 +509,6 @@
 <script src="./assets/js/chat-comfort.js?v=20261006-badge"></script>
 <script src="./assets/js/chat-dock.js?v=20261006-ownsync"></script>
 <script src="./assets/js/chat-push.js?v=20261006-push"></script>
-<script src="./assets/js/clean-map-layout.js?v=20261014-modal1"></script>
+<script src="./assets/js/clean-map-layout.js?v=20261216-materials1"></script>
 </body>
 </html>

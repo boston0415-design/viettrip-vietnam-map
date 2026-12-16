@@ -56,10 +56,19 @@ function locateUser(){
 
 let googleLoadPromise=null;
 let googleLoadAttempt=0;
+let googleAuthorizationFailed=false;
+// This hook is invoked by Google Maps when API authorization fails (including billing errors).
+window.gm_authFailure=()=>{
+  googleAuthorizationFailed=true;
+  setMapLoadState('error','Google 지도 연결 오류','현재 Google 지도 서비스를 사용할 수 없습니다. 업체 목록과 여행자료는 계속 이용할 수 있습니다.');
+};
 
 function setMapLoadState(mode,title,text=''){
   const box=$('#mapLoadState');
   if(!box)return;
+  if(googleAuthorizationFailed && mode!=='error')return;
+  const fallback=$('#mapFallbackLinks');
+  if(fallback)fallback.hidden=mode!=='error';
   if(mode==='ready'){
     box.classList.add('hidden');
     return;
@@ -76,6 +85,7 @@ function removeGoogleLoaderScripts(){
 }
 
 function loadGoogle({force=false}={}){
+  if(googleAuthorizationFailed)return Promise.reject(new Error('Google Maps authorization failed'));
   if(window.google?.maps){
     try{
       if(!state.map)initMap();
@@ -136,6 +146,7 @@ function loadGoogle({force=false}={}){
     console.error('Google Maps load attempt failed',err);
     googleLoadPromise=null;
 
+    if(googleAuthorizationFailed)throw err;
     if(googleLoadAttempt<3){
       await new Promise(r=>setTimeout(r,900*googleLoadAttempt));
       return loadGoogle({force:true});
@@ -519,6 +530,7 @@ document.addEventListener('keydown',e=>{
 
 
 $('#mapRetryBtn')?.addEventListener('click',()=>{
+  if(googleAuthorizationFailed){window.location.reload();return;}
   googleLoadAttempt=0;
   loadGoogle({force:true}).catch(()=>{});
 });
