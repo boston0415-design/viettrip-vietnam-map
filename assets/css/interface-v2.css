@@ -387,8 +387,8 @@ body.cleanMap #mapBottomNav #openMapMembership::before,body.cleanMap #mapBottomN
 body.cleanMap #mapBottomNav #openMapMembership{gap:5px!important;min-width:84px;padding-inline:8px!important}
 body.cleanMap #mapBottomNav #memberBarRank{order:-1;font-size:11px!important;min-height:21px;padding:2px 5px!important;line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 body.cleanMap #mapBottomNav #memberBarRank:before{flex:none}
-@media(min-width:901px) and (max-width:1199px){body.cleanMap .top .search{max-width:calc(100vw - 690px)!important}body.cleanMap #mapBottomNav #openMapMembership{min-width:84px!important}}
-@media(min-width:1200px) and (max-width:1400px){body.cleanMap .top .search{max-width:min(480px,calc(100vw - 815px))!important}}
+@media(min-width:901px) and (max-width:1199px){body.cleanMap .top .search{max-width:min(480px,var(--vm-desktop-search-max,calc(100vw - 710px)))!important}body.cleanMap #mapBottomNav #openMapMembership{min-width:84px!important}}
+@media(min-width:1200px){body.cleanMap .top .search{max-width:min(480px,var(--vm-desktop-search-max,calc(100vw - 875px)))!important}}
 body.cleanMap #businessSide>#detail.show{padding-bottom:9px!important}
 body.cleanMap #businessSide #detail>.detailQuickActions{flex:none!important;order:3;border-top:1px solid var(--vm-border)!important;border-bottom:0!important;margin:0!important;padding:8px 0 2px!important;background:#fff!important}
 body.cleanMap #businessSide #detail .detailScroll{padding-bottom:12px!important;min-height:0}
