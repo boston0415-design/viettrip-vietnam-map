@@ -540,7 +540,7 @@ function closeDetailPanel(){
   const d=$('#detail');
   if(d)d.classList.remove('show');
   $('#businessSide')?.removeAttribute?.('data-detail');
-  if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets?.syncBusiness('list');else window.MobileSheets?.closeBusiness();
+  if(window.MobileSheets){if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets.syncBusiness('list');else window.MobileSheets.closeBusiness();}
   $('.mapwrap')?.classList.remove('detailOpen');
   renderList();
   closeSystemInfo();
@@ -558,7 +558,7 @@ function renderDetail(){
     if(typeof clearGooglePlacePhotos==='function')clearGooglePlacePhotos();
     d.classList.remove('show');
     $('#businessSide')?.removeAttribute?.('data-detail');
-    if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets?.syncBusiness('list');else window.MobileSheets?.closeBusiness();
+    if(window.MobileSheets){if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets.syncBusiness('list');else window.MobileSheets.closeBusiness();}
     $('.mapwrap')?.classList.remove('detailOpen');
     return;
   }
