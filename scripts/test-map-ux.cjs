@@ -324,7 +324,9 @@ const server=http.createServer((req,res)=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.locator('#detail [data-business-share]').click();
   assert(await page.locator('#businessShareDialog').evaluate(n=>n.open));
-  assert.equal(await page.locator('#businessShareOptions [data-copy-value]').count(),2,'two distinct copy choices remain');
+  assert.equal(await page.locator('#businessShareOptions [data-copy-value]').count(),1,'one copy action includes business name, address and link');
+  assert(await page.locator('#businessShareOptions button:visible').count()<=2,'at most one additional supported sharing action');
+  assert(!await page.locator('#businessShareHint').isVisible(),'redundant share instructions stay hidden');
   await page.screenshot({path:path.join(out,`detail-share-${width}.png`)});
   for(const button of await page.locator('#businessShareOptions [data-copy-value]').all()){
     const value=decodeURIComponent(await button.getAttribute('data-copy-value'));await button.click();

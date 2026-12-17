@@ -49,10 +49,12 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     trigger.click();
     const dialog=f.w.document.getElementById('businessShareDialog');assert(dialog.open);
     assert.equal(f.w.document.getElementById('businessSharePlace').textContent,'테스트 <업소>');
-    const buttons=dialog.querySelectorAll('[data-copy-value]');assert.equal(buttons.length,2);
+    const buttons=dialog.querySelectorAll('[data-copy-value]');assert.equal(buttons.length,1);
+    assert.equal(buttons[0].textContent,'업소 정보 복사');
+    assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,1);
+    assert(dialog.querySelector('#businessShareHint').hidden,'no redundant static guidance');
     assert(dialog.querySelector('[data-kakao-share]').hidden,'never display an unusable Kakao button');
     assert(dialog.querySelector('[data-native-share]').hidden);
-    assert.equal(decodeURIComponent(buttons[1].dataset.copyValue),'https://viettrip-vietnam-map.pages.dev/share/place/shared-1');
     const copied=decodeURIComponent(buttons[0].dataset.copyValue);
     assert.equal(copied,'테스트 <업소>\n나트랑 테스트 주소\nhttps://viettrip-vietnam-map.pages.dev/share/place/shared-1');
     assert.equal(decodeURIComponent(buttons[0].dataset.copyValue),copied);
@@ -72,7 +74,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     // Reopening always reads the selected business, never the previous dialog contents.
     f.run(`fixtures.push({...target,id:'shared-2',name:'다른 업체',address:''});state.selected='shared-2';renderDetail()`);
     f.w.document.querySelector('#detail [data-business-share]').click();assert(dialog.open);
-    assert.equal(f.w.document.getElementById('businessSharePlace').textContent,'다른 업체');assert.equal(dialog.querySelectorAll('[data-copy-value]').length,2);
+    assert.equal(f.w.document.getElementById('businessSharePlace').textContent,'다른 업체');assert.equal(dialog.querySelectorAll('[data-copy-value]').length,1);
     assert(!f.w.document.querySelector('#detail .businessAddress'),'no stale address for a venue without an address');
     assert.equal(decodeURIComponent(dialog.querySelectorAll('[data-copy-value]')[0].dataset.copyValue),'다른 업체\nhttps://viettrip-vietnam-map.pages.dev/share/place/shared-2');
     dialog.close();f.run(`fixtures=[target];state.selected='shared-1';renderDetail()`);
@@ -81,12 +83,26 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     f.w.document.querySelector('#detail [data-business-share]').click();
     const native=dialog.querySelector('[data-native-share]');
     assert(!native.hidden,'native share uses capability, not mobile user agent');
+    assert.equal(native.textContent,'앱으로 공유');
+    assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,2);
+    assert(dialog.querySelector('#businessShareHint').hidden);
     native.click();await tick();assert.equal(shared.url,'https://viettrip-vietnam-map.pages.dev/share/place/shared-1');
     assert.equal(shared.text,'테스트 <업소>\n나트랑 테스트 주소');
     const hint=dialog.querySelector('#businessShareHint'),beforeCancel=hint.textContent;
     f.w.navigator.share=async()=>{throw Object.assign(Error('cancel'),{name:'AbortError'});};native.click();await tick();assert.equal(hint.textContent,beforeCancel);
-    f.w.navigator.share=async()=>{throw Error('blocked');};native.click();await tick();assert.match(hint.textContent,/열지 못했습니다/);
+    f.w.navigator.share=async()=>{throw Error('blocked');};native.click();await tick();assert.match(hint.textContent,/열지 못했습니다/);assert(!hint.hidden);
+    // SDK availability does not duplicate the native chooser; it remains a fallback.
+    Object.defineProperty(f.w.MapSharing,'kakaoReady',{value:true,configurable:true});
+    f.w.document.dispatchEvent(new f.w.Event('map-sharing-change'));
+    assert(dialog.querySelector('[data-kakao-share]').hidden);
+    delete f.w.navigator.share;
+    f.w.document.dispatchEvent(new f.w.Event('map-sharing-change'));
+    assert(native.hidden);assert(!dialog.querySelector('[data-kakao-share]').hidden);
+    assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,2);
+    let viaKakao=false;f.w.MapSharing.share=async (_,options)=>{viaKakao=options.kakao;return true};
+    dialog.querySelector('[data-kakao-share]').click();await tick();assert(viaKakao);
     dialog.close();
+    f.w.document.querySelector('#detail [data-business-share]').click();assert(hint.hidden);assert.equal(hint.textContent,'');dialog.close();
     f.run(`closeDetailPanel();assert.equal(state.markers.length,0);assert.equal(PersonalPlaces.isHidden('shared-1'),true);assert.equal(BusinessShare.url({id:'bad?id'}),'')`);
     f.close();
   }
