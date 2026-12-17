@@ -652,3 +652,52 @@ body.cleanMap #businessSide:not(:has(>#detail.show))>.mobileSideHead{
 body.cleanMap #businessSide:not(:has(>#detail.show))>.menuResizeGrip{
   flex-shrink:0;position:sticky!important;top:0!important;z-index:12;
 }
+
+/* A clean Korean reading typeface, lighter headings and quieter button labels. */
+body.cleanMap{
+ --vm-font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+ font-family:var(--vm-font)!important;font-weight:400;letter-spacing:-.015em;
+}
+body.cleanMap :is(button,input,select,textarea,summary),body.cleanMap :is(#mapBottomNav,#businessSide,#detail,#chatDock,.travellerDialog,.top) :is(button,input,select,textarea,a,span,strong,h2,h3,label,p){font-family:var(--vm-font)!important}
+body.cleanMap #businessSide :is(.businessReviewName,.venueTitle .name){font-weight:650!important;letter-spacing:-.025em}
+body.cleanMap #businessSide .mobileSideHead strong,body.cleanMap #detail h2,body.cleanMap .travellerDialogHead h2,body.cleanMap .vietBrand{font-weight:700!important;letter-spacing:-.035em}
+body.cleanMap #businessSide .rating{font-weight:650!important;letter-spacing:-.02em}
+body.cleanMap #detail .detailQuickActions :is(a,button):not(#detailExpandBtn),body.cleanMap #detail #writeReview,body.cleanMap #mapBottomNav button,body.cleanMap #businessSide .mobileSideHead button{font-weight:600!important;letter-spacing:-.025em}
+body.cleanMap #mapBottomNav button[aria-current="page"]{font-weight:700!important}
+body.cleanMap #detail .detailQuickActions :is(button,a) svg{stroke-width:1.75}
+body.cleanMap #detail .detailQuickActions :is(button,a):not(#detailExpandBtn){gap:4px!important}
+@media(min-width:901px){
+ body.cleanMap #businessSide:not(:has(>#detail.show)){--list-header-grip:10px}
+}
+@media(max-width:900px){
+ body.cleanMap #businessSide:not(:has(>#detail.show)){--list-header-grip:0px}
+}
+body.cleanMap #businessSide:not(:has(>#detail.show))>.browseQuickFilters{
+ position:sticky!important;top:calc(var(--list-header-grip,0px) + 52px)!important;z-index:10;flex-shrink:0;
+ border-bottom:1px solid var(--vm-border)!important;
+}
+/* Grab booking is still handed off to the app. Rate preview is optional. */
+body.cleanMap #grabDestinationDialog{width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow-y:auto;padding:16px!important;border-radius:16px!important;box-sizing:border-box}
+#grabDestinationDialog .grabDestination{margin:8px 0 12px;padding:10px;background:#f5f7fa;border:1px solid #e0e7ee;border-radius:12px}
+#grabDestinationDialog .grabDestination strong{font-size:15px;font-weight:650;color:var(--vm-ink);margin-bottom:7px}
+#grabDestinationDialog :is(label,.grabLabel){display:block;color:#4b5b6f;font-size:12px;line-height:1.5;font-weight:550;margin:0 0 5px}
+#grabDestinationDialog :is(input,select){box-sizing:border-box;width:100%;min-width:0;min-height:42px;border:1px solid #d6e0e9;border-radius:9px;background:#fff;color:var(--vm-ink);padding:9px 10px;font-size:13px}
+#grabDestinationDialog .grabEstimateFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,.47fr);gap:8px;margin:0 0 9px}
+#grabDestinationDialog .grabEstimateFields>label{min-width:0;margin:0}
+#grabDestinationDialog #grabEstimateBtn{display:block;width:100%;min-height:44px;border:1px solid var(--vm-route-line);border-radius:10px;background:var(--vm-route-soft);color:var(--vm-route);font-weight:650;font-size:14px;cursor:pointer}
+#grabDestinationDialog #grabEstimateBtn:disabled{opacity:.65}
+#grabFareResult{padding:10px 11px;margin:10px 0;border:1px solid #dce4ec;border-radius:12px;background:#f7f9fc;color:var(--vm-neutral);font-size:12px;line-height:1.55}
+#grabFareResult[hidden]{display:none!important}
+#grabFareResult .grabFareTrip{font-size:13px;margin:0 0 7px;font-weight:550}
+#grabFareResult .grabFareRow{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid #e1e8ee;padding:8px 0}
+#grabFareResult .grabFareRow strong{font-size:16px;font-weight:700;color:#1d4e3e;white-space:nowrap;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#grabFareResult .grabFareNote{margin:3px 0 0;font-size:11px;line-height:1.55;color:#596b7b}
+#grabFareResult .grabFareNote a{color:var(--vm-route);text-underline-offset:2px}
+#grabDestinationDialog .grabActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:8px;margin:12px 0 0}
+#grabDestinationDialog .grabActions :is(a,button){box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;border:1px solid var(--vm-neutral-line);border-radius:10px;font-weight:600;font-size:14px;background:var(--vm-neutral-soft);color:var(--vm-neutral)}
+#grabDestinationDialog .grabActions #openGrabApp{background:var(--vm-book)!important;color:#fff!important;border-color:var(--vm-book)!important}
+#grabDestinationDialog .grabActions #openGrabApp:not([href]){opacity:.55;pointer-events:none}
+#grabDestinationDialog #grabCopyStatus:empty{display:none}
+#grabDestinationDialog #grabCopyStatus{margin:6px 0;font-size:12px;color:var(--vm-book)}
+#grabDestinationDialog .grabHelp{font-size:11.5px;margin:7px 0 0;line-height:1.55;color:#596b7b}
+@media(max-width:360px){#grabDestinationDialog .grabEstimateFields{grid-template-columns:1fr}#grabFareResult .grabFareRow strong{font-size:14px}}

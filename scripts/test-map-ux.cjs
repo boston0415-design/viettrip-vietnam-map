@@ -58,6 +58,11 @@ const server=http.createServer((req,res)=>{
    if(third.height<larger.height-3)await title.dblclick();
   }
   assert.equal(await page.locator('#list article').count(),24);
+  const fareCheck=await page.evaluate(()=>({hcm:GrabFarePreview.estimate('hcmc',8000,25*60000),invalid:GrabFarePreview.estimate('unknown',8000,25*60000),city:GrabFarePreview.cityOf('Vũng Tàu, TP. Hồ Chí Minh')}));
+  assert.deepEqual(fareCheck.hcm.car,{low:98000,high:105000},'base fare + distance + proportional time + platform fee');
+  assert.deepEqual(fareCheck.hcm.large,{low:123000,high:130000});
+  assert.equal(fareCheck.invalid,null,'unknown regional tariff never yields a fabricated fare');
+  assert.equal(fareCheck.city,'vungtau','historic pickup region takes precedence over merged city');
   // Semantic accents must be visibly distinct without changing control identity.
   const accents=await page.evaluate(()=>['#cleanExplore','#browseShowList','#cleanTravelMaterials','#chatQuickPeople','#chatQuickAi'].map(selector=>getComputedStyle(document.querySelector(selector)).color));
   assert.equal(new Set(accents).size,5,'map, list, guide, chat and AI have distinguishable accents');

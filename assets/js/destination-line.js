@@ -107,7 +107,7 @@
   let failure;
   if(Directions){try{
    const result=await new Directions().route({origin,destination:end,travelMode:mode,region:'vn'}),r=result.routes?.[0];if(!r)throw Error('ZERO_RESULTS');
-   const legs=r.legs||[],steps=legs.flatMap(l=>l.steps||[]);return {path:steps.length?steps.flatMap(s=>s.path||[]):r.overview_path,meters:legs.reduce((n,l)=>n+(l.distance?.value||0),0),millis:legs.reduce((n,l)=>n+(l.duration?.value||0)*1000,0),segments:steps.map(stepInfo)};
+   const legs=r.legs||[],steps=legs.flatMap(l=>l.steps||[]);return {path:steps.length?steps.flatMap(s=>s.path||[]):r.overview_path,meters:legs.reduce((n,l)=>n+(l.distance?.value||0),0),millis:legs.reduce((n,l)=>n+(l.duration?.value||0)*1000,0),segments:steps.map(stepInfo),originAddress:legs[0]?.start_address||'',destinationAddress:legs.at(-1)?.end_address||''};
   }catch(e){failure=e;}}
   if(lib.Route){
    const modern=p=>p?.placeId?'places/'+p.placeId:p;
@@ -134,5 +134,5 @@
  function open(){window.NearbyBusinesses?.stopLocation();const p=destination();if(!p)return;if(active?.key===key(p)&&active.loading)return;clear();if(typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);window.ChatDock?.close();// Route drawing must not hide map markers or disable normal map controls.
  active={place:p,origin:null,useLocation:true,originReady:true,destinationReady:true,key:key(p),mode:'DRIVING',message:'차량 경로 · 출발지를 선택하거나 내 위치에서 출발하세요.',loading:false,expanded:true,revision:0,steps:[]};render();}
  document.addEventListener('click',e=>{if(active&&e.target.closest?.('#chatLauncher'))clear();const link=e.target.closest?.('#detail [data-map-route]');if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open();});
- window.DestinationLine={sync,clear,fit,open,minimize,stepInfo};
+ window.DestinationLine={sync,clear,fit,open,minimize,stepInfo,measureTrip:(origin,end)=>route(origin,end,'DRIVING')};
 })();
