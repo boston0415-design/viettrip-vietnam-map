@@ -725,6 +725,7 @@ function collapseMobileLegend(){
 
 function closeMobileBusinessList(){
   $('#businessSide')?.classList.remove('mobileOpen');
+  window.MobileSheets?.closeBusiness();
   $('.mapwrap')?.classList.remove('listOpen');
   refreshMapAfterMobileLayout();
 }
@@ -736,6 +737,7 @@ function openMobileBusinessList(){
   if($('#detail')?.classList.contains('show'))closeDetailPanel();
   closeAreaPanel();
   $('#businessSide')?.classList.add('mobileOpen');
+  window.MobileSheets?.syncBusiness('list','',true);
   $('.mapwrap')?.classList.add('listOpen');
   refreshMapAfterMobileLayout();
 }

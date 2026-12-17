@@ -1,0 +1,134 @@
+/* Mobile only: sheet heights apply to the actual box, so the uncovered map
+   receives pointer events. Content scroll and form/control touch are native. */
+.mobileSheetGrip{display:none}
+@media(max-width:900px){
+ body.cleanMap{--mobile-sheet-grip:26px}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage],
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show){
+  top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;
+  min-height:0!important;height:var(--mobile-sheet-drag-height,var(--mobile-sheet-height))!important;
+  max-height:100%!important;border:1px solid #dce3eb!important;border-bottom:0!important;border-radius:17px 17px 0 0!important;
+  box-shadow:0 -3px 16px #23374c20!important;pointer-events:auto!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]{--mobile-sheet-height:82px}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="middle"]{--mobile-sheet-height:min(52%,450px)}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="full"]{--mobile-sheet-height:calc(100% - 12px)}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"][data-mobile-sheet-stage="compact"]:has(>#detail.show){--mobile-sheet-height:min(151px,100%)}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"][data-mobile-sheet-stage="middle"]:has(>#detail.show){--mobile-sheet-height:min(max(240px,43%),390px,100%)}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"][data-mobile-sheet-stage="full"]:has(>#detail.show){--mobile-sheet-height:calc(100% - 12px)}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show){overflow:hidden!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:not(:has(>#detail.show)){
+  --list-header-grip:var(--mobile-sheet-grip);overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;scrollbar-width:thin;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:not(:has(>#detail.show)){overflow:hidden!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:not(:has(>#detail.show))>:not(.mobileSheetGrip):not(.mobileSideHead){display:none!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:not(:has(>#detail.show))>.mobileSideHead{height:54px!important;min-height:54px!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.menuResizeGrip{display:none!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.mobileSheetGrip,
+ body.cleanMap #chatDock[data-mobile-sheet-stage]>.mobileSheetGrip,
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage]>.mobileSheetGrip{
+  position:sticky!important;top:0!important;display:flex!important;align-items:center;justify-content:center;gap:8px;
+  width:100%;height:var(--mobile-sheet-grip)!important;min-height:var(--mobile-sheet-grip)!important;flex:0 0 var(--mobile-sheet-grip)!important;
+  box-sizing:border-box;border:0!important;background:#fff!important;border-radius:16px 16px 0 0!important;padding:0!important;
+  color:#627386!important;z-index:15;cursor:ns-resize!important;-webkit-user-select:none!important;user-select:none!important;touch-action:none!important;
+  font:550 10.5px/1.2 var(--vm-font,system-ui,sans-serif)!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.mobileSheetGrip{top:0!important}
+ body.cleanMap .mobileSheetGrip .mobileSheetBar{display:block;width:34px;height:4px;border-radius:999px;background:#a9b8ca;pointer-events:none;touch-action:none!important}
+ body.cleanMap .mobileSheetGrip .mobileSheetGripLabel{pointer-events:none;touch-action:none!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.mobileSideHead{top:var(--mobile-sheet-grip)!important;z-index:12;flex:none!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.browseQuickFilters{top:calc(var(--mobile-sheet-grip) + 52px)!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show)>#detail.show{
+  inset:var(--mobile-sheet-grip) 0 0!important;width:100%!important;height:calc(100% - var(--mobile-sheet-grip))!important;min-height:0!important;max-height:none!important;
+  padding:0 10px 5px!important;display:flex!important;flex-direction:column;overflow:hidden!important;border:0!important;border-radius:0!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailHeader{
+  padding:6px 0!important;gap:6px!important;min-height:44px!important;flex:none!important;order:0;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailHeader h2{font-size:16px!important;line-height:1.3!important;font-weight:650!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailHeader :is(.detailMapFocusBtn,.detailClose){
+  min-height:36px!important;height:36px!important;border-radius:9px!important;padding-inline:8px!important;font-size:12px!important;white-space:nowrap;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:has(>#detail.show) .detailHeader .detailName{
+  display:block!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;-webkit-line-clamp:unset!important
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:has(>#detail.show) .detailHeader .detailReviewLink{display:none!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:has(>#detail.show) #detail>.detailSummary{
+  display:block!important;order:1;flex:none!important;margin:0 0 3px!important;padding:0!important;min-height:18px!important;overflow:hidden!important
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:has(>#detail.show) #detail>.detailSummary .detailSummaryMeta{font-size:11.5px!important;line-height:1.45}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailScroll{
+  order:2;flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding:0 0 6px!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail .detailScroll #detailBody{overflow:visible!important;max-height:none!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:has(>#detail.show) #detail>.detailScroll{display:none!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:has(>#detail.show) #detail.externalDetail>.detailScroll{display:block!important;overflow:hidden!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions{
+  order:3;flex:0 0 auto!important;margin-top:auto!important;padding:5px 0 2px!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions.hasBooking{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions>#detailExpandBtn{display:none!important}
+ /* Defeat the old broad touch-action:pan-x declaration. Native vertical scrolling
+    belongs to reading surfaces, while buttons and links are real tappable controls. */
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage],
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] *,
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] #detail,
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] #detail *,
+ body.cleanMap #chatDock[data-mobile-sheet-stage],body.cleanMap #chatDock[data-mobile-sheet-stage] *,
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage],body.cleanMap #nearbyResults[data-mobile-sheet-stage] *{
+  touch-action:pan-y pinch-zoom!important;-webkit-user-select:auto!important;user-select:auto!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] :is(button,a,input,select,textarea,label,summary),
+ body.cleanMap #chatDock[data-mobile-sheet-stage] :is(button,a,input,select,textarea,label,summary),
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage] :is(button,a,input,select,textarea,label,summary){touch-action:manipulation!important}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.mobileSheetGrip,
+ body.cleanMap #chatDock[data-mobile-sheet-stage]>.mobileSheetGrip,
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage]>.mobileSheetGrip,
+ body.cleanMap .mobileSheetGrip>*{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}
+ /* Restore tools over the exposed map. The full sheet intentionally has no
+    controls hidden behind it; route/search modes keep their own controls. */
+ body.cleanMap:not(.routeNavigating):not(.chatExpanded):has(#businessSide.mobileOpen[data-mobile-sheet-stage]:not([data-mobile-sheet-stage="full"])):not(:has(.content.searchActive)) #mapQuickFilters{display:flex!important}
+ body.cleanMap:not(.routeNavigating):not(.chatExpanded):has(#businessSide.mobileOpen[data-mobile-sheet-stage]:not([data-mobile-sheet-stage="full"])) #mapQuickControls{display:grid!important;top:62px!important}
+ body.cleanMap:has(#businessSide.mobileOpen[data-mobile-sheet-stage="full"]) #mapQuickControls{display:none!important}
+ /* People and AI share the same staged bottom drawer; keyboard focus expands for typing. */
+ body.cleanMap.chatExpanded #chatDock[data-mobile-sheet-stage]{
+  top:auto!important;bottom:max(var(--vm-nav),var(--mobile-keyboard-inset,0px))!important;left:0!important;right:0!important;
+  height:var(--mobile-sheet-drag-height,var(--mobile-sheet-height))!important;max-height:calc(100dvh - var(--vm-header) - max(var(--vm-nav),var(--mobile-keyboard-inset,0px)))!important;
+  min-height:0!important;border:1px solid #dce3eb!important;border-radius:17px 17px 0 0!important;box-shadow:0 -3px 16px #23374c20!important;overflow:hidden!important;
+ }
+ body.cleanMap.chatExpanded #chatDock[data-mobile-sheet-stage="compact"]{--mobile-sheet-height:78px}
+ body.cleanMap.chatExpanded #chatDock[data-mobile-sheet-stage="middle"]{--mobile-sheet-height:clamp(240px,48dvh,440px)}
+ body.cleanMap.chatExpanded #chatDock[data-mobile-sheet-stage="full"]{--mobile-sheet-height:calc(100dvh - var(--vm-header) - max(var(--vm-nav),var(--mobile-keyboard-inset,0px)) - 12px)}
+ body.cleanMap #chatDock[data-mobile-sheet-stage] #chatGrip{display:none!important}
+ body.cleanMap #chatDock[data-mobile-sheet-stage]>.chatHead{height:48px!important;min-height:48px!important;flex-basis:48px!important;gap:6px!important}
+ body.cleanMap #chatDock[data-mobile-sheet-stage="compact"]>#chatContent{display:none!important}
+ body.cleanMap #chatDock[data-mobile-sheet-stage] #chatContent{flex:1!important;min-height:0!important;overflow:hidden!important}
+ body.cleanMap #chatDock[data-mobile-sheet-stage] :is(#chatMessages,#aiMapPanel){overflow-y:auto!important;overscroll-behavior-y:contain}
+ body.cleanMap.chatExpanded:not(.routeNavigating):has(#chatDock[data-mobile-sheet-stage]:not([data-mobile-sheet-stage="full"])) #mapQuickControls{display:grid!important;top:62px!important}
+ body.cleanMap.chatExpanded:not(.routeNavigating):has(#chatDock[data-mobile-sheet-stage]:not([data-mobile-sheet-stage="full"])):not(:has(.content.searchActive)) #mapQuickFilters{display:flex!important}
+ /* Nearby search keeps its own result state and uses the same discrete handle. */
+ body.cleanMap .mapwrap #nearbyResults[data-mobile-sheet-stage]:not([hidden]){
+  bottom:0!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;
+  height:var(--mobile-sheet-drag-height,var(--mobile-sheet-height))!important;max-height:100%!important;min-height:0!important;
+  border-radius:17px 17px 0 0!important;display:flex!important;flex-direction:column;overflow:hidden!important;padding:0 10px 6px!important;
+ }
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage="compact"]{--mobile-sheet-height:75px}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage="middle"]{--mobile-sheet-height:min(46%,360px)}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage="full"]{--mobile-sheet-height:calc(100% - 12px)}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage]>.nearbyResizeGrip{display:none!important}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage] #nearbyResultsBody{min-height:0!important;overflow-y:auto!important;flex:1}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage="compact"] #nearbyResultsBody{display:none!important}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage="full"] .nearbyResultCards{flex-wrap:wrap!important;overflow-x:hidden!important}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage="full"] .nearbyResultCard{flex:1 0 165px!important}
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage="full"] .nearbyResultsMeta{display:flex!important}
+ body.cleanMap :is(#businessSide,#chatDock,#nearbyResults).mobileSheetDragging{transition:none!important}
+ body.cleanMap #destinationLineHint:not(.routeCompact){max-height:min(51%,400px)!important;overflow-y:auto!important;overscroll-behavior-y:contain}
+ @media(max-width:360px){
+  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions.hasBooking>:is(button,a){font-size:11px!important;gap:2px!important;padding-inline:2px!important}
+  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions.hasBooking svg{width:13px!important;height:13px!important}
+ }
+ @media(max-width:330px){
+  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions.hasBooking svg{display:none!important}
+ }
+}

@@ -90,6 +90,7 @@
     tray.hidden=blocked||nearbyMode==='closed';
     const reopen=el('nearbyReopen');if(reopen)reopen.hidden=blocked||nearbyMode!=='closed';
     tray.classList.toggle('isCollapsed',nearbyMode==='collapsed');
+    window.MobileSheets?.syncNearby(nearbyMode);
     if(el('nearbyResultsBody'))el('nearbyResultsBody').hidden=nearbyMode==='collapsed';
     el('nearbyResizeGrip')?.setAttribute('aria-valuenow',nearbyMode==='collapsed'?'0':'1');
     const toggle=el('nearbyCollapse');if(toggle){toggle.textContent=nearbyMode==='collapsed'?'펼치기':'접기';toggle.setAttribute('aria-expanded',String(nearbyMode!=='collapsed'));}
@@ -143,7 +144,7 @@
   function bindNearbyGrip(tray){
     const grip=el('nearbyResizeGrip');
     window.BodySheetDrag?.bind(tray,{
-      anywhere:true,includeHeaders:true,headerSelector:'.nearbyResizeGrip,.nearbyResultsHead',
+      enabled:()=>!window.MobileSheets?.enabled(),anywhere:true,includeHeaders:true,headerSelector:'.nearbyResizeGrip,.nearbyResultsHead',
       scrollElement:()=>el('nearbyResultsBody'),
       bounds:()=>({min:52,max:parseFloat(tray.style.getPropertyValue('--nearby-max-height'))||196}),
       start(){tray.classList.add('nearbyDragging');},
@@ -240,7 +241,7 @@
       paint();if(!dialog.open)dialog.showModal();el('memberPhotoClose').focus({preventScroll:true});
     },true);
   }
-  window.MapUX={openBusiness,closeDetail,decorateDetail,onSelection,onDetailClosed,syncNearby,searchMeta,syncSearchAction,registerFromSearch,toggleNearbySize,beginSearch,endSearch,dismissSearch};
+  window.MapUX={setMobileNearbyStage(stage){nearbyMode=stage==='compact'?'collapsed':'expanded';syncNearby();},openBusiness,closeDetail,decorateDetail,onSelection,onDetailClosed,syncNearby,searchMeta,syncSearchAction,registerFromSearch,toggleNearbySize,beginSearch,endSearch,dismissSearch};
   // Register the photo dialog before panel-history collects dialog layers.
   init();
 })();

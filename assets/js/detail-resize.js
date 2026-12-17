@@ -72,7 +72,7 @@
       if(!p.querySelector('.detailScroll')){
         const content=document.createElement('div');content.className='detailScroll';
         const header=p.querySelector('.detailHeader');
-        for(const child of [...p.children])if(child!==header&&!child.classList.contains('detailResizeHandle')&&!child.classList.contains('detailQuickActions'))content.append(child);
+        for(const child of [...p.children])if(child!==header&&!child.classList.contains('detailResizeHandle')&&!child.classList.contains('detailQuickActions')&&!child.classList.contains('detailSummary'))content.append(child);
         p.append(content);const actions=p.querySelector('.detailQuickActions');if(actions)p.append(actions);p.scrollTop=0;
       }
       return;
@@ -103,7 +103,7 @@
     aria();
   }
   function toggle(){
-    if(panel()?.parentElement?.id==='businessSide'){window.MenuSheetResize?.toggle(panel().parentElement);return;}
+    if(panel()?.parentElement?.id==='businessSide'){if(window.MobileSheets?.toggleBusinessDetail())return;window.MenuSheetResize?.toggle(panel().parentElement);return;}
     const p=panel();if(!p?.classList.contains('show'))return;
     window.BodySheetDrag?.cancel(p);stopAnimation();flush();dragBounds=null;
     const b=bounds();apply(p.getBoundingClientRect().height>=b.max-3?b.min:b.max);p.scrollTop=0;positionSelectedPlaceInView();

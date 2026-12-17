@@ -48,6 +48,7 @@
  const brand=document.createElement('a');brand.className='vietBrand';brand.href='./';brand.setAttribute('aria-label','일상탈출 베트남맵 지도');brand.innerHTML='<img src="./assets/icons/vietmap.svg?v=20261216-v2" alt=""><span><small>일상탈출</small>베트남맵</span>';top.prepend(brand);
  const explore=document.createElement('button');explore.type='button';explore.id='cleanExplore';explore.textContent='지도';
  function showMap(){
+   if(window.MobileSheets?.collapseActive()){updateNav();return;}
    window.ChatDock?.close();
    if(byId('detail')?.classList.contains('show')&&typeof showFocusedPlaceOnMap==='function'&&showFocusedPlaceOnMap()){updateNav();return;}
    if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();
@@ -73,7 +74,7 @@
    const chat=document.body.classList.contains('chatExpanded');
    const mobile=window.matchMedia?.('(max-width:900px)')?.matches??(window.innerWidth<=900);
    const list=side&&(mobile?side.classList.contains('mobileOpen')||side.dataset.detail==='true':!contentArea?.classList.contains('desktopListCollapsed')||side.dataset.detail==='true');
-   const active=chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(list?'browseShowList':'cleanExplore');
+   const active=mobile&&window.MobileSheets?.mapView()?'cleanExplore':chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(list?'browseShowList':'cleanExplore');
    nav.querySelectorAll('button').forEach(n=>{if(n.id===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
    const titleNode=[...byId('chatToggle')?.childNodes||[]].find(n=>n.nodeType===3);
    if(titleNode)titleNode.textContent=byId('aiTab')?.getAttribute('aria-selected')==='true'?'AI 질문':'회원 채팅';
@@ -83,7 +84,7 @@
  if(contentArea)navObserver.observe(contentArea,{attributes:true,attributeFilter:['class']});
  if(side)navObserver.observe(side,{attributes:true,attributeFilter:['class','data-detail']});
  if(byId('aiTab'))navObserver.observe(byId('aiTab'),{attributes:true,attributeFilter:['aria-selected']});
- window.addEventListener('resize',updateNav);updateNav();
+ window.addEventListener('resize',updateNav);document.addEventListener('mobile-sheet-change',updateNav);updateNav();
  // Phones open the map itself; desktop retains simultaneous map and list.
  const initial=()=>{if(!new URLSearchParams(window.location.search).has('place')){if(window.matchMedia('(max-width:900px)').matches)showMap();else browse?.click();}updateNav();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initial,{once:true});else initial();

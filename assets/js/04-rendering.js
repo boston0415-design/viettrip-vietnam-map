@@ -513,6 +513,7 @@ function syncDetailPanelLayout(){
   $('.mapwrap')?.classList.add('detailOpen');
   if(typeof syncGooglePlacePhotos==='function')syncGooglePlacePhotos();
   window.DetailSheetResize?.sync();
+  if(panel.parentElement?.id==='businessSide')window.MobileSheets?.syncBusiness('detail',state.selected||window.PlaceSearch?.currentPlace?.()?.placeId||panel.querySelector('h2')?.textContent||'');
 }
 
 function setDetailExpanded(expanded){
@@ -539,6 +540,7 @@ function closeDetailPanel(){
   const d=$('#detail');
   if(d)d.classList.remove('show');
   $('#businessSide')?.removeAttribute?.('data-detail');
+  if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets?.syncBusiness('list');else window.MobileSheets?.closeBusiness();
   $('.mapwrap')?.classList.remove('detailOpen');
   renderList();
   closeSystemInfo();
@@ -556,6 +558,7 @@ function renderDetail(){
     if(typeof clearGooglePlacePhotos==='function')clearGooglePlacePhotos();
     d.classList.remove('show');
     $('#businessSide')?.removeAttribute?.('data-detail');
+    if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets?.syncBusiness('list');else window.MobileSheets?.closeBusiness();
     $('.mapwrap')?.classList.remove('detailOpen');
     return;
   }
@@ -605,7 +608,7 @@ function renderDetail(){
   syncDetailPanelLayout();
   const readingBody=d.querySelector('.detailScroll');if(readingBody)readingBody.scrollTop=readingTop;
   $('#detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
-  $('#detailMapFocusBtn').onclick=()=>showFocusedPlaceOnMap();
+  $('#detailMapFocusBtn').onclick=()=>{if(!window.MobileSheets?.toggleBusinessDetail())showFocusedPlaceOnMap();};
   syncFocusedBusinessMarker();
   if($('#detailCloseBtn')) $('#detailCloseBtn').onclick=()=>window.MapUX?window.MapUX.closeDetail():closeDetailPanel();
   window.MapUX?.decorateDetail();
