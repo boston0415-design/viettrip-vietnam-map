@@ -497,3 +497,143 @@ body.cleanMap.chatExpanded #mapSearchTrail,body.cleanMap.routeNavigating #mapSea
 
 body.cleanMap #aiChat #aiMapStatus:empty{display:none!important}
 @media(max-width:900px){body.cleanMap:has(#mapSearchTrail:not([hidden])) #mapQuickControls{top:116px!important}body.cleanMap #mapSearchTrail strong{font-size:12px;letter-spacing:-.2px}}
+
+
+/* Accessible semantic palette — use color for the action's meaning, never as its
+   only label. Preserve existing map-marker colors, navigation and sheet geometry. */
+:root{
+ --vm-route:#1d4ed8;--vm-route-soft:#eaf1ff;--vm-route-line:#b8cafa;
+ --vm-book:#08764e;--vm-book-soft:#e5f5ed;--vm-book-line:#a9d9c0;
+ --vm-chat:#0e7490;--vm-chat-soft:#e5f5fa;--vm-chat-line:#a9dbe6;
+ --vm-ai:#6d28b9;--vm-ai-soft:#f1eafa;--vm-ai-line:#d9c6f0;
+ --vm-star:#8a5a08;--vm-star-soft:#fff5d9;--vm-star-line:#e8cf91;
+ --vm-offer:#a5420b;--vm-offer-soft:#fff0e2;--vm-offer-line:#f1c49e;
+ --vm-neutral:#34465c;--vm-neutral-soft:#eef2f6;--vm-neutral-line:#d2dbe5;
+}
+body.cleanMap{
+ --vm-ink:#1c2939;--vm-muted:#526174;--vm-border:#dce3eb;
+ --vm-bg:#f2f5f8;--vm-tint:#e7eef7;--shadow:0 7px 26px rgba(35,49,70,.12);
+}
+body.cleanMap .top .search{background:#f5f7fa!important;border-color:var(--vm-neutral-line)!important}
+body.cleanMap .top .search:focus-within{border-color:var(--vm-route)!important;box-shadow:0 0 0 2px var(--vm-route-soft)!important}
+body.cleanMap .top .searchGlyph{color:var(--vm-neutral)!important}
+body.cleanMap .top #searchInput::placeholder{color:var(--vm-muted)!important}
+body.cleanMap .top #searchBtn{background:var(--vm-neutral)!important;color:#fff!important}
+body.cleanMap #mapMenuButton{color:var(--vm-neutral)!important;border-color:var(--vm-neutral-line)!important}
+body.cleanMap #mapMenuButton:hover{background:var(--vm-neutral-soft)!important}
+
+/* Persistent menu: distinct icon/text hues, a clearly selected tab. */
+body.cleanMap #mapBottomNav #cleanExplore{--nav-ink:var(--vm-route);--nav-tint:var(--vm-route-soft);--nav-line:var(--vm-route-line)}
+body.cleanMap #mapBottomNav #browseShowList{--nav-ink:var(--vm-neutral);--nav-tint:var(--vm-neutral-soft);--nav-line:var(--vm-neutral-line)}
+body.cleanMap #mapBottomNav #cleanTravelMaterials{--nav-ink:var(--vm-offer);--nav-tint:var(--vm-offer-soft);--nav-line:var(--vm-offer-line)}
+body.cleanMap #mapBottomNav #chatQuickPeople{--nav-ink:var(--vm-chat);--nav-tint:var(--vm-chat-soft);--nav-line:var(--vm-chat-line)}
+body.cleanMap #mapBottomNav #chatQuickAi{--nav-ink:var(--vm-ai);--nav-tint:var(--vm-ai-soft);--nav-line:var(--vm-ai-line)}
+body.cleanMap #mapBottomNav #openMapMembership{--nav-ink:var(--vm-neutral);--nav-tint:var(--vm-neutral-soft);--nav-line:var(--vm-neutral-line)}
+body.cleanMap #mapBottomNav :is(#cleanExplore,#browseShowList,#cleanTravelMaterials,#chatQuickPeople,#chatQuickAi,#openMapMembership):not([aria-current="page"]){color:var(--nav-ink)!important;background:transparent!important}
+body.cleanMap #mapBottomNav :is(#cleanExplore,#browseShowList,#cleanTravelMaterials,#chatQuickPeople,#chatQuickAi,#openMapMembership)[aria-current="page"],
+body.cleanMap.chatExpanded:has(#peopleTab[aria-selected="true"]) #mapBottomNav #chatQuickPeople,
+body.cleanMap.chatExpanded:has(#aiTab[aria-selected="true"]) #mapBottomNav #chatQuickAi{background:var(--nav-tint)!important;color:var(--nav-ink)!important;box-shadow:inset 0 0 0 1px var(--nav-line)!important;font-weight:800!important}
+@media(hover:hover){
+ body.cleanMap #mapBottomNav :is(#cleanExplore,#browseShowList,#cleanTravelMaterials,#chatQuickPeople,#chatQuickAi,#openMapMembership):hover{background:var(--nav-tint)!important;color:var(--nav-ink)!important}
+}
+body.cleanMap #mapBottomNav #browseShowList[aria-current="page"] .navCount{color:var(--vm-neutral)!important}
+body.cleanMap #mapBottomNav button::before{width:22px;height:22px}
+
+/* Discovery: neutral surfaces, legible cards and recognizable functions. */
+body.cleanMap #businessSide #list{background:#f2f5f8!important}
+body.cleanMap #businessSide .card{border-color:#dbe3eb!important}
+body.cleanMap #businessSide .card:hover{background:#fcfdff!important;border-color:#9bb0ca!important}
+body.cleanMap #businessSide .card.active{background:var(--vm-route-soft)!important;border-color:var(--vm-route)!important;outline-color:var(--vm-route)!important;box-shadow:0 0 0 2px #1d4ed81a!important}
+body.cleanMap #businessSide :is(.businessReviewName,.venueTitle .name){color:var(--vm-ink)!important;font-size:15.5px!important}
+body.cleanMap #businessSide :is(.venueMeta,.venueCategory,.businessRegion,.meta){color:var(--vm-muted)!important;font-size:12px!important;line-height:1.4!important}
+body.cleanMap #businessSide .rating{color:#27374b!important;font-size:18px!important;font-variant-numeric:tabular-nums}
+body.cleanMap #businessSide .rating::before{color:#a56b0b}
+body.cleanMap #businessSide .rating small{color:var(--vm-muted)!important}
+body.cleanMap #businessSide .cardFooter{border-top-color:#e8edf2}
+body.cleanMap #businessSide .cardReviewLink,body.cleanMap #detail .detailReviewLink{color:var(--vm-route)!important}
+body.cleanMap #businessSide .cardPersonalActions button{min-width:36px!important;min-height:36px!important;height:36px!important;background:var(--vm-neutral-soft)!important;color:var(--vm-neutral)!important}
+body.cleanMap #businessSide .cardPersonalActions :is([data-personal-action="recommend"],[data-personal-action="favorite"]){background:var(--vm-star-soft)!important;color:var(--vm-star)!important}
+body.cleanMap #businessSide .cardPersonalActions [data-personal-action="favorite"][aria-pressed="true"]{background:#f3d784!important;color:#694000!important;box-shadow:inset 0 0 0 1px #c39a35!important}
+body.cleanMap #businessSide .cardPersonalActions [data-personal-action="favorite"][aria-pressed="true"] svg{fill:currentColor}
+body.cleanMap #businessSide :is(.recommendationBadge,.badge.recommendationBadge),body.cleanMap #detail .recommendationBadge{background:var(--vm-star-soft)!important;color:var(--vm-star)!important}
+body.cleanMap #businessSide :is(.benefitPlace,.badge.benefitPlace,.memberBenefitBadge),body.cleanMap #detail :is(.benefitPlace,.memberBenefitBadge),body.cleanMap #aiChat .aiResult .aiBenefit,
+body.cleanMap .nearbyResultCard .uxBenefit{background:var(--vm-offer-soft)!important;color:var(--vm-offer)!important;border-color:var(--vm-offer-line)!important}
+body.cleanMap #businessSide .cardBenefit,body.cleanMap #detail .benefitRow{background:var(--vm-offer-soft)!important;color:var(--vm-offer)!important;border-color:var(--vm-offer-line)!important}
+body.cleanMap #detail .benefitRow :is(strong,.benefitText){color:var(--vm-offer)!important}
+body.cleanMap #detail .badge.main{color:var(--vm-neutral)!important;background:var(--vm-neutral-soft)!important}
+body.cleanMap #businessSide .browseQuickFilters label,body.cleanMap #businessSide .browseQuickFilters select,body.cleanMap #businessSide .mobileSideHead button{border-color:var(--vm-neutral-line)!important;background:#f7f9fc!important;color:var(--vm-neutral)!important}
+body.cleanMap #businessSide .mobileSideHead #compactNearby{color:var(--vm-route)!important;border-color:var(--vm-route-line)!important;background:var(--vm-route-soft)!important}
+body.cleanMap #businessSide .mobileSideHead #compactNearby:is(.isActive,[aria-expanded="true"]){background:var(--vm-route)!important;color:#fff!important}
+body.cleanMap #businessSide .mobileSideHead #compactFilter.isActive{background:var(--vm-neutral)!important;color:white!important;border-color:var(--vm-neutral)!important}
+body.cleanMap #businessSide #compactScope:has(option[value="benefit"]:checked){background:var(--vm-offer-soft)!important;color:var(--vm-offer)!important;border-color:var(--vm-offer-line)!important}
+body.cleanMap #businessSide #compactScope:has(option:is([value="favorites"],[value="recommended"]):checked){background:var(--vm-star-soft)!important;color:var(--vm-star)!important;border-color:var(--vm-star-line)!important}
+body.cleanMap :is([data-benefit-filter="benefit"])[aria-pressed="true"]{background:var(--vm-offer-soft)!important;color:var(--vm-offer)!important;border-color:var(--vm-offer-line)!important}
+body.cleanMap :is([data-benefit-filter="recommended"])[aria-pressed="true"]{background:var(--vm-star-soft)!important;color:var(--vm-star)!important;border-color:var(--vm-star-line)!important}
+
+/* Location and routing: blue throughout; transaction/booking: green. */
+body.cleanMap #mapQuickFilters>select,body.cleanMap .mapZoomPair{border-color:var(--vm-neutral-line)!important}
+body.cleanMap #mapNearbyButton,body.cleanMap #mapNearbyMenu button,body.cleanMap #mapQuickControls #locBtn.cleanLocation,body.cleanMap #mapLocationStatus .locationStatusActions button{background:var(--vm-route-soft)!important;color:var(--vm-route)!important;border:1px solid var(--vm-route-line)!important}
+body.cleanMap #mapNearbyButton:is(.active,[aria-expanded="true"]),body.cleanMap #mapLocationStatus [data-location-use]{background:var(--vm-route)!important;color:#fff!important;border-color:var(--vm-route)!important}
+body.cleanMap #mapQuickControls #locBtn.cleanLocation::after{background:var(--vm-route)!important}
+body.cleanMap #mapQuickControls .mapZoomPair button{color:var(--vm-neutral)!important}
+body.cleanMap .mapZoomPair button:hover{background:var(--vm-route-soft)!important;color:var(--vm-route)!important}
+body.cleanMap #detail .detailHeader .detailMapFocusBtn{background:var(--vm-route-soft)!important;color:var(--vm-route)!important;border-color:var(--vm-route-line)!important}
+body.cleanMap #detail .detailQuickActions :is(button,a):not(#detailExpandBtn){font-weight:700!important;min-height:46px!important}
+body.cleanMap #detail .detailQuickActions .directionsButton,body.cleanMap .destinationRoute :is(.routeSubmit,.routeReopen){background:var(--vm-route)!important;border-color:var(--vm-route)!important;color:#fff!important}
+body.cleanMap #detail .detailQuickActions .grabButton{background:var(--vm-book-soft)!important;border-color:var(--vm-book-line)!important;color:var(--vm-book)!important}
+body.cleanMap #detail .detailQuickActions .bookingButton{background:var(--vm-book)!important;border-color:var(--vm-book)!important;color:#fff!important}
+body.cleanMap #detail .detailQuickActions .businessShareButton{background:var(--vm-neutral-soft)!important;color:var(--vm-neutral)!important;border-color:var(--vm-neutral-line)!important}
+body.cleanMap .destinationRoute :is(.routeUseLocation,.routeGoogle){background:var(--vm-route-soft)!important;color:var(--vm-route)!important;border-color:var(--vm-route-line)!important}
+body.cleanMap .destinationRoute.routeReady .routeStatus,body.cleanMap .destinationRoute .routeCompactSummary span{color:var(--vm-route)!important}
+body.cleanMap .destinationRoute .routeActions .routeEnd{color:#a12c34!important;border-color:#ebc8ca!important}
+body.cleanMap .mapRegisterAction{background:#fff!important;color:var(--vm-book)!important;border-color:var(--vm-book-line)!important}
+body.cleanMap #detail .businessAddress .copyBtn{background:var(--vm-neutral-soft)!important;color:var(--vm-neutral)!important;border-color:var(--vm-neutral-line)!important}
+body.cleanMap #detail :is(.detailClose,.listNav button,[data-nav-prev],[data-nav-next]){background:var(--vm-neutral-soft)!important;color:var(--vm-neutral)!important}
+body.cleanMap #detail #writeReview{background:var(--vm-neutral)!important;border-color:var(--vm-neutral)!important;color:white!important}
+#businessShareOptions .shareInfoCopy,.appShareDialog .simpleShareOptions [data-copy]{background:var(--vm-neutral)!important;color:white!important;border-color:var(--vm-neutral)!important}
+#businessShareOptions [data-native-share],.appShareDialog [data-native-share]{background:var(--vm-neutral-soft)!important;color:var(--vm-neutral)!important;border-color:var(--vm-neutral-line)!important}
+#businessShareOptions .shareInfoCopy.copied,#detail .businessAddress .copyBtn.copied{background:var(--vm-book-soft)!important;color:var(--vm-book)!important;border-color:var(--vm-book-line)!important}
+#bookingInquiryIntro{background:var(--vm-book-soft)!important;color:var(--vm-book)!important}
+#bookingInquiryChannels .bookingContactLink{color:var(--vm-book)!important}
+#bookingInquiryChannels .bookingPhoneCopy{background:var(--vm-neutral-soft)!important;color:var(--vm-neutral)!important}
+
+/* Conversation: teal chat, purple AI, without coloring the whole reading surface. */
+body.cleanMap #chatDock #chatSend{background:var(--vm-chat)!important;color:white!important}
+body.cleanMap #chatDock .chatMessageMine p{background:var(--vm-chat-soft)!important;color:#184e60!important}
+body.cleanMap #chatDock #chatMessages{background:#f4f7fb!important}
+body.cleanMap #chatDock #aiChat #aiMapSend:not(:disabled){background:var(--vm-ai)!important;color:#fff!important}
+body.cleanMap #chatDock #aiChat #aiMapSend:disabled{background:#e9e4ef!important;color:#655c73!important}
+body.cleanMap #aiChat .aiComposer{background:#faf8fd!important;border-color:var(--vm-ai-line)!important}
+body.cleanMap #aiChat .aiComposer:focus-within{border-color:var(--vm-ai)!important;box-shadow:0 0 0 2px var(--vm-ai-soft)!important}
+body.cleanMap #aiChat .aiPanelHead strong{color:var(--vm-ai)!important}
+body.cleanMap #aiChat .aiExamples button{color:#4d2683!important;background:#faf7ff!important;border-color:var(--vm-ai-line)!important}
+body.cleanMap #aiChat .aiExamples button:hover{background:var(--vm-ai-soft)!important;border-color:var(--vm-ai)!important}
+body.cleanMap #aiChat #aiMapClose{background:var(--vm-ai-soft)!important;color:var(--vm-ai)!important}
+body.cleanMap #aiChat :is(.aiAnswer,.aiTravelAnswer){background:#faf7ff!important;border-color:var(--vm-ai-line)!important}
+body.cleanMap #aiChat :is(.aiAnswerHeading,.aiAnswerPick,.aiTravelPlace){color:var(--vm-ai)!important}
+body.cleanMap #aiChat .aiResult .aiRecommended{background:var(--vm-star-soft)!important;color:var(--vm-star)!important;border-color:var(--vm-star-line)!important}
+body.cleanMap #aiChat .aiResult strong{color:var(--vm-ink)!important}
+
+/* Readable focus/hover states without changing click or drag handling. */
+body.cleanMap :is(#mapBottomNav,#mapQuickControls,#businessSide,#chatDock,#businessShareDialog,#bookingInquiryDialog,#destinationLineHint) :is(button,a,input,select):focus-visible{outline:2px solid var(--vm-route)!important;outline-offset:-2px!important}
+body.cleanMap #aiChat :is(button,input):focus-visible{outline-color:var(--vm-ai)!important}
+@media(min-width:361px){
+ body.cleanMap #detail:not(.externalDetail) .detailQuickActions>:is(button,a):not(#detailExpandBtn){font-size:13px!important}
+ body.cleanMap #detail:not(.externalDetail) .detailQuickActions>:is(button,a)>svg{width:17px!important;height:17px!important}
+}
+@media(max-width:900px){
+ body.cleanMap #businessSide .cardPersonalActions button{min-width:44px!important;min-height:44px!important;height:44px!important}
+ body.cleanMap #businessSide .cardReviewLink{min-height:44px!important}
+ body.cleanMap #mapBottomNav button{font-size:11px!important}
+}
+@media(min-width:375px) and (max-width:900px){
+ body.cleanMap #mapBottomNav button{font-size:12px!important}
+}
+@media(max-width:360px){
+ body.cleanMap #mapBottomNav button{font-size:10px!important}
+ body.cleanMap #mapBottomNav button::before{width:20px;height:20px}
+}
+
+body.cleanMap #businessSide .browseQuickFilters label.isSet{border-color:var(--vm-route-line)!important;background:var(--vm-route-soft)!important}
+body.cleanMap #aiChat #aiMapQuestion::placeholder{color:var(--vm-muted)!important}
+body.cleanMap .destinationRoute .routeSubmit:disabled,body.cleanMap #chatDock #chatSend:disabled{background:var(--vm-neutral-soft)!important;color:var(--vm-muted)!important;border-color:var(--vm-neutral-line)!important}

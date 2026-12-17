@@ -58,6 +58,11 @@ const server=http.createServer((req,res)=>{
    if(third.height<larger.height-3)await title.dblclick();
   }
   assert.equal(await page.locator('#list article').count(),24);
+  // Semantic accents must be visibly distinct without changing control identity.
+  const accents=await page.evaluate(()=>['#cleanExplore','#browseShowList','#cleanTravelMaterials','#chatQuickPeople','#chatQuickAi'].map(selector=>getComputedStyle(document.querySelector(selector)).color));
+  assert.equal(new Set(accents).size,5,'map, list, guide, chat and AI have distinguishable accents');
+  const discoveryColors=await page.evaluate(()=>['#list .benefitPlace','#list .recommendationBadge','#list [data-personal-action="hide"]'].map(selector=>getComputedStyle(document.querySelector(selector)).color));
+  assert.equal(new Set(discoveryColors).size,3,'benefit, recommendation and general actions have distinguishable accents');
   assert.equal(await page.locator('.onlineStat').isVisible(),false,'visitor count stays hidden before admin login');
   assert.equal(await page.locator('.communityStats').isVisible(),false,'all statistics are operator-only');
   assert.equal(await page.locator('.top #adminBtn').count(),0,'operator login does not clutter the header');
@@ -293,6 +298,8 @@ const server=http.createServer((req,res)=>{
   const rail=page.locator('#detail .detailQuickActions');
   const railBox=await rail.boundingBox();assert(railBox.height<=64,'all actions occupy one row');
   assert.equal(await page.locator('#detail .directionsButton').count(),1);
+  const actionPalette=await page.evaluate(()=>['.directionsButton','.grabButton','.businessShareButton'].map(selector=>getComputedStyle(document.querySelector('#detail '+selector)).backgroundColor));
+  assert.equal(new Set(actionPalette).size,3,'route, Grab and copy/share action surfaces are distinguishable');
   assert.equal(await page.locator('#detail [data-grab-place]').count(),1);
   assert.equal(await page.locator('#detail [data-copy-value]').count(),0,'copy options do not occupy detail rows');
   const actionBoxes=[];
@@ -614,8 +621,9 @@ const server=http.createServer((req,res)=>{
   assert(aiBox.x>=0&&aiBox.x+aiBox.width<=width+1,'composer fits the viewport');
   assert.equal(aiBox.height,34,'search and question rows use the slimmer height');
   assert(Math.abs(searchBox.width-aiBox.width)<1&&Math.abs(searchBox.height-aiBox.height)<1,'both search boxes use identical dimensions');
-  const geometry=await page.evaluate(()=>['.top .search','.aiComposer'].map(selector=>{const css=getComputedStyle(document.querySelector(selector));return [css.borderRadius,css.backgroundColor,css.borderColor].join('|')}));
-  assert.equal(geometry[0],geometry[1],'both search boxes share shape and color');
+  const geometry=await page.evaluate(()=>['.top .search','.aiComposer'].map(selector=>{const css=getComputedStyle(document.querySelector(selector));return [css.borderRadius,css.backgroundColor,css.borderColor]}));
+  assert.equal(geometry[0][0],geometry[1][0],'both search boxes share shape');
+  assert.notEqual(geometry[0][1],geometry[1][1],'AI composer is visually distinct from normal search');
   await page.locator('#browseShowList').click();
   assert(await page.locator('#businessSide').isVisible(),'reproduce search with an existing list');
   const beforeSearchScope=await page.evaluate(()=>JSON.stringify([state.city,state.cat,state.sub,state.ratingFilter,state.benefitFilter,state.nearby]));
