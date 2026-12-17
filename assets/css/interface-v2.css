@@ -637,3 +637,18 @@ body.cleanMap #aiChat :is(button,input):focus-visible{outline-color:var(--vm-ai)
 body.cleanMap #businessSide .browseQuickFilters label.isSet{border-color:var(--vm-route-line)!important;background:var(--vm-route-soft)!important}
 body.cleanMap #aiChat #aiMapQuestion::placeholder{color:var(--vm-muted)!important}
 body.cleanMap .destinationRoute .routeSubmit:disabled,body.cleanMap #chatDock #chatSend:disabled{background:var(--vm-neutral-soft)!important;color:var(--vm-muted)!important;border-color:var(--vm-neutral-line)!important}
+
+/* Keep the list's native scroll container in sync with existing sheet drag and history. */
+body.cleanMap #businessSide:not(:has(>#detail.show)){
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;
+  scrollbar-width:thin;scrollbar-color:#a3b4c7 #edf2f7;
+}
+body.cleanMap #businessSide:not(:has(>#detail.show))>#list{
+  flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;
+}
+body.cleanMap #businessSide:not(:has(>#detail.show))>.mobileSideHead{
+  flex-shrink:0;position:sticky!important;top:var(--list-header-grip,0px)!important;z-index:11;
+}
+body.cleanMap #businessSide:not(:has(>#detail.show))>.menuResizeGrip{
+  flex-shrink:0;position:sticky!important;top:0!important;z-index:12;
+}

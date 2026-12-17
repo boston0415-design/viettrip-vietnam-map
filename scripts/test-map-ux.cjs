@@ -68,6 +68,19 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('.top #adminBtn').count(),0,'operator login does not clutter the header');
   assert.equal(await page.locator('.mapwrap [data-browse-filter]').count(),0,'no permanent filter boxes over the map');
   await page.locator('#browseShowList').click();
+  // Native wheel scrolls only the list, even at its compact height.
+  const wheelSide=page.locator('#businessSide');
+  const wheelStart=await wheelSide.evaluate(n=>{const r=n.getBoundingClientRect(),card=n.querySelector('#list article').getBoundingClientRect();return {top:n.scrollTop,height:r.height,title:n.querySelector('.mobileSideHead').getBoundingClientRect().top,x:r.left+r.width/2,y:Math.min(r.bottom-10,Math.max(card.top+15,r.top+72)),overflow:getComputedStyle(n).overflowY};});
+  assert.equal(wheelStart.overflow,'auto','outer list remains the native scrolling surface');
+  await page.mouse.move(wheelStart.x,wheelStart.y);await page.mouse.wheel(0,360);
+  await page.waitForFunction(()=>document.querySelector('#businessSide').scrollTop>100);
+  const wheelEnd=await wheelSide.evaluate(n=>({top:n.scrollTop,height:n.getBoundingClientRect().height,title:n.querySelector('.mobileSideHead').getBoundingClientRect().top}));
+  assert(wheelEnd.top>wheelStart.top,'wheel advances business list');
+  assert(Math.abs(wheelEnd.height-wheelStart.height)<1,'wheel does not resize the sheet');
+  assert(Math.abs(wheelEnd.title-wheelStart.title)<1,'wheel keeps the list title anchored');
+  await page.mouse.wheel(0,-1000);
+  await page.waitForFunction(()=>document.querySelector('#businessSide').scrollTop<2);
+
   assert.equal(await page.locator('#mobileFilterToggle').getAttribute('aria-expanded'),'false');
   const adminEntry=page.locator('#adminBtn');
   assert.equal(await adminEntry.innerText(),'관리자 로그인');
