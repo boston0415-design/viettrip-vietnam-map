@@ -25,6 +25,7 @@
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]:not(:has(>#detail.show))>.mobileSideHead{height:54px!important;min-height:54px!important}
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.menuResizeGrip{display:none!important}
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.mobileSheetGrip,
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show)>.mobileSheetGrip,
  body.cleanMap #chatDock[data-mobile-sheet-stage]>.mobileSheetGrip,
  body.cleanMap #nearbyResults[data-mobile-sheet-stage]>.mobileSheetGrip{
   position:sticky!important;top:0!important;display:flex!important;align-items:center;justify-content:center;gap:8px;
