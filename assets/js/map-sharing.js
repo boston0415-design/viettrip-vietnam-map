@@ -126,13 +126,25 @@
   ctx.fillStyle='#1d4ed8';ctx.fillRect(x,471,536,48);ctx.fillStyle='#fff';ctx.font='600 23px'+font;ctx.fillText('베트남맵에서 업소 검색',x+19,503);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('image unavailable')),'image/png'));
  }
- async function saveCardImage(place){
-  const blob=await cardImage(place);
+ async function saveCardImage(place,prepared){
+  const blob=prepared||await cardImage(place);
   const href=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=href;a.download='베트남맵-'+preview(place).name.replace(/[\\/:*?"<>|]/g,'_').slice(0,60)+'.png';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
  }
 
+ // Image-only clipboard works in editors that strip HTML or remote images.
+ async function copyCardImage(place){
+  const image=cardImage(place);
+  try{
+   if(typeof ClipboardItem==='function'&&navigator.clipboard?.write){
+    await navigator.clipboard.write([new ClipboardItem({'image/png':image})]);
+    return 'copied';
+   }
+  }catch{}
+  await saveCardImage(place,await image);
+  return 'saved';
+ }
  function nativePayload(place){const data=payload(place);return place?{title:data.title,url:data.url}:data;}
  function nativeAvailable(place){
   if(typeof navigator.share!=='function')return false;
@@ -149,5 +161,5 @@
   if(kakao){if(!ready)return false;try{window.Kakao.Share.sendDefault({objectType:'feed',content:{title:data.title,description:data.text,imageUrl:p.image,link:{mobileWebUrl:data.url,webUrl:data.url}},buttons:[{title:place?'업소 위치 보기':'베트남맵 열기',link:{mobileWebUrl:data.url,webUrl:data.url}}]});return true;}catch{return false;}}
   if(!nativeAvailable(place))return false;try{await navigator.share(nativePayload(place));return true;}catch(error){return error?.name==='AbortError';}
  }
- window.MapSharing={preview,payload,clipboardCard,copyCard,cardImage,saveCardImage,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
+ window.MapSharing={preview,payload,clipboardCard,copyCard,cardImage,saveCardImage,copyCardImage,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
 })();

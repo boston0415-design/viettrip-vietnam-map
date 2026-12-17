@@ -16,3 +16,21 @@
 @media(max-width:359px){.guideMain{padding:0 14px}.headerInner{padding:12px 14px}.guideBrand{font-size:15px}.guideBrand img{width:30px;height:30px}.mapLink{font-size:10px;padding:8px}.mapLink>span{display:none}.guideCards{grid-template-columns:1fr}.guideCard{padding:20px}.cardTop{margin-bottom:8px}h1{font-size:33px}.arrivalCard>button{max-width:98px}.cityControl>span{width:100%}.resultsMeta{align-items:flex-start;flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 @media(max-width:700px){.guideCard p{font-size:12px}.cardTitle{font-size:16px}.cardTag,.cardBottom>span{font-size:10px}}
+
+/* Readable, consistent controls across guide and map. */
+:root{--ink:#243449;--muted:#526174;--green:#1d4ed8;--line:#dce3eb;--paper:#f7f9fc;--tint:#eaf1ff;--radius:12px;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.guideHeader{background:#fff}.guideBrand b{color:#243449}.mapLink{background:#eaf1ff;color:#1d4ed8;border-color:#b8cafa;border-radius:9px;font-weight:550}
+.mapLink:hover,.guideSearch button:hover{background:#dce7ff;color:#1d4ed8}
+.guideSearch{border-radius:10px;border-color:#dce3eb;box-shadow:none}.guideSearch button{border-radius:9px;font-weight:550}
+.quickSearch button,.cityControl select{min-height:36px;border-radius:9px;border:1px solid #dce3eb;color:#35465b;background:#fff;font-size:12px}
+.arrivalCard{background:#eef2f7;border-color:#dce3eb;border-radius:13px}.arrivalPlane,.miniLabel,.arrivalCard>p,.arrivalSteps small{color:#526174}
+.arrivalCard:after{display:none}.arrivalCard>button{border-radius:9px;border-color:#dce3eb;color:#1d4ed8}
+.topicButton{padding:10px 5px;border-radius:10px;gap:5px}.topicIcon{border-radius:10px;width:38px;height:38px}.topicButton[aria-pressed="true"]{background:#eaf1ff;border-color:#b8cafa}
+.topicButton:hover,.saveButton:hover,.articleHead button:hover{background:#eef2f7}
+.guideCard{padding:17px;border-radius:12px;box-shadow:none}.guideCard:hover{border-color:#b8cafa;box-shadow:none}.cardTitle,.resultsHeading h2{font-weight:600}
+.cardIcon{border-radius:9px;background:#eaf1ff;color:#1d4ed8}.saveButton{border-radius:9px}.saveButton[aria-pressed="true"],.articleHead button[aria-pressed="true"]{background:#fff5d9;color:#8a5a08}
+.bottomNav{border-radius:13px;border-color:#dce3eb;box-shadow:0 2px 12px #253d5a16}.bottomNav :is(a,button){min-height:46px;border-radius:9px;color:#526174;font-weight:550;font-size:12px}.bottomNav [aria-current="page"]{background:#eaf1ff;color:#1d4ed8}
+#articleDialog{border-radius:15px;border-color:#dce3eb}.articleHead{border-color:#dce3eb}.articleHead button{width:38px;height:38px;border:1px solid #dce3eb;border-radius:9px;color:#526174;background:#f7f9fc}
+.articleActions{gap:6px}.articleActions a{border-radius:9px;background:#f7f9fc;color:#35465b;border-color:#dce3eb;font-weight:550}.articleActions a:first-child{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.requestBox,.phrase,.mapCallout{background:#f2f5f9;border-color:#dce3eb;border-radius:10px}.requestBox button,.phrase button{border-color:#dce3eb;color:#35465b;font-weight:550}
+@media(max-width:660px){.quickSearch button,.cityControl select{min-height:40px}.articleHead button{width:40px;height:40px}.guideCard{padding:14px}}

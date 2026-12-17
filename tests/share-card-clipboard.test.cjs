@@ -46,5 +46,7 @@ const script=fs.readFileSync('assets/js/map-sharing.js','utf8');
  assert.match(noPhoto.html,/vietmap-512.png/);assert(!noPhoto.html.includes('javascript:'));
  const image=await sharing.cardImage(place);assert.equal(image.type,'image/png');assert(draw.includes('image'));
  assert(draw.includes('등록 <업소>'));assert(draw.some(x=>x.includes('★ 4.5')));assert(draw.some(x=>x.includes('간략한 설명')));
+ navigator.clipboard.write=async items=>{clipboard=items;await items[0].parts['image/png'];};
+ assert.equal(await sharing.copyCardImage(place),'copied');assert.equal((await clipboard[0].parts['image/png']).type,'image/png');
  console.log('PASS rich HTML+plain clipboard, exact photo/rating/summary/link, escaped markup, clipboard fallback, PNG card content');
 })().catch(e=>{console.error(e);process.exitCode=1;});

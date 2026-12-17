@@ -40,12 +40,12 @@
       copyButtonHtml('링크만 복사',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
       '<button type="button" class="copyBtn" data-native-share hidden>앱으로 공유</button>',
       '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>',
-      '<button type="button" class="copyBtn shareImageSave" data-card-save>카드 이미지 저장</button>'
+      '<button type="button" class="copyBtn shareImageSave" data-card-save>이미지 복사·저장</button>'
     ].join('');
     const hint=dialog.querySelector('#businessShareHint');
     const kakaoButton=dialog.querySelector('[data-kakao-share]');
     const nativeButton=dialog.querySelector('[data-native-share]');
-    hint.textContent='카페·블로그에는 카드 복사, 메신저에는 링크 복사를 이용하세요.';
+    hint.textContent='카페·블로그에는 카드 복사, 메신저에는 링크 복사를 이용하세요.'+(card&&!card.hasPhoto?' 등록 사진이 없어 지도 로고를 표시합니다.':'');
     hint.hidden=false;
     const cardButton=dialog.querySelector('[data-card-copy]'),saveButton=dialog.querySelector('[data-card-save]');
     const stillCurrent=()=>dialog.open&&dialog.querySelector('[data-card-copy]')===cardButton;
@@ -56,13 +56,13 @@
       try{mode=await window.MapSharing?.copyCard(place,dialog);}catch{}
       if(!stillCurrent())return;
       cardButton.disabled=false;
-      if(mode==='rich'){cardButton.textContent='카드 복사됨 ✓';notify('글쓰기 창에 붙여넣으세요. 사진이 빠지면 카드 이미지 저장을 이용하세요.');}
-      else if(mode==='text')notify('이 브라우저는 글자와 링크만 복사했습니다. 사진은 카드 이미지 저장으로 첨부하세요.');
-      else notify('카드 복사를 허용하지 않았습니다. 카드 이미지 저장 또는 링크 복사를 이용하세요.');
+      if(mode==='rich'){cardButton.textContent='카드 복사됨 ✓';notify('글쓰기 창에 붙여넣으세요. 사진이 빠지면 이미지 복사·저장을 이용하세요.');}
+      else if(mode==='text')notify('이 브라우저는 글자와 링크만 복사했습니다. 사진은 이미지 복사·저장으로 첨부하세요.');
+      else notify('카드 복사를 허용하지 않았습니다. 이미지 복사·저장 또는 링크 복사를 이용하세요.');
     };
     saveButton.onclick=async()=>{
       saveButton.disabled=true;
-      try{await window.MapSharing.saveCardImage(place);notify('사진·별점·소개 이미지가 저장되었습니다. 링크만 복사해 함께 첨부하세요.');}
+      try{const result=await window.MapSharing.copyCardImage(place);notify(result==='copied'?'카드 이미지가 복사되었습니다. 붙여넣고 링크도 함께 첨부하세요.':'카드 이미지가 저장되었습니다. 링크와 함께 첨부하세요.');}
       catch{notify('이미지를 저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.');}
       finally{if(stillCurrent())saveButton.disabled=false;}
     };
