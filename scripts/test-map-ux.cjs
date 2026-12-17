@@ -350,11 +350,13 @@ const server=http.createServer((req,res)=>{
   await page.locator('#detail [data-business-share]').click();
   assert(await page.locator('#businessShareDialog').evaluate(n=>n.open));
   assert.equal(await page.locator('#businessShareOptions [data-copy-value]').count(),1,'one copy action supplies a clean URL for link previews');
-  assert(await page.locator('#businessShareOptions button:visible').count()<=2,'at most one additional supported sharing action');
-  assert(!await page.locator('#businessShareHint').isVisible(),'redundant share instructions stay hidden');
+  assert(await page.locator('#businessShareOptions button:visible').count()<=4,'card, link, image and at most one app share');
+  assert(await page.locator('#businessShareHint').isVisible(),'card and link usage guidance');
+  assert(await page.locator('#businessShareOptions [data-card-copy]').isVisible());
+  assert(await page.locator('#businessShareOptions [data-card-save]').isVisible());
   await page.screenshot({path:path.join(out,`detail-share-${width}.png`)});
   for(const button of await page.locator('#businessShareOptions [data-copy-value]').all()){
-    const value=decodeURIComponent(await button.getAttribute('data-copy-value'));assert.match(value,/^https:\/\/viettrip-vietnam-map\.pages\.dev\/share\/place\/[a-zA-Z0-9_-]+\?v=2$/);await button.click();
+    const value=decodeURIComponent(await button.getAttribute('data-copy-value'));assert.match(value,/^https:\/\/viettrip-vietnam-map\.pages\.dev\/share\/place\/[a-zA-Z0-9_-]+\?v=3$/);await button.click();
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),value,'copy targets the selected business');
   }
   await page.locator('#businessShareClose').click();

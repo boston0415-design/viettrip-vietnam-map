@@ -8,12 +8,12 @@
   function url(place){
     if(!validId(place?.id))return '';
     const link=new URL('/share/place/'+encodeURIComponent(place.id),publicOrigin);
-    link.searchParams.set('v','2');
+    link.searchParams.set('v','3');
     return link.href;
   }
   function text(place){
     const link=url(place);
-    return link?[place.name,place.address,link].filter(Boolean).join('\n'):'';
+    return link?(window.MapSharing?.clipboardCard(place).plain||link):'';
   }
   function html(place){
     if(!url(place))return '';
@@ -36,15 +36,36 @@
       dialog.querySelector('#businessShareSummary').textContent=[card.labels,card.detail].filter(Boolean).join(' · ');
     }
     dialog.querySelector('#businessShareOptions').innerHTML=[
-      copyButtonHtml('공유 링크 복사',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
+      '<button type="button" class="copyBtn shareCardCopy" data-card-copy>사진·별점 카드 복사</button>',
+      copyButtonHtml('링크만 복사',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
       '<button type="button" class="copyBtn" data-native-share hidden>앱으로 공유</button>',
-      '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>'
+      '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>',
+      '<button type="button" class="copyBtn shareImageSave" data-card-save>카드 이미지 저장</button>'
     ].join('');
     const hint=dialog.querySelector('#businessShareHint');
     const kakaoButton=dialog.querySelector('[data-kakao-share]');
     const nativeButton=dialog.querySelector('[data-native-share]');
-    hint.textContent='';
-    hint.hidden=true;
+    hint.textContent='카페·블로그에는 카드 복사, 메신저에는 링크 복사를 이용하세요.';
+    hint.hidden=false;
+    const cardButton=dialog.querySelector('[data-card-copy]'),saveButton=dialog.querySelector('[data-card-save]');
+    const stillCurrent=()=>dialog.open&&dialog.querySelector('[data-card-copy]')===cardButton;
+    const notify=message=>{if(stillCurrent()){hint.textContent=message;hint.hidden=false;}};
+    cardButton.onclick=async()=>{
+      cardButton.disabled=true;
+      let mode='failed';
+      try{mode=await window.MapSharing?.copyCard(place,dialog);}catch{}
+      if(!stillCurrent())return;
+      cardButton.disabled=false;
+      if(mode==='rich'){cardButton.textContent='카드 복사됨 ✓';notify('글쓰기 창에 붙여넣으세요. 사진이 빠지면 카드 이미지 저장을 이용하세요.');}
+      else if(mode==='text')notify('이 브라우저는 글자와 링크만 복사했습니다. 사진은 카드 이미지 저장으로 첨부하세요.');
+      else notify('카드 복사를 허용하지 않았습니다. 카드 이미지 저장 또는 링크 복사를 이용하세요.');
+    };
+    saveButton.onclick=async()=>{
+      saveButton.disabled=true;
+      try{await window.MapSharing.saveCardImage(place);notify('사진·별점·소개 이미지가 저장되었습니다. 링크만 복사해 함께 첨부하세요.');}
+      catch{notify('이미지를 저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.');}
+      finally{if(stillCurrent())saveButton.disabled=false;}
+    };
     const update=()=>{
       const native=Boolean(window.MapSharing?.nativeAvailable(place));
       nativeButton.hidden=!native;
@@ -60,7 +81,7 @@
       hint.textContent='';hint.hidden=true;
       const ok=await window.MapSharing?.share(place,{kakao});
       if(!ok && dialog.open && dialog.querySelector('#businessShareOptions [data-native-share]')===nativeButton){
-        hint.textContent='공유창을 열지 못했습니다. 공유 링크를 복사해 주세요.';
+        hint.textContent='공유창을 열지 못했습니다. 링크만 복사를 이용하세요.';
         hint.hidden=false;
       }
     };

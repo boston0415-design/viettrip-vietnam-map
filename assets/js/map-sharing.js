@@ -41,9 +41,98 @@
  }
  function payload(place){
   const url=new URL('/',origin);
-  if(place?.id&&/^[a-zA-Z0-9_-]{1,160}$/.test(place.id)){url.pathname='/share/place/'+encodeURIComponent(place.id);url.searchParams.set('v','2');}
+  if(place?.id&&/^[a-zA-Z0-9_-]{1,160}$/.test(place.id)){url.pathname='/share/place/'+encodeURIComponent(place.id);url.searchParams.set('v','3');}
   const p=preview(place);return {title:p.title,text:p.description,url:url.href};
  }
+
+ // HTML-aware editors receive the actual picture, rating and summary. Text-only
+ // apps still receive the same information and a standalone URL.
+ const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ function clipboardCard(place){
+  const p=preview(place),link=payload(place).url,x=htmlEscape;
+  const plain=[p.name,p.ratingText,p.labels,p.detail,link].filter(Boolean).join('\n');
+  const html='<div style="max-width:360px;font-family:Arial,sans-serif;color:#243449;line-height:1.55;">'
+   +'<p style="margin:0 0 8px;"><a href="'+x(link)+'"><img src="'+x(p.image)+'" alt="'+x(p.hasPhoto?p.name+' 사진':'일상탈출 베트남맵')+'" width="320" style="width:320px;max-width:100%;height:auto;border-radius:8px;display:block;"></a></p>'
+   +'<p style="margin:0 0 3px;font-size:18px;font-weight:bold;"><a style="color:#243449;text-decoration:none;" href="'+x(link)+'">'+x(p.name)+'</a></p>'
+   +'<p style="margin:0 0 4px;font-weight:bold;color:#9a630d;">'+x(p.ratingText)+'</p>'
+   +'<p style="margin:0 0 6px;color:#526174;font-size:13px;">'+x(p.labels)+'</p>'
+   +'<p style="margin:0 0 8px;font-size:14px;">'+x(p.detail)+'</p>'
+   +'<p style="margin:0;font-size:14px;"><a href="'+x(link)+'" style="color:#1d4ed8;">베트남맵에서 위치 보기 ↗</a></p></div>';
+  return {plain,html,link,preview:p};
+ }
+ function legacyCardCopy(card,dialog){
+  const holder=document.createElement('textarea');
+  holder.value=card.plain;holder.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+  const focused=document.activeElement;
+  let handled=false;
+  const write=e=>{if(!e.clipboardData)return;try{e.clipboardData.setData('text/plain',card.plain);e.clipboardData.setData('text/html',card.html);e.preventDefault();handled=true;}catch{}};
+  (dialog||document.body).append(holder);holder.select();
+  document.addEventListener('copy',write,{once:true});
+  let ok=false;
+  try{ok=Boolean(document.execCommand?.('copy'));}catch{}
+  finally{document.removeEventListener('copy',write);holder.remove();focused?.focus({preventScroll:true});}
+  return ok?(handled?'rich':'text'):'failed';
+ }
+ async function copyCard(place,dialog){
+  const card=clipboardCard(place);
+  try{
+   if(typeof ClipboardItem==='function'&&navigator.clipboard?.write){
+    await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([card.html],{type:'text/html'}),'text/plain':new Blob([card.plain],{type:'text/plain'})})]);
+    return 'rich';
+   }
+  }catch{}
+  const mode=legacyCardCopy(card,dialog);if(mode!=='failed')return mode;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(card.plain);return 'text';}}catch{}
+  return 'failed';
+ }
+ // Optional attachment: real venue photo wherever available; otherwise the
+ // map's logo. No external map-photo request or invented venue photograph.
+ function loadCardImage(src){
+  return new Promise((resolve,reject)=>{
+   const img=new Image();img.crossOrigin='anonymous';
+   const timeout=setTimeout(()=>reject(Error('image timeout')),6500);
+   img.onload=()=>{clearTimeout(timeout);resolve(img);};img.onerror=()=>{clearTimeout(timeout);reject(Error('image unavailable'));};img.src=src;
+  });
+ }
+ function wrapCanvas(ctx,str,width,maxLines){
+  const text=Array.from(String(str||'')),lines=[];let line='';
+  for(let i=0;i<text.length;i++){
+   const next=line+text[i];
+   if(line&&ctx.measureText(next).width>width){
+    if(lines.length===maxLines-1){while(line&&ctx.measureText(line+'…').width>width)line=line.slice(0,-1);lines.push(line.trim()+'…');return lines;}
+    lines.push(line.trim());line=text[i].trimStart();
+   }else line=next;
+  }
+  if(line&&lines.length<maxLines)lines.push(line.trim());return lines;
+ }
+ async function cardImage(place){
+  const p=preview(place);
+  let img,isPhoto=p.hasPhoto;
+  try{img=await loadCardImage(p.image);}catch{isPhoto=false;img=await loadCardImage(fallbackImage);}
+  const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=560;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas unavailable');
+  ctx.fillStyle='#f3f6fa';ctx.fillRect(0,0,1000,560);ctx.fillStyle='#fff';ctx.fillRect(20,20,960,520);
+  ctx.fillStyle='#e6edf4';ctx.fillRect(36,36,350,488);
+  const ratio=isPhoto?Math.max(350/img.naturalWidth,488/img.naturalHeight):Math.min(260/img.naturalWidth,260/img.naturalHeight);
+  const w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
+  ctx.save();ctx.beginPath();ctx.rect(36,36,350,488);ctx.clip();ctx.drawImage(img,36+(350-w)/2,36+(488-h)/2,w,h);ctx.restore();
+  const font=' "Noto Sans KR","Malgun Gothic",sans-serif';let y=75;const x=414,max=536;
+  const draw=(str,size,weight,color,lines,lineHeight)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px'+font;for(const line of wrapCanvas(ctx,str,max,lines)){ctx.fillText(line,x,y);y+=lineHeight;}};
+  draw('일상탈출 베트남맵',22,600,'#66758a',1,37);
+  draw(p.name,34,700,'#1c2939',2,43);y+=9;
+  draw(p.ratingText,25,700,'#98640d',2,32);y+=7;
+  draw(p.labels,22,500,'#526174',2,28);y+=10;
+  draw(p.detail,25,400,'#27374b',4,33);
+  ctx.fillStyle='#1d4ed8';ctx.fillRect(x,471,536,48);ctx.fillStyle='#fff';ctx.font='600 23px'+font;ctx.fillText('베트남맵에서 업소 검색',x+19,503);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('image unavailable')),'image/png'));
+ }
+ async function saveCardImage(place){
+  const blob=await cardImage(place);
+  const href=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=href;a.download='베트남맵-'+preview(place).name.replace(/[\\/:*?"<>|]/g,'_').slice(0,60)+'.png';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);
+ }
+
  function nativePayload(place){const data=payload(place);return place?{title:data.title,url:data.url}:data;}
  function nativeAvailable(place){
   if(typeof navigator.share!=='function')return false;
@@ -60,5 +149,5 @@
   if(kakao){if(!ready)return false;try{window.Kakao.Share.sendDefault({objectType:'feed',content:{title:data.title,description:data.text,imageUrl:p.image,link:{mobileWebUrl:data.url,webUrl:data.url}},buttons:[{title:place?'업소 위치 보기':'베트남맵 열기',link:{mobileWebUrl:data.url,webUrl:data.url}}]});return true;}catch{return false;}}
   if(!nativeAvailable(place))return false;try{await navigator.share(nativePayload(place));return true;}catch(error){return error?.name==='AbortError';}
  }
- window.MapSharing={preview,payload,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
+ window.MapSharing={preview,payload,clipboardCard,copyCard,cardImage,saveCardImage,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
 })();

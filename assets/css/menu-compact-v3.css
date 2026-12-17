@@ -1,0 +1,107 @@
+/* Compact, consistent action system. Keep map controls, navigation and sheet geometry intact. */
+body.cleanMap {
+ --vm-control-radius:9px;--vm-control-gap:6px;--vm-control-height:40px;
+ --vm-control-border:#dbe2ea;--vm-control-surface:#fff;--vm-control-ink:#35465b;
+ --vm-control-hover:#f2f5f9;
+}
+@media(max-width:900px){body.cleanMap{--vm-control-height:44px}}
+
+/* Main navigation and map/list controls: quiet until active. */
+body.cleanMap #mapBottomNav :is(button,#openMapMembership){border-radius:9px!important;font-weight:550!important;box-shadow:none!important}
+body.cleanMap #mapBottomNav button[aria-current="page"]{font-weight:650!important}
+body.cleanMap #mapBottomNav button::before{width:19px;height:19px}
+@media(min-width:901px){body.cleanMap #mapBottomNav button{min-height:42px!important;height:42px!important;padding-inline:10px!important;gap:6px!important;font-size:12.5px!important}}
+@media(max-width:900px){body.cleanMap #mapBottomNav button{height:51px!important;min-height:51px!important;gap:3px!important;padding:4px 2px!important}}
+body.cleanMap #mapMenuButton,body.cleanMap #mapQuickFilters>select,body.cleanMap #mapNearbyButton,body.cleanMap .mapZoomPair,body.cleanMap #mapQuickControls #locBtn.cleanLocation{
+ border-radius:var(--vm-control-radius)!important;box-shadow:0 2px 7px #23374c12!important;
+}
+body.cleanMap #mapQuickFilters>select,body.cleanMap #mapNearbyButton{font-size:12px!important;font-weight:550!important}
+body.cleanMap #mapQuickControls{gap:6px!important}
+body.cleanMap #businessSide .mobileSideHead button{border-radius:var(--vm-control-radius)!important;font-size:12px!important;font-weight:550!important;height:36px!important;min-height:36px!important}
+body.cleanMap #businessSide .mobileSideHead :is(#compactNearby,#compactFilter){height:36px!important;min-height:36px!important}
+body.cleanMap #businessSide>.browseQuickFilters{gap:5px!important}
+body.cleanMap #businessSide>.browseQuickFilters label{border-radius:var(--vm-control-radius)!important;padding:0 6px!important}
+body.cleanMap #businessSide>.browseQuickFilters select{font-size:12px!important;font-weight:550!important;min-height:36px!important}
+body.cleanMap #businessSide .card{border-radius:10px!important;box-shadow:none!important}
+body.cleanMap #businessSide .cardPersonalActions{gap:4px!important}
+body.cleanMap #businessSide .cardPersonalActions button{border-radius:8px!important;font-weight:550!important;padding:5px 7px!important}
+body.cleanMap #businessSide .cardFooter{gap:5px!important}
+@media(max-width:900px){body.cleanMap #businessSide .cardPersonalActions button{min-height:40px!important;height:40px!important;min-width:40px!important}}
+/* Venue bottom rail: identical size and alignment, one primary route action;
+   Grab, share and booking use lightweight secondary styles. */
+body.cleanMap #businessSide #detail>.detailQuickActions{gap:5px!important;padding:7px 0 2px!important}
+body.cleanMap #detail:not(.externalDetail) .detailQuickActions>:is(button,a):not(#detailExpandBtn){
+ min-height:var(--vm-control-height)!important;height:var(--vm-control-height)!important;
+ padding:5px 3px!important;gap:4px!important;border-radius:var(--vm-control-radius)!important;
+ border-width:1px!important;border-style:solid!important;box-shadow:none!important;
+ font-size:12px!important;font-weight:550!important;line-height:1.25!important;letter-spacing:-.025em;
+}
+body.cleanMap #detail:not(.externalDetail) .detailQuickActions>:is(button,a)>svg{width:15px!important;height:15px!important;stroke-width:1.65!important}
+body.cleanMap #detail:not(.externalDetail) .detailQuickActions .directionsButton{background:var(--vm-route)!important;color:#fff!important;border-color:var(--vm-route)!important}
+body.cleanMap #detail:not(.externalDetail) .detailQuickActions .grabButton{background:#fff!important;border-color:#cadfd3!important;color:var(--vm-book)!important}
+body.cleanMap #detail:not(.externalDetail) .detailQuickActions .businessShareButton{background:#fff!important;border-color:var(--vm-control-border)!important;color:var(--vm-control-ink)!important}
+body.cleanMap #detail:not(.externalDetail) .detailQuickActions .bookingButton{background:var(--vm-book-soft)!important;border-color:var(--vm-book-line)!important;color:var(--vm-book)!important}
+body.cleanMap #detail #writeReview{min-height:36px!important;padding:7px 12px!important;border-radius:var(--vm-control-radius)!important;border:1px solid #d7e0eb!important;background:#f6f8fb!important;color:#35465b!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important}
+body.cleanMap #detail :is(.businessAddress .copyBtn,.detailMapFocusBtn,.correctionButton,[data-map-correction]){border-radius:var(--vm-control-radius)!important;font-size:12px!important;font-weight:550!important;box-shadow:none!important}
+body.cleanMap #detail .businessAddress .copyBtn{min-height:36px!important;padding:6px 9px!important}
+@media(max-width:900px){body.cleanMap #detail #writeReview,body.cleanMap #detail .businessAddress .copyBtn{min-height:42px!important}}
+body.cleanMap #detail .empty{font-size:12px!important;line-height:1.6!important;padding-block:14px!important;color:#66758a!important}
+@media(hover:hover){
+ body.cleanMap #detail:not(.externalDetail) .detailQuickActions :is(.grabButton,.businessShareButton):hover{background:#f2f5f9!important}
+ body.cleanMap #detail:not(.externalDetail) .detailQuickActions .directionsButton:hover{background:#1740af!important}
+ body.cleanMap #detail #writeReview:hover{background:#e9eef6!important}
+}
+/* Dialog family: small headings, neutral close buttons, consistent fields, not
+   a global button reset (rating stars, photos, toggles and map markers retain their meaning). */
+body.cleanMap :is(.travellerDialog,.appShareDialog,#mapMainMenu,.weatherDialog,.roadDialog,#chatNameDialog){
+ border-radius:15px!important;border:1px solid #dce3eb!important;color:#243449!important;
+}
+body.cleanMap :is(.travellerDialogHead,.simpleShareHead,.cleanMenuHead,.weatherDialogHead,.roadDialogHead){
+ gap:8px!important;margin-bottom:10px!important;align-items:center!important;
+}
+body.cleanMap :is(.travellerDialogHead h2,.simpleShareHead h3,.cleanMenuHead strong,.weatherDialogHead h2,.roadDialogHead h2){font-size:18px!important;font-weight:650!important;color:#243449!important;letter-spacing:-.035em}
+body.cleanMap :is(.travellerDialogHead,.simpleShareHead,.cleanMenuHead,.weatherDialogHead,.roadDialogHead) > button:not([hidden]),
+body.cleanMap #memberDialog .memberHeadActions button{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;flex:none!important;border:1px solid #e0e5ed!important;border-radius:9px!important;background:#f6f8fa!important;color:#526174!important;padding:0!important;font-weight:400!important}
+body.cleanMap :is(.travellerDialog,.weatherDialog,.roadDialog,.modal) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),select,textarea){border-radius:9px!important;border-color:#d9e1e9!important;font-size:13px!important}
+body.cleanMap :is(.travellerDialog,.weatherDialog,.roadDialog,.modal) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),select){min-height:var(--vm-control-height)}
+body.cleanMap :is(.travellerDialog,.weatherDialog,.roadDialog,.modal) :is(.btn,.bookingContactLink,.bookingPhoneCopy,#homeScreenInstall,#copyHomeScreenLink,.compactMapTools,#memberNicknameSave,#memberCopyCode,#memberConnect,#correctionSave,#memberModerationLoad,#nearbyForgetStay,.operatorActions button,.memberCodeActions button,.modalactions button,.homeScreenLink button,.grabActions a,.grabActions button,#grabEstimateBtn){
+ min-height:var(--vm-control-height)!important;border-radius:var(--vm-control-radius)!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important;
+}
+body.cleanMap :is(.travellerDialog,.weatherDialog,.roadDialog,.modal) :is(.btn:not(.primary),.bookingPhoneCopy,#copyHomeScreenLink,.compactMapTools,#memberCopyCode,#nearbyForgetStay,.operatorActions button,.memberCodeActions button,.modalactions .btn:not(.primary)){
+ background:#f7f9fc!important;border:1px solid #dce3eb!important;color:#35465b!important;
+}
+body.cleanMap :is(.travellerDialog,.modal) :is(.btn.primary,#memberNicknameSave,#memberConnect,#correctionSave,#homeScreenInstall){
+ background:var(--vm-route)!important;border-color:var(--vm-route)!important;color:#fff!important;
+}
+body.cleanMap #memberDialog .memberHero{background:#f7f9fc!important;border-color:#dce3eb!important}
+body.cleanMap #memberDialog .memberSection>summary{min-height:42px!important;font-weight:600!important;color:#35465b!important}
+body.cleanMap #mapMainMenu .cleanMenuContent{gap:5px!important}
+body.cleanMap #mapMainMenu .cleanMenuContent :is(.brandLinks a,.appInstallButton,.mapWeather,.communityStats,.operatorOptions button){
+ min-height:var(--vm-control-height)!important;border-radius:9px!important;border-color:#dce3eb!important;background:#f7f9fc!important;color:#35465b!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important;
+}
+body.cleanMap #mapMainMenu .mapWeather[title]:not([title=""]){font-size:0!important}
+body.cleanMap #mapMainMenu .mapWeather[title]:not([title=""])::after{font-size:13px!important;color:#35465b!important}
+body.cleanMap #mapMainMenu .cleanMenuContent .brandLinks{gap:5px!important}
+body.cleanMap :is(.destinationRoute,#grabDestinationDialog) :is(.routeSubmit,.routeReopen,.routeUseLocation,.routeGoogle,.routeEnd,#openGrabApp,#grabEstimateBtn,.grabActions a,.grabActions button){min-height:var(--vm-control-height)!important;border-radius:9px!important;font-size:13px!important;font-weight:550!important;box-shadow:none!important}
+body.cleanMap #chatDock :is(#chatSend,#aiMapSend,#chatRetry,#aiMapClose){border-radius:9px!important;min-height:var(--vm-control-height)!important;font-weight:550!important}
+body.cleanMap #aiChat .aiExamples button{border-radius:8px!important;min-height:36px!important;font-weight:500!important;font-size:12px!important}
+body.cleanMap #aiChat :is(.aiComposer,.aiResult,.aiAnswer,.aiTravelAnswer),body.cleanMap #chatDock .chatCompose{border-radius:10px!important}
+body.cleanMap #businessShareDialog{width:min(380px,calc(100% - 24px))!important;max-width:calc(100% - 24px)!important;margin:auto!important;padding:14px!important;border-radius:15px!important}
+body.cleanMap #businessShareCard{background:#fff!important;border-color:#dce3eb!important;border-radius:10px!important;padding:9px!important;gap:10px!important;margin-bottom:10px!important}
+body.cleanMap #businessShareImage{border-radius:7px!important}
+body.cleanMap #businessSharePlace{font-size:14px!important;font-weight:650!important}
+body.cleanMap #businessShareRating{font-size:12px!important;color:#94610d!important;font-weight:650!important}
+body.cleanMap #businessShareSummary{font-size:12px!important;line-height:1.5!important}
+body.cleanMap #businessShareOptions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+body.cleanMap #businessShareOptions button{display:flex;align-items:center;justify-content:center!important;text-align:center!important;min-height:var(--vm-control-height)!important;border-radius:9px!important;font-size:12.5px!important;font-weight:550!important;padding:8px 6px!important;border:1px solid #dce3eb!important;color:#35465b!important;background:#fff!important}
+body.cleanMap #businessShareOptions .shareCardCopy{grid-column:1/-1;background:var(--vm-route)!important;color:#fff!important;border-color:var(--vm-route)!important;font-weight:650!important}
+body.cleanMap #businessShareOptions [data-native-share],body.cleanMap #businessShareOptions [data-kakao-share]{grid-column:1/-1;grid-row:3;background:#f7f9fc!important;color:#35465b!important;border-color:#dce3eb!important}
+body.cleanMap #businessShareOptions .shareInfoCopy.copied{color:var(--vm-book)!important;background:var(--vm-book-soft)!important}
+body.cleanMap #businessShareOptions .shareImageSave{grid-column:2;grid-row:2}
+body.cleanMap #businessShareOptions button[hidden]{display:none!important}
+body.cleanMap #businessShareHint{margin:8px 0 0!important;font-size:11.5px!important;line-height:1.5!important;color:#66758a!important}
+body.cleanMap .appShareDialog .simpleShareOptions button{min-height:var(--vm-control-height)!important;border-radius:9px!important;font-size:13px!important;font-weight:550!important}
+@media(max-width:360px){
+ body.cleanMap #businessShareOptions button{font-size:12px!important}
+ body.cleanMap #detail:not(.externalDetail) .detailQuickActions.hasBooking{gap:5px!important}
+}
