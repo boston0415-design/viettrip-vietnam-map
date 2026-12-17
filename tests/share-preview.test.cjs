@@ -1,0 +1,40 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const source=fs.readFileSync('functions/share/place/[id].js','utf8');
+ const {preview,photo,onRequest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const place={id:'demo',name:'Mayonaka <Sushi>',address:'175 Đề Thám, Hồ Chí Minh',area:'호치민',category:'restaurant',subcategory:'일식',description:'스시와 사시미를 제공하는 일본식 식당',initial_rating:5,photo_urls:['https://photos.example.test/sushi.jpg']};
+ const reviews=[{rating:4,photo_urls:[]},{rating:5,photo_urls:[]}];
+ const p=preview(place,reviews,true);
+ assert.equal(p.rating,'4.7');assert.equal(p.count,3);assert.match(p.title,/★ 4.7/);assert.match(p.description,/회원 평균 ★ 4.7\/5 · 평가 3개/);assert.match(p.description,/스시와 사시미/);assert.equal(p.image,place.photo_urls[0]);
+ assert.equal(preview({...place,initial_rating:null,photo_urls:[],description:''},[],true).rating,null);
+ const fallback=preview({...place,photo_urls:['javascript:alert(1)'],description:''},[],true);
+ assert.match(fallback.image,/vietmap-512\.png/);assert.match(fallback.description,/175 Đề Thám/);
+ assert.equal(photo({...place,photo_urls:[]},[{photo_urls:['https://photos.example.test/review.jpg']}]),'https://photos.example.test/review.jpg');
+ assert.equal(preview(place,reviews,false).rating,null,'review failure never advertises a partial score');
+ let requests=[],failReviews=false,fixturePlace=place;
+ const original=global.fetch;
+ global.fetch=async url=>{requests.push(url);const u=new URL(url);
+  if(u.pathname.endsWith('/places_public'))return Response.json(fixturePlace?[fixturePlace]:[]);
+  if(u.pathname.endsWith('/reviews_public'))return failReviews?new Response('unavailable',{status:503}):Response.json(reviews);
+  throw Error('Unexpected read '+u.pathname);
+ };
+ try{
+  const req=new Request('https://viettrip-vietnam-map.pages.dev/share/place/demo?v=2');
+  const res=await onRequest({request:req,params:{id:'demo'}});assert.equal(res.status,200);assert.match(res.headers.get('content-type'),/text\/html/);
+  const html=await res.text();
+  assert.match(html,/<meta property="og:title" content="Mayonaka &lt;Sushi&gt; · ★ 4.7">/);
+  assert.match(html,/<meta property="og:description" content="회원 평균 ★ 4.7\/5 · 평가 3개/);
+  assert.match(html,/<meta property="og:image" content="https:\/\/photos.example.test\/sushi.jpg">/);
+  assert.match(html,/<meta property="og:url" content="https:\/\/viettrip-vietnam-map.pages.dev\/share\/place\/demo\?v=2">/);
+  assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
+  assert(!html.includes('http-equiv="refresh"'),'crawlers must not be sent to a generic map page');
+  assert.match(html,/share-open\.js/);assert.match(html,/\?place=demo&amp;navigate=1/);
+  assert(!html.includes('Mayonaka <Sushi>'),'all provider data is HTML escaped');
+  assert.equal(requests.length,2);assert(requests.every(url=>!url.includes('author_name')&&!url.includes('body')));
+  const head=await onRequest({request:new Request(req.url,{method:'HEAD'}),params:{id:'demo'}});assert.equal(await head.text(),'');
+  failReviews=true;const degraded=await onRequest({request:req,params:{id:'demo'}});assert.equal(degraded.headers.get('cache-control'),'no-store');assert.match(await degraded.text(),/회원 평가 정보 확인 중/);
+  fixturePlace=null;const missing=await onRequest({request:req,params:{id:'demo'}});assert.equal(missing.status,404);
+  const invalid=await onRequest({request:req,params:{id:'<bad>'}});assert.equal(invalid.status,400);
+ }finally{global.fetch=original;}
+ console.log('PASS public share page OG image, actual member rating, description, photo fallback, escaping, no redirect, read-only failure handling');
+})().catch(error=>{console.error(error);process.exitCode=1;});

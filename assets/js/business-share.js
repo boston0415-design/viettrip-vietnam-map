@@ -8,6 +8,7 @@
   function url(place){
     if(!validId(place?.id))return '';
     const link=new URL('/share/place/'+encodeURIComponent(place.id),publicOrigin);
+    link.searchParams.set('v','2');
     return link.href;
   }
   function text(place){
@@ -23,9 +24,19 @@
     const place=db().places.find(p=>p.id===id),dialog=document.getElementById('businessShareDialog');
     if(!place || !url(place) || !dialog)return false;
     shareTrigger=trigger;
+    const card=window.MapSharing?.preview(place);
     dialog.querySelector('#businessSharePlace').textContent=place.name;
+    const previewImage=dialog.querySelector('#businessShareImage');
+    if(card&&previewImage){
+      previewImage.classList.toggle('shareLogo',!card.hasPhoto);
+      previewImage.alt=card.hasPhoto?card.name+' 사진':'베트남맵';
+      previewImage.onerror=()=>{previewImage.onerror=null;previewImage.classList.add('shareLogo');previewImage.src=publicOrigin+'/assets/icons/vietmap-512.png?v=20261216-v2';};
+      previewImage.src=card.image;
+      dialog.querySelector('#businessShareRating').textContent=card.rating!==null?'★ '+card.rating+' · 회원 평가 '+card.count+'개':card.ratingText;
+      dialog.querySelector('#businessShareSummary').textContent=[card.labels,card.detail].filter(Boolean).join(' · ');
+    }
     dialog.querySelector('#businessShareOptions').innerHTML=[
-      copyButtonHtml('업소 정보 복사',text(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
+      copyButtonHtml('공유 링크 복사',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
       '<button type="button" class="copyBtn" data-native-share hidden>앱으로 공유</button>',
       '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>'
     ].join('');
@@ -49,7 +60,7 @@
       hint.textContent='';hint.hidden=true;
       const ok=await window.MapSharing?.share(place,{kakao});
       if(!ok && dialog.open && dialog.querySelector('#businessShareOptions [data-native-share]')===nativeButton){
-        hint.textContent='공유창을 열지 못했습니다. 업소 정보를 복사해 주세요.';
+        hint.textContent='공유창을 열지 못했습니다. 공유 링크를 복사해 주세요.';
         hint.hidden=false;
       }
     };

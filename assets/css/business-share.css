@@ -39,3 +39,13 @@
 #businessShareOptions .kakaoShareButton,.appShareDialog .kakaoShareButton{background:#fee500;color:#191919}
 #businessShareOptions button:disabled,.appShareDialog button:disabled{opacity:.5;cursor:not-allowed}
 #businessShareOptions button[hidden],.appShareDialog button[hidden]{display:none!important}
+
+/* Compact rendering of the information a supported link preview receives. */
+#businessShareCard{display:flex;gap:11px;align-items:center;min-width:0;padding:10px;margin:4px 0 12px;border:1px solid #dce4ec;border-radius:12px;background:#f7f9fc}
+#businessShareImage{display:block;flex:0 0 96px;width:96px;height:96px;object-fit:cover;border-radius:9px;background:#e5eeed}
+#businessShareImage.shareLogo{object-fit:contain;padding:8px}
+#businessShareCard .businessShareCardBody{flex:1;min-width:0}
+#businessShareCard #businessSharePlace{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.35;font-weight:650!important;color:#1e3042;margin:0 0 4px;overflow-wrap:anywhere}
+#businessShareCard #businessShareRating{color:#93620b;font-size:12px;font-weight:600;line-height:1.45;margin:0 0 4px}
+#businessShareCard #businessShareSummary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#526477;font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+@media(max-width:360px){#businessShareImage{flex-basis:76px;width:76px;height:76px}#businessShareCard{gap:9px;padding:8px}}
