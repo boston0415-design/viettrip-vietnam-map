@@ -1,5 +1,5 @@
-/* Mobile map sheets use explicit three-step handles, never intercept body taps
-   or native reading scroll. Desktop panel layout is intentionally unchanged. */
+/* Mobile map sheets use three-step handles and the non-interactive header area.
+   Body taps, controls and native reading scroll stay independent. Desktop is unchanged. */
 (()=>{
  'use strict';
  const stages=['compact','middle','full'],names={compact:'간단 보기',middle:'중간 보기',full:'전체 보기'};
@@ -57,12 +57,26 @@
   let gesture=null,suppressClick=false,suppressUntil=0;
   const step=delta=>change(clampStage(index(panel.dataset.mobileSheetStage||'middle')+delta));
   const cycle=()=>change(stages[(index(panel.dataset.mobileSheetStage||'middle')+1)%stages.length]);
-  button.addEventListener('pointerdown',event=>{
-   if(!enabled()||event.button!==0||event.isPrimary===false)return;
-   suppressClick=false;gesture={id:event.pointerId,start:event.clientY,height:panel.getBoundingClientRect().height,dragged:false};
-   try{button.setPointerCapture(event.pointerId);}catch{}
+  // Delegate to the live header: detail headers can be replaced on each render.
+  // Blank space, title and grip resize; controls keep their own actions.
+  const headerSelector=panel.id==='businessSide'?'.mobileSideHead,.detailHeader':panel.id==='chatDock'?'.chatHead':'.nearbyResultsHead';
+  const controlSelector='button,a,input,select,textarea,label,summary,[contenteditable],[role="button"],[role="link"],[role="tab"],[role="checkbox"],[data-no-sheet-drag]';
+  function surface(target){
+   if(!target?.closest)return null;
+   if(target.closest('.mobileSheetGrip')===button)return button;
+   const header=target.closest(headerSelector);
+   if(!header||!panel.contains(header)||target.closest(controlSelector))return null;
+   return header;
+  }
+  function active(){return enabled()&&!!panel.dataset.mobileSheetStage;}
+  panel.addEventListener('pointerdown',event=>{
+   if(!active()||event.button!==0||event.isPrimary===false||gesture)return;
+   suppressClick=false;
+   const target=surface(event.target);if(!target)return;
+   gesture={id:event.pointerId,start:event.clientY,height:panel.getBoundingClientRect().height,dragged:false,target};
+   try{target.setPointerCapture(event.pointerId);}catch{}
   });
-  button.addEventListener('pointermove',event=>{
+  panel.addEventListener('pointermove',event=>{
    if(!gesture||event.pointerId!==gesture.id)return;
    const delta=gesture.start-event.clientY;
    if(!gesture.dragged&&Math.abs(delta)<10)return;
@@ -74,17 +88,17 @@
   function finish(event,cancel=false){
    if(!gesture||event.pointerId!==gesture.id)return;
    const old=gesture;gesture=null;clearDrag(panel);
-   try{if(button.hasPointerCapture(event.pointerId))button.releasePointerCapture(event.pointerId);}catch{}
+   try{if(old.target.hasPointerCapture(event.pointerId))old.target.releasePointerCapture(event.pointerId);}catch{}
    if(old.dragged){suppressClick=true;suppressUntil=Date.now()+360;
     const delta=old.start-event.clientY;
     if(!cancel&&Math.abs(delta)>=24)step(delta>0?1:-1);
    }
   }
-  button.addEventListener('pointerup',finish);
-  button.addEventListener('pointercancel',event=>finish(event,true));
-  button.addEventListener('lostpointercapture',event=>finish(event,true));
-  button.addEventListener('click',event=>{
-   if(!enabled())return;
+  panel.addEventListener('pointerup',finish);
+  panel.addEventListener('pointercancel',event=>finish(event,true));
+  panel.addEventListener('lostpointercapture',event=>{if(event.target===gesture?.target)finish(event,true);});
+  panel.addEventListener('click',event=>{
+   if(!active()||!surface(event.target))return;
    if(suppressClick&&event.detail!==0&&Date.now()<suppressUntil){event.preventDefault();suppressClick=false;return;}
    suppressClick=false;cycle();
   });
@@ -93,7 +107,7 @@
    if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();step(event.key==='ArrowUp'?1:-1);}
    if(event.key==='Home'||event.key==='End'){event.preventDefault();change(event.key==='Home'?'compact':'full');}
   });
-  const cancel=()=>{gesture=null;suppressClick=false;clearDrag(panel);};
+  const cancel=()=>{const old=gesture;gesture=null;suppressClick=false;clearDrag(panel);try{if(old?.target.hasPointerCapture(old.id))old.target.releasePointerCapture(old.id);}catch{}};
   handles.set(panel,{button,cancel});label(panel,kind);return button;
  }
  function businessStage(stage){

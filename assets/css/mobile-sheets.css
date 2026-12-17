@@ -87,6 +87,19 @@
  body.cleanMap #chatDock[data-mobile-sheet-stage]>.mobileSheetGrip,
  body.cleanMap #nearbyResults[data-mobile-sheet-stage]>.mobileSheetGrip,
  body.cleanMap .mobileSheetGrip>*{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}
+ /* The full header row directly below the handle is a resize surface.
+    Set touch-action on the row itself so a genuine finger swipe is not
+    taken by the list scroller. Buttons/dropdowns remain native click targets. */
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.mobileSideHead,
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailHeader,
+ body.cleanMap #chatDock[data-mobile-sheet-stage]>.chatHead,
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage]>.nearbyResultsHead{
+  touch-action:none!important;cursor:ns-resize!important;-webkit-user-select:none!important;user-select:none!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]>.mobileSideHead :is(button,a,input,select,textarea,label),
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailHeader :is(button,a,input,select,textarea,label),
+ body.cleanMap #chatDock[data-mobile-sheet-stage]>.chatHead :is(button,a,input,select,textarea,label),
+ body.cleanMap #nearbyResults[data-mobile-sheet-stage]>.nearbyResultsHead :is(button,a,input,select,textarea,label){cursor:pointer!important}
  /* Restore tools over the exposed map. The full sheet intentionally has no
     controls hidden behind it; route/search modes keep their own controls. */
  body.cleanMap:not(.routeNavigating):not(.chatExpanded):has(#businessSide.mobileOpen[data-mobile-sheet-stage]:not([data-mobile-sheet-stage="full"])):not(:has(.content.searchActive)) #mapQuickFilters{display:flex!important}
