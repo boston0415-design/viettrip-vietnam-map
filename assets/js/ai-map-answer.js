@@ -9,7 +9,7 @@
   function advice(list,text,model,relatedSearches=[]){
     const box=node('li','','aiAnswer');box.append(node('p',text,'aiAnswerText'));if(model)box.append(node('small',modelLabel(model)+' · 일반 안내','aiAnswerSource'));
     for(const query of relatedSearches.slice(0,3)){
-      const button=node('button',query,'aiTravelPlace');button.type='button';button.onclick=()=>{const input=document.getElementById('aiMapQuestion');input.value=query;input.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('aiMapForm').requestSubmit();};box.append(button);
+      const button=node('button',query,'aiTravelPlace');button.type='button';button.onclick=()=>{window.AIMapSearch?.ask(query);};box.append(button);
     }
     list.append(box);
   }

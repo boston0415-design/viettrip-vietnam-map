@@ -41,14 +41,14 @@
   const dialog=document.createElement('dialog');
   dialog.className='travellerDialog';dialog.id='grabDestinationDialog';
   dialog.setAttribute('aria-labelledby','grabDestinationTitle');
-  dialog.innerHTML=`<div class="travellerDialogHead"><div><h2 id="grabDestinationTitle">그랩</h2></div><button type="button" aria-label="그랩 안내 닫기">×</button></div>
-   <div class="grabDestination"><strong id="grabPlaceName"></strong><label for="grabPlaceAddress">목적지 주소</label><input id="grabPlaceAddress" type="text" maxlength="500" aria-label="그랩 목적지 주소" placeholder="주소 입력"></div>
+  dialog.innerHTML=`<div class="travellerDialogHead"><div><h2 id="grabDestinationTitle">그랩 부르기</h2></div><button type="button" aria-label="그랩 안내 닫기">×</button></div>
+   <div class="grabDestination"><strong id="grabPlaceName"></strong><label for="grabPlaceAddress">목적지 주소</label><input id="grabPlaceAddress" type="text" maxlength="500" aria-label="그랩 목적지 주소" placeholder="주소 입력"><p id="grabPickupNote" class="grabHelp" hidden></p></div>
    <form id="grabFareForm"><div class="grabEstimateFields"><label for="grabPickup">출발지<input id="grabPickup" autocomplete="off" type="text" maxlength="250" placeholder="현재 위치 또는 주소"></label><label for="grabFareRegion">출발 지역<select id="grabFareRegion"><option value="">자동 확인</option></select></label></div><button type="submit" id="grabEstimateBtn">예상 요금 확인</button></form><div id="grabFareResult" role="status" aria-live="polite" hidden></div>
    <div class="grabActions"><a id="openGrabApp" class="btn grabButton" href="grab://open?screenType=BOOKING">그랩 열기</a><button type="button" id="copyGrabAddress" class="btn">주소 복사</button></div><p id="grabCopyStatus" role="status"></p><p class="grabHelp">실제 요금·승차 위치는 Grab 앱에서 확인 후 호출하세요.</p><details class="grabHelp"><summary>앱 열기 도움말</summary><p>앱이 열리지 않으면 Chrome·Safari에서 다시 시도하거나 주소를 복사해 붙여넣으세요.</p><a href="https://www.grab.com/vn/download/" target="_blank" rel="noopener noreferrer">그랩 설치</a></details>`;
   document.body.append(dialog);
   const el=id=>document.getElementById(id),address=el('grabPlaceAddress'),pickup=el('grabPickup'),region=el('grabFareRegion'),result=el('grabFareResult'),estimateBtn=el('grabEstimateBtn');
   for(const [id,t] of Object.entries(tariffs)){const option=document.createElement('option');option.value=id;option.textContent=t.name;region.append(option);}
-  let destination='',selected=null,serial=0,controller=null;
+  let destination='',selected=null,pickupReference=null,serial=0,controller=null;
   function resetEstimate(){serial++;controller?.abort();controller=null;result.hidden=true;result.replaceChildren();estimateBtn.disabled=false;estimateBtn.textContent='예상 요금 확인';}
   function message(text){result.hidden=false;result.textContent=text;}
   function validPoint(place){
@@ -57,22 +57,31 @@
   }
   function buildLink(place){
    const addressText=place?.address||place?.name||'';destination=addressText;
-   const anchor=el('openGrabApp');if(!addressText){anchor.removeAttribute('href');return;}
+   const anchor=el('openGrabApp');if(!addressText&&!pickupReference){anchor.removeAttribute('href');return;}
    const params=new URLSearchParams({screenType:'BOOKING'}),p=validPoint(place);
    if(p){params.set('dropOffLatitude',String(p.lat));params.set('dropOffLongitude',String(p.lng));}
-   params.set('dropOffAddress',addressText);params.set('dropOffKeywords',place.name||addressText);
+   if(addressText){params.set('dropOffAddress',addressText);params.set('dropOffKeywords',place.name||addressText);}
    const link=new URL('https://grab.onelink.me/2695613898');
    link.search=new URLSearchParams({pid:'organic_web',af_force_deeplink:'true',af_dp:'grab://open?'+params.toString().replace(/\+/g,'%20')}).toString();
    anchor.href=link.href;
   }
   function showDestination(place){
-   resetEstimate();selected=place;
+   resetEstimate();selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
    destination=place.address||place.name||'';
    el('grabPlaceName').textContent=place.name||destination;address.value=destination;pickup.value='';
    region.value=cityOf([place.address,place.area,place.city,place.name].filter(Boolean).join(' '));
    buildLink(place);el('grabCopyStatus').textContent='';
    if(!dialog.open)dialog.showModal();
   }
+  function showPickup(place){
+   resetEstimate();selected=null;pickupReference={...place,point:validPoint(place)};destination='';
+   el('grabPlaceName').textContent='공항 승차 위치 · '+place.name;
+   address.value='';pickup.value=place.name||'공항 승차구역';
+   region.value=tariffs[place.city]?place.city:cityOf([place.address,place.area,place.name].join(' '));
+   const note=el('grabPickupNote');note.hidden=false;note.textContent='지도 핀은 승차구역 참고 위치입니다. 목적지를 입력해 예상 요금을 보거나 Grab 앱에서 정확한 승차지·목적지를 선택하세요.';
+   buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
+  }
+  window.GrabRide={openDestination:showDestination,openPickup:showPickup};
   function fmt(value){return value.toLocaleString('ko-KR');}
   function showFare(city,quote){
    result.replaceChildren();result.hidden=false;
@@ -90,7 +99,7 @@
    el('grabCopyStatus').textContent=ok?'복사 완료 · 그랩에 붙여넣으세요.':'주소를 길게 눌러 복사하세요.';
   };
   address.addEventListener('input',()=>{resetEstimate();const text=address.value.trim();selected=null;el('grabPlaceName').textContent=text||'목적지';const city=cityOf(text);if(city&&!pickup.value.trim())region.value=city;buildLink({name:text,address:text});});
-  pickup.addEventListener('input',()=>{resetEstimate();const city=cityOf(pickup.value);if(city)region.value=city;});
+  pickup.addEventListener('input',()=>{resetEstimate();if(pickupReference)pickupReference.point=null;const city=cityOf(pickup.value);if(city)region.value=city;});
   region.addEventListener('change',resetEstimate);
   el('grabFareForm').addEventListener('submit',async event=>{
    event.preventDefault();resetEstimate();
@@ -106,7 +115,7 @@
      if(request!==serial)return;
      if(fix?.kind!=='precise'){message('현재 위치를 정확히 확인하지 못했습니다. 출발지 주소를 직접 입력해 주세요.');pickup.focus();return;}
      start={lat:fix.fix.lat,lng:fix.fix.lng};
-    }else if(!cityOf(startText)&&region.value){start=startText+', '+tariffs[region.value].vi+', Việt Nam';}
+    }else if(pickupReference?.point){start=pickupReference.point;}else if(!cityOf(startText)&&region.value){start=startText+', '+tariffs[region.value].vi+', Việt Nam';}
     if(request!==serial)return;
     if(!window.DestinationLine?.measureTrip)throw Error('ROUTE');
     message('도로 거리와 소요 시간을 확인하고 있습니다…');

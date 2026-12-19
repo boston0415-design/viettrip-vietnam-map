@@ -129,7 +129,7 @@
       });
       if(external!==entry)return true;
       if(!raw)throw Error('NOT_FOUND');
-      entry.raw=raw;entry.place=resultPlace(raw,row);entry.loading=false;entry.version++;
+      entry.raw=raw;entry.place=resultPlace(raw,row);entry.loading=false;entry.version++;window.MapSearchTrail?.syncTravel();
       const p=entry.place,registered=findRegisteredMatchForSearch(p);
       if(registered){await openMember(registered.id);return true;}
       input().value=p.name;syncClear();state.searchCandidate=p;
@@ -230,7 +230,14 @@
     syncDetailPanelLayout();return true;
   }
   function exitSelection(){dismiss();closeDetailPanel();clearSearchMarker();resetScope();input().value='';syncClear();renderCityControls();renderAll();renderHierarchyNav();if(state.map&&typeof fitSelectedCityView==='function')fitSelectedCityView(state.city);}
-  function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',back:()=>{input().value=original;input().focus();changed();},clear:exitSelection});return row.source==='member'?openMember(row.id):openGoogle(row);}
+  function travelDestination(row,member=false){
+    if(!row)return null;
+    if(member||row.source==='member')return db().places.find(p=>p.id===row.id)||null;
+    if(external?.place?.placeId&&external.place.placeId===row.placeId)return external.place;
+    const pos=position(row)||position(row.position)||{};
+    return {name:row.name,address:row.address,placeId:row.placeId,...pos};
+  }
+  function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',back:()=>{input().value=original;input().focus();changed();},clear:exitSelection,destination:()=>travelDestination(row)});return row.source==='member'?openMember(row.id):openGoogle(row);}
   async function submit(){
     if(composing)return;
     const q=input().value.trim();
@@ -323,5 +330,5 @@
     const resize=()=>{const rect=field.closest('.search').getBoundingClientRect(),viewport=window.visualViewport;byId('placeSearchResults').style.maxHeight=Math.max(100,(viewport?.height||innerHeight)+(viewport?.offsetTop||0)-rect.bottom-12)+'px'};
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);field.addEventListener('focus',resize);resize();
   }
-  window.PlaceSearch={init,submit,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection};
+  window.PlaceSearch={init,submit,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection,travelDestination};
 })();

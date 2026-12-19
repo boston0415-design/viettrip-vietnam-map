@@ -44,12 +44,34 @@
  // Search handoff stays visible on the map; returning does not rerun the query.
  const trail=document.createElement('section');trail.id='mapSearchTrail';trail.hidden=true;trail.setAttribute('aria-label','선택한 검색 결과');
  const trailTitle=document.createElement('strong'),trailReturn=document.createElement('button'),trailExit=document.createElement('button');
- trailReturn.type=trailExit.type='button';trailExit.textContent='검색 종료';trail.append(trailTitle,trailReturn,trailExit);wrap.append(trail);
+ const trailHead=document.createElement('div');trailHead.className='searchTrailHead';
+ trailReturn.type=trailExit.type='button';trailExit.textContent='×';trailExit.setAttribute('aria-label','검색 종료');trailExit.title='검색 종료';trailHead.append(trailTitle,trailReturn,trailExit);
+ const trailActions=document.createElement('div');trailActions.className='searchTrailActions';trailActions.hidden=true;
+ const routeLink=document.createElement('a');routeLink.id='searchTrailDirections';routeLink.textContent='실시간 길찾기';routeLink.target='_blank';routeLink.rel='noopener noreferrer';
+ const grabRide=document.createElement('button');grabRide.id='searchTrailGrab';grabRide.type='button';grabRide.textContent='그랩 부르기';
+ trailActions.append(routeLink,grabRide);trail.append(trailHead,trailActions);wrap.append(trail);
  let searchTrail=null;
- function exitSearch(){const previous=searchTrail;if(!previous)return;searchTrail=null;trail.hidden=true;previous.clear?.();}
+ function resolvedDestination(){try{return typeof searchTrail?.destination==='function'?searchTrail.destination():searchTrail?.destination||null;}catch{return null;}}
+ function routeUrl(place){
+   if(!place||typeof businessDirectionsUrl!=='function')return '';
+   const hasPoint=place.lat!=null&&place.lng!=null&&String(place.lat).trim()!==''&&String(place.lng).trim()!==''&&Number.isFinite(Number(place.lat))&&Number.isFinite(Number(place.lng))&&Math.abs(Number(place.lat))<=90&&Math.abs(Number(place.lng))<=180;
+   if(!hasPoint&&!place.placeId&&!String(place.address||'').trim())return '';
+   const base=businessDirectionsUrl(place,{travelmode:searchTrail?.pickup?'walking':'driving'});if(!base)return '';
+   const url=new URL(base);if(place.placeId)url.searchParams.set('destination_place_id',place.placeId);
+   return url.href;
+ }
+ function syncTravel(){
+   const place=resolvedDestination(),href=routeUrl(place);
+   trailActions.hidden=!href;if(href)routeLink.href=href;else routeLink.removeAttribute('href');
+   routeLink.title=searchTrail?.pickup?'Google 지도에서 참고 위치까지 도보 길찾기':'Google 지도에서 현재 위치 기준 실시간 길찾기';
+   grabRide.title=searchTrail?.pickup?'Grab에서 정확한 승차 위치와 목적지 확인':'선택한 목적지로 Grab 예상 요금과 호출 안내';
+ }
+ routeLink.addEventListener('click',e=>{const href=routeUrl(resolvedDestination());if(!href){e.preventDefault();return;}routeLink.href=href;});
+ grabRide.onclick=()=>{const p=resolvedDestination();if(!p)return;if(searchTrail.pickup)window.GrabRide?.openPickup(p);else window.GrabRide?.openDestination(p);};
+ function exitSearch(){const previous=searchTrail;if(!previous)return;searchTrail=null;trail.hidden=true;syncTravel();previous.clear?.();}
  function backToSearch(){const previous=searchTrail;if(!previous)return;exitSearch();previous.back?.();}
  trailReturn.onclick=backToSearch;trailExit.onclick=exitSearch;
- window.MapSearchTrail={show(name,actions){exitSearch();searchTrail=actions;trailTitle.textContent=name||'선택한 위치';trailTitle.title=trailTitle.textContent;trailReturn.textContent=actions.label;trail.hidden=false;},exit:exitSearch,back:backToSearch};
+ window.MapSearchTrail={show(name,actions){exitSearch();searchTrail=actions;trailTitle.textContent=name||'선택한 위치';trailTitle.title=trailTitle.textContent;trailReturn.textContent=actions.label;trail.hidden=false;syncTravel();},syncTravel,exit:exitSearch,back:backToSearch};
  // Use one navigation everywhere. Keep the original controls and their event handlers.
  const nav=document.createElement('nav');nav.id='mapBottomNav';nav.setAttribute('aria-label','주요 메뉴');
  const brand=document.createElement('a');brand.className='vietBrand';brand.href='./';brand.setAttribute('aria-label','일상탈출 베트남맵 지도');brand.innerHTML='<img src="./assets/icons/vietmap.svg?v=20261216-v2" alt=""><span><small>일상탈출</small>베트남맵</span>';top.prepend(brand);

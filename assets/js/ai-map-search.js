@@ -234,7 +234,7 @@
   function close(options={}){if(options.cancelPending&&controller){cancel();last=null;reset();status.textContent='다른 검색으로 이동하여 질문이 중단됐어요. 다시 질문할 수 있어요.';}panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');if(document.body.classList.contains('chatExpanded')&&byId('aiTab')?.getAttribute('aria-selected')==='true')window.ChatDock?.close();}
   function reopen(){show();}
   function newQuestion(){window.MapSearchTrail?.exit();window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();show();input.focus();}
-  function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection()});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
+  function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection(),destination:()=>window.PlaceSearch?.travelDestination(row,member)||row});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
   function reset(){list.replaceChildren();examples.hidden=false;status.textContent='';title.textContent='추천 질문';byId('aiMapClose').hidden=true;panel.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
   function waitForPlaces(signal){
     if(!state.sharedDbLoading)return Promise.resolve();
@@ -515,8 +515,8 @@
   }
   input.addEventListener('focus',()=>{window.PlaceSearch?.dismiss();show();});
   input.addEventListener('input',()=>{cancel();last=null;reset();show();});
-  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();form.requestSubmit();}if(event.key==='Escape'){event.preventDefault();close({cancelPending:true});input.blur();}});
-  examples.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;cancel();last=null;input.value=button.dataset.question||button.textContent;syncInput();form.requestSubmit();});
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();askQuestion(input.value);}if(event.key==='Escape'){event.preventDefault();close({cancelPending:true});input.blur();}});
+  examples.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;askQuestion(button.dataset.question||button.textContent);});
   clear?.addEventListener('click',newQuestion);
   byId('aiMapClose').addEventListener('click',newQuestion);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden&&document.body.classList.contains('chatExpanded')){close();window.ChatDock?.close();}});
@@ -533,9 +533,10 @@
     }
     return intent;
   }
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();const query=input.value.trim();if(query.length<2||query.length>300||controller)return;
-    cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
+  async function askQuestion(value=input.value){
+    const query=String(value||'').trim();if(query.length<2||query.length>300)return;
+    if(controller&&query===input.value.trim())return;
+    input.value=query;last=null;cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
     send.disabled=true;form.setAttribute('aria-busy','true');examples.hidden=true;list.replaceChildren();title.textContent='질문을 이해하고 있어요';status.textContent='필요한 정보와 추천 근거를 확인할게요…';show();input.blur();
     const pending=controller;const timeout=setTimeout(()=>pending.abort(),30000);
     try{
@@ -562,7 +563,8 @@
       }else{window.AITravelSearch?.fallback(list,query);title.textContent='장소 검색 연결';status.textContent=error.name==='AbortError'?'AI 응답 시간이 초과됐어요. 다시 질문하거나 아래 검색을 이용하세요.':error.message;}
     }
     finally{clearTimeout(timeout);if(token===revision){controller=null;syncInput();form.removeAttribute('aria-busy');}}
-  });
+  }
+  form.addEventListener('submit',event=>{event.preventDefault();askQuestion(input.value);});
   reset();syncInput();
-  window.AIMapSearch={findMatches,buildResults,membershipAlternatives,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
+  window.AIMapSearch={ask:askQuestion,findMatches,buildResults,membershipAlternatives,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
 })();

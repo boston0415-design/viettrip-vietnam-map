@@ -62,9 +62,7 @@
       const li=element('li','','aiTravelAnswer');li.append(element('h3','어느 꼰선섬으로 가시나요?'),element('p','이름이 비슷한 두 곳이 있어요. 지역을 선택하면 그곳으로 가는 방법을 보여드릴게요.'));
       for(const [label,name] of [['껀터의 꼰선섬 · Cồn Sơn','껀터의 Cồn Sơn'],['꼰다오의 꼰선섬 · Côn Sơn','꼰다오의 Côn Sơn']]){
         const button=element('button',label,'aiTravelPlace');button.type='button';button.addEventListener('click',()=>{
-          const field=document.getElementById('aiMapQuestion'),form=document.getElementById('aiMapForm');
-          if(!field||!form)return;field.value=(intent.requestText||'꼰선섬 어떻게 가야해?').replace(/\s*\[목적지:.*?\]$/,'')+' [목적지: '+name+']';
-          field.dispatchEvent(new Event('input',{bubbles:true}));form.requestSubmit();
+          window.AIMapSearch?.ask((intent.requestText||'꼰선섬 어떻게 가야해?').replace(/\s*\[목적지:.*?\]$/,'')+' [목적지: '+name+']');
         });li.append(button);
       }
       list.append(li);return {title:'꼰선섬 · 지역 선택',status:'목적지를 확인하면 이동 방법을 안내해요',note:'껀터의 Cồn Sơn과 꼰다오의 Côn Sơn은 서로 다른 곳입니다.'};
