@@ -41,7 +41,7 @@ async function fixture({ua='Mozilla/5.0 (Linux; Android 16) Chrome/150.0',standa
  const f=await fixture();
  assert.equal(f.registered.length,1);assert.equal(f.registered[0][0],'/sw.js');assert.equal(f.registered[0][1].updateViaCache,'none');
  assert(f.id('homeScreenInstall').hidden,'never show a fake install button before the native event');
- assert(!f.id('homeScreenBar').hidden);assert(!f.w.history.state.viettripPanelBack);
+ assert(!f.id('homeScreenBar').hidden);assert.match(f.id('openHomeScreen').textContent,/바탕화면에 추가/);assert(!f.w.history.state.viettripPanelBack);
  f.id('openHomeScreen').click();await wait();assert(f.id('homeScreenDialog').open);assert(f.w.history.state.viettripPanelBack);
  f.w.history.back();await wait();assert(!f.id('homeScreenDialog').open);assert(!f.w.history.state.viettripPanelBack);assert.equal(f.w.location.pathname,'/');assert.equal(f.w.history.state.retained,'keep');
  assert.equal(f.w.state.cat,'spa');assert.equal(f.w.state.markers[0],'preserve');
@@ -49,7 +49,7 @@ async function fixture({ua='Mozilla/5.0 (Linux; Android 16) Chrome/150.0',standa
  const p=f.prompt();assert(p.event.defaultPrevented);assert(!f.id('homeScreenInstall').hidden);assert.equal(p.calls(),0,'no automatic prompt');
  f.id('homeScreenInstall').click();f.id('homeScreenInstall').click();await wait();
  assert.equal(p.calls(),1);assert.match(f.id('homeScreenStatus').textContent,/요청을 보냈/);assert(!f.id('homeScreenBar').hidden,'acceptance is not confirmation of completed installation');
- f.w.dispatchEvent(new f.w.Event('appinstalled'));assert(f.id('homeScreenBar').hidden);assert.match(f.id('homeScreenStatus').textContent,/추가되었습니다/);
+ f.w.dispatchEvent(new f.w.Event('appinstalled'));assert(!f.id('homeScreenBar').hidden,'More menu remains accessible after install');assert.match(f.id('homeScreenStatus').textContent,/추가되었습니다/);
  f.id('closeHomeScreen').click();await wait();assert(!f.w.history.state.viettripPanelBack);f.cleanup();
 
  for(const reject of [false,true]){
@@ -58,8 +58,8 @@ async function fixture({ua='Mozilla/5.0 (Linux; Android 16) Chrome/150.0',standa
   assert.equal(p.calls(),1);assert(f.id('homeScreenInstall').hidden);assert(!f.id('homeScreenBar').hidden);
   assert.match(f.id('homeScreenStatus').textContent,reject?/열지 못했습니다/:/취소/);f.cleanup();
  }
- const installed=await fixture({standalone:true});assert(installed.id('homeScreenBar').hidden);assert(installed.id('homeScreenInstall').hidden);installed.cleanup();
- const changing=await fixture();changing.mode();assert(changing.id('homeScreenBar').hidden);changing.cleanup();
+ const installed=await fixture({standalone:true});assert(!installed.id('homeScreenBar').hidden);assert(installed.id('homeScreenInstall').hidden);installed.id('openHomeScreen').click();assert(installed.id('homeScreenDialog').open);assert.match(installed.id('homeScreenStatus').textContent,/이미 이 기기에 추가/);installed.cleanup();
+ const changing=await fixture();changing.mode();assert(!changing.id('homeScreenBar').hidden);assert(changing.id('homeScreenInstall').hidden);changing.cleanup();
  const ios=await fixture({ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit Safari/604.1'});
  assert(!ios.w.document.querySelector('[data-home-instructions="ios"]').hidden);assert(ios.id('homeScreenInstall').hidden);
  ios.id('copyHomeScreenLink').click();await wait();assert.equal(ios.copied[0],'https://viettrip-vietnam-map.pages.dev/','share the official address even from a preview host');ios.cleanup();

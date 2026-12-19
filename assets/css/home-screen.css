@@ -74,3 +74,8 @@
  .appInstallBar{display:none}.mapUtilityBar{justify-content:flex-end}
  .app{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 }
+
+/* A permanent, full-width action in the More menu (including installed web-app mode). */
+body.cleanMap #mapMainMenu #homeScreenBar{display:flex!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important}
+body.cleanMap #mapMainMenu #openHomeScreen{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:44px;gap:6px;padding:7px 6px;font-weight:600;white-space:nowrap;letter-spacing:-.025em}
+body.cleanMap #mapMainMenu #openHomeScreen svg{width:17px;height:17px}

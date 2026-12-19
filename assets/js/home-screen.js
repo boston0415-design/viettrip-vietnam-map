@@ -6,7 +6,7 @@
   function status(message){const node=byId('homeScreenStatus');if(node){node.textContent=message;node.hidden=!message}}
   function sync(){
     const bar=byId('homeScreenBar'),button=byId('homeScreenInstall');
-    if(bar)bar.hidden=installed||standalone();
+    if(bar)bar.hidden=false; // Keep the More-menu entry accessible, even after installation.
     if(button){button.hidden=!installPrompt||installed||standalone();button.disabled=installing}
   }
   window.addEventListener('beforeinstallprompt',event=>{
@@ -34,10 +34,12 @@
     byId('homeScreenLink').value='https://viettrip-vietnam-map.pages.dev/';
     barButton.addEventListener('click',()=>{
       sync();if(dialog.open)return;
+      const menu=byId('mapMainMenu');if(menu?.open)menu.close();
+      if(installed||standalone())status('이미 이 기기에 추가되었습니다. 다른 기기에 추가하려면 아래 안내를 이용하세요.');
       if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
     });
     byId('closeHomeScreen').addEventListener('click',()=>dialog.close());
-    dialog.addEventListener('close',()=>{if(!byId('homeScreenBar').hidden)barButton.focus({preventScroll:true})});
+    dialog.addEventListener('close',()=>{const menu=byId('mapMainMenu');(menu&&!menu.open?byId('mapMenuButton'):barButton)?.focus({preventScroll:true})});
     byId('homeScreenInstall').addEventListener('click',async()=>{
       if(!installPrompt||installing)return;
       const event=installPrompt;installPrompt=null;installing=true;
