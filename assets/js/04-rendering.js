@@ -88,11 +88,12 @@ let adminSessionRevision=0;
 function syncAdminButton(){
   const button=$('#adminBtn');
   if(!button)return;
-  button.textContent=state.isAdmin||adminKey()?'로그아웃':'관리자 로그인';
+  button.textContent=state.isAdmin||adminKey()?'관리자 로그아웃':'관리자 로그인';
   button.classList.toggle('adminOn',state.isAdmin);
-  const adminMenu=document.querySelector('.operatorOptions');if(adminMenu)adminMenu.hidden=!state.isAdmin;
+  const adminMenu=document.querySelector('.operatorOptions');if(adminMenu)adminMenu.hidden=false;
   const adminStatus=$('#adminSessionLabel');
   if(adminStatus){adminStatus.hidden=!state.isAdmin&&!adminKey();adminStatus.textContent=state.isAdmin?'관리자 접속 중':'관리자 인증 재확인 중';}
+  const accountEntry=$('#memberLoginEntry');if(accountEntry)accountEntry.hidden=Boolean(state.isAdmin||adminKey());
   const memberEntry=$('#openMapMembership');if(memberEntry)memberEntry.hidden=Boolean(state.isAdmin||adminKey());
   document.querySelectorAll('.communityStats>span').forEach(node=>{node.hidden=!state.isAdmin;});
   const tools=$('#openOperatorTools');if(tools)tools.hidden=!state.isAdmin;

@@ -1,0 +1,65 @@
+/* Account screens use a consistent neutral palette with one blue primary action. */
+#accountDialog{width:min(510px,calc(100vw - 24px));max-height:min(88dvh,790px);border:1px solid #dce3eb;border-radius:16px;padding:0;background:#fff;color:#203146;box-sizing:border-box;overflow:hidden;font:14px/1.5 var(--vm-font,system-ui,sans-serif)}
+#accountDialog::backdrop{background:#12223866}
+#accountDialog[open]{display:flex;flex-direction:column}
+#accountDialog [hidden],#operatorDialog [hidden]{display:none!important}
+.accountHead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e3e8ef;gap:10px;flex:none}
+.accountHead h2{font-size:20px;font-weight:750;line-height:1.3;margin:0}
+#accountClose{width:42px;height:42px;border-radius:9px;background:#f3f6f9;border:1px solid #dce3eb;color:#334155;font-size:25px;cursor:pointer}
+.accountBody{padding:16px 18px;overflow:auto;min-height:0;overscroll-behavior:contain}
+.accountTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;border-radius:10px;background:#eef2f7;margin-bottom:16px}
+.accountTabs button{border:0;border-radius:7px;background:transparent;color:#526177;font:650 14px/1.4 var(--vm-font,system-ui,sans-serif);min-height:43px;cursor:pointer}
+.accountTabs button[aria-pressed=true]{background:white;color:#1e4faf;box-shadow:0 1px 4px #21334c15}
+.accountPersonalTabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:13px 0}
+.accountPersonalTabs b{margin-left:3px;color:inherit}
+#accountDialog form label{display:block;color:#334155;font-weight:650;margin:10px 0 6px}
+#accountDialog input,#operatorMemberSearch{width:100%;min-width:0;box-sizing:border-box;min-height:46px;border:1px solid #ccd7e2;border-radius:9px;background:white;color:#203146;font:16px var(--vm-font,system-ui,sans-serif);padding:10px 12px}
+#accountDialog button:not(#accountClose),#operatorDialog button{cursor:pointer}
+#accountDialog :is(button,input):focus-visible,#operatorDialog :is(button,input):focus-visible{outline:2px solid #2761d7;outline-offset:2px}
+#accountDialog .accountPrimary,#accountDialog .accountSecondary{width:100%;min-height:44px;border-radius:9px;border:1px solid #dce3eb;padding:10px 13px;box-sizing:border-box;font:650 14px var(--vm-font,system-ui,sans-serif);cursor:pointer}
+#accountDialog .accountPrimary{background:#1f50c7;border-color:#1f50c7;color:white;margin-top:12px}
+#accountDialog .accountSecondary{background:#f6f8fb;color:#374861;margin-top:8px}
+.accountMuted{font-size:12px;color:#68778b;line-height:1.65;margin:8px 0}
+.accountStatus{min-height:20px;font-size:13px;line-height:1.5;color:#365983;margin:8px 0 0;overflow-wrap:anywhere}
+.accountStatus.isError{color:#b42336}
+.accountIdentity{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#f6f8fb;border:1px solid #e1e7ef;border-radius:10px}
+.accountIdentity strong{font-size:18px}.accountIdentity small{display:block;color:#65748a;font-size:12px}
+.accountEmpty{padding:25px 6px;text-align:center;color:#65748a;font-size:13px}
+.accountRow{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #e5eaf0}
+.accountRowCopy{flex:1;min-width:0}
+.accountRowCopy small{display:block;color:#65748a;font-size:12px;margin-top:3px}
+.accountRowCopy p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font-size:13px}
+.accountPlaceName{border:0;background:transparent;text-align:left;padding:3px 0;color:#22364e;font-size:14px;font-weight:650;overflow-wrap:anywhere;cursor:pointer}
+.accountSmallButton,#operatorMemberForm button,.operatorPagination button{border:1px solid #d4deea;background:#f5f7fa;color:#35465b;border-radius:8px;min-height:40px;padding:7px 10px;font-size:12px;white-space:nowrap}
+.accountFooter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:14px}
+.accountFooter #accountLogout{grid-column:1/-1}
+.accountCodeActions{display:grid;grid-template-columns:1fr;gap:5px}
+#accountDialog button:disabled,#operatorDialog button:disabled{opacity:.5;cursor:not-allowed}
+body.cleanMap #mapMainMenu [data-menu-section="account"]{grid-template-columns:1fr}
+body.cleanMap #mapMainMenu #memberLoginEntry{background:#edf4ff!important;border:1px solid #b9cbed!important;color:#234d99!important}
+body.cleanMap #mapMainMenu [data-menu-section="account"] #openMapMembership{display:none!important}
+body.cleanMap #mapMainMenu [data-menu-section="admin"] .operatorOptions{display:flex!important;flex-wrap:wrap;gap:6px;width:100%}
+body.cleanMap #mapMainMenu [data-menu-section="admin"] .operatorOptions button{flex:1;min-height:44px!important;text-align:center}
+body.cleanMap #mapMainMenu [data-menu-section="admin"] .operatorOptions [hidden]{display:none!important}
+#operatorDialog{width:min(1080px,calc(100vw - 24px))!important;max-width:none!important;max-height:calc(100dvh - 24px)!important;color:#23344b!important;background:#fff!important;border:1px solid #dce3eb!important;border-radius:16px!important;padding:16px!important}
+#operatorDialog .operatorBody{min-height:0;overflow:auto;overscroll-behavior:contain}
+#operatorDialog .operatorMetricGroup{margin:14px 0}
+#operatorDialog h3{font-size:15px;line-height:1.4;margin:0 0 8px;color:#26384e}
+#operatorDialog .accountStats{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;margin:0!important}
+#operatorDialog .accountStats>div{background:#f6f8fc!important;color:#334155!important;border:1px solid #e0e7ef!important;border-radius:9px!important;padding:10px 8px!important;min-width:0;text-align:left!important}
+#operatorDialog .accountStats dt{font-size:11px!important;font-weight:550;color:#5f6f83!important;line-height:1.35;min-height:28px}
+#operatorDialog .accountStats dd{font-size:20px!important;font-weight:750!important;color:#244c92!important;line-height:1.3;margin:2px 0 0!important;overflow-wrap:anywhere}
+.operatorStatSection{margin:16px 0;padding:12px;border:1px solid #dfe6ef;border-radius:11px}
+.operatorTableWrap{overflow-x:auto;width:100%;max-width:100%}
+.operatorTable{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px}
+.operatorTable th,.operatorTable td{padding:9px 10px;border-bottom:1px solid #e5eaf0;text-align:left;white-space:nowrap}
+.operatorTable th{font-size:11px;background:#f0f3f8;color:#526278;font-weight:650}
+.operatorTable td small{display:block;font-size:11px;color:#78869a}
+#operatorMemberForm{display:flex;gap:7px;align-items:center;margin:10px 0}
+#operatorMemberForm input{flex:1;min-width:0}
+#operatorMemberForm button{min-height:46px}
+.operatorPagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.operatorPagination span{font-size:12px;color:#617188}
+@media(max-width:650px){#accountDialog{margin:auto;width:calc(100vw - 18px);max-height:calc(100dvh - 28px)}#accountDialog .accountBody{padding:12px 14px}#operatorDialog{width:calc(100vw - 16px)!important;padding:12px!important}#operatorDialog .accountStats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.operatorStatSection{padding:9px}.accountFooter{grid-template-columns:1fr}}
+
+body.cleanMap #mapMainMenu #memberLoginEntry[hidden]{display:none!important}

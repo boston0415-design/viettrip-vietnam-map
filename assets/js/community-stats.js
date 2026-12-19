@@ -44,8 +44,8 @@
     const id=typeof navigator!=='undefined'&&navigator.locks?.request
       ?await navigator.locks.request(VISIT_KEY,getToken):getToken();
     if(visitRecorded)return;
-    const response=await request('site_visits',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({id})});
-    if(!response.ok&&response.status!==409)throw new Error('Visit not recorded');
+    const response=await request('rpc/map_visit_session',{method:'POST',body:JSON.stringify({p_visit:id})});
+    if(!response.ok||await response.json()!==true)throw new Error('Visit not recorded');
     visitRecorded=true;
     for(const getStore of [()=>localStorage,()=>sessionStorage]){
       try{
@@ -62,11 +62,16 @@
     if(!allowed){roleRevision++;loading=null;for(const id of ['totalVisits','totalPlaces','totalReviews']){const node=document.getElementById(id);if(node)node.textContent='—';}return;}
     if(loading)return;
     const version=++roleRevision;
-    loading=Promise.allSettled([
-      visitReady.then(()=>{if(state.isAdmin&&version===roleRevision)return count('site_visits?select=created_at&limit=0','totalVisits',version);}),
-      count('places_public?select=id&limit=0','totalPlaces',version),
-      count('reviews?select=id&body=not.is.null&body=neq.&limit=0','totalReviews',version)
-    ]).finally(()=>{if(version===roleRevision)loading=null;});
+    loading=visitReady.then(async()=>{
+      if(!state.isAdmin||version!==roleRevision||typeof adminKey!=='function')return;
+      const key=adminKey();if(!key)return;
+      const response=await request('rpc/map_operator_dashboard',{method:'POST',body:JSON.stringify({p_admin_key:key,p_offset:0,p_search:''})});
+      if(!response.ok)throw Error('Statistics unavailable');const data=await response.json();
+      if(!state.isAdmin||version!==roleRevision||key!==adminKey())return;
+      for(const [id,v] of [['totalVisits',data.visits_total],['totalPlaces',data.places_total],['totalReviews',data.reviews_total]]){
+        const node=document.getElementById(id);if(node&&v!=null)node.textContent=format.format(Number(v));
+      }
+    }).catch(()=>{}).finally(()=>{if(version===roleRevision)loading=null;});
   }
   window.CommunityStats={syncRole};syncRole();
 })();

@@ -279,6 +279,7 @@ function isLocallyOwnedPlace(placeId){
 }
 
 function getDeviceId(){
+  const accountDevice=window.MapAccount?.deviceKey?.();if(accountDevice)return accountDevice;
   const key='viettrip_device_id_v1';
   let id=safeStorageGet(key);
   if(!id){

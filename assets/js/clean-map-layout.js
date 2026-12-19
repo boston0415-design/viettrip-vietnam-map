@@ -14,7 +14,7 @@
  const content=document.createElement('div');content.className='cleanMenuContent';menu.append(content);document.body.append(menu);
  const controls=[document.querySelector('.brand'),byId('shareMapApp'),byId('homeScreenBar'),document.querySelector('.communityStats'),document.querySelector('.operatorOptions')];
  const section=(id,label)=>{const group=document.createElement('section');group.className='cleanMenuSection';group.dataset.menuSection=id;const h=document.createElement('h3');h.textContent=label;group.append(h);content.append(group);return group;};
- const discover=section('discover','맛집·여행'),community=section('community','카페·커뮤니티'),app=section('app','지도 이용'),admin=section('admin','운영자');
+ const discover=section('discover','맛집·여행'),community=section('community','카페·커뮤니티'),account=section('account','회원'),app=section('app','지도 이용'),admin=section('admin','관리자');
  // Travel materials have a permanent tab. Keep the existing guide link and café link, but group them by purpose.
  const legacyBrand=controls[0],guide=legacyBrand?.querySelector('#mapGuideLink');
  legacyBrand?.querySelector('a[href="./guide/materials/"]')?.remove();
@@ -68,7 +68,8 @@
  const mic=document.createElement('button');mic.type='button';mic.id='cleanMichelin';mic.textContent='미쉐린';mic.setAttribute('aria-label','미쉐린 맛집 189곳');mic.setAttribute('aria-haspopup','dialog');mic.onclick=()=>window.MichelinDirectory?.open();nav.insertBefore(mic,materials);
  const favorite=document.createElement('button');favorite.type='button';favorite.id='menuFavorites';favorite.textContent='즐겨찾기';favorite.onclick=()=>{menu.close();browse?.click();const scope=byId('compactScope');if(scope){scope.value='favorites';scope.dispatchEvent(new Event('change',{bubbles:true}));}};discover.append(favorite);
  for(const [id,label] of [['chatQuickPeople','채팅'],['chatQuickAi','AI 질문']]){const node=byId(id);if(!node)continue;const text=[...node.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=label;node.querySelector('[aria-hidden="true"]')?.remove();node.addEventListener('click',()=>exitSearch(),{capture:true});node.addEventListener('click',()=>{window.DestinationLine?.clear();if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);});if(id==='chatQuickPeople'){node.classList.add('cleanMenuQuickAction');community.append(node);}else nav.append(node);}
- const membership=byId('openMapMembership');if(membership){membership.setAttribute('aria-label','내 계급 보기');membership.classList.add('cleanMenuQuickAction');community.append(membership);}
+ const accountEntry=byId('memberLoginEntry');if(accountEntry)account.append(accountEntry);
+ const membership=byId('openMapMembership');if(membership){membership.setAttribute('aria-label','내 계급 보기');membership.classList.add('cleanMenuQuickAction');account.append(membership);}
  button.textContent='더보기';button.setAttribute('aria-label','더보기 메뉴 열기');nav.append(button);
  document.body.append(nav);
  // Navigation is below the map on every viewport. No header space measurement is needed.

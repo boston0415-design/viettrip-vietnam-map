@@ -234,6 +234,7 @@ function initMap(){
   if(!mapEl)throw new Error('지도 영역을 찾지 못했습니다.');
   watchGoogleMapWarning(mapEl);
   state.map=new google.maps.Map(mapEl,{center:CITY_DATA.hcmc.center,zoom:CITY_DATA.hcmc.zoom,mapTypeControl:false,streetViewControl:false,fullscreenControl:false,zoomControl:false,gestureHandling:'greedy',scrollwheel:true,isFractionalZoomEnabled:true});
+  window.MapTelemetry?.mapLoaded();
   // Zoom changes also fire during search camera animations. Only a deliberate
   // map drag dismisses transient cards; the selected detail sheet stays open.
   for(const event of ['dragstart','zoom_changed'])state.map.addListener(event,()=>{
