@@ -101,13 +101,23 @@ jobs:
           // Verify the actual public share HTML and representative image without posting or editing data.
           const business=new URL('share/business/96880ccd-6015-44a1-bd7a-16185782ae70',base);
           const urlMeta=(html,key)=>html.match(new RegExp('<meta property="'+key+'" content="([^"]+)"'))?.[1];
+          let shareReady=false;
+          for(let attempt=1;attempt<=12;attempt++){
+            try{
+              const check=new URL(business);check.searchParams.set('deployment_check',process.env.GITHUB_SHA);
+              const r=await fetch(check,{signal:AbortSignal.timeout(12000),headers:{'Cache-Control':'no-cache'}});
+              if(r.status===200&&r.headers.get('x-share-code')==='20261219-preview5'){shareReady=true;break;}
+            }catch{}
+            if(attempt<12)await new Promise(resolve=>setTimeout(resolve,5000));
+          }
+          if(!shareReady)throw new Error('New share function deployment not confirmed');
           for(const agent of ['NaverPreviewVerification/1.0','MessengerPreviewVerification/1.0']){
-            const response=await fetch(business,{headers:{'User-Agent':agent},signal:AbortSignal.timeout(15000),redirect:'manual'});
+            const check=new URL(business);check.searchParams.set('deployment_check',process.env.GITHUB_SHA);const response=await fetch(check,{headers:{'User-Agent':agent,'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000),redirect:'manual'});
             if(response.status!==200)throw new Error('Share page HTTP '+response.status);
             const html=await response.text();
             const title=urlMeta(html,'og:title'),desc=urlMeta(html,'og:description'),img=urlMeta(html,'og:image');
             if(!title?.includes('OM Nướng')||!desc||!img?.includes('/share/photo/')||urlMeta(html,'og:url')!==business.href||html.includes('http-equiv="refresh"'))throw new Error('Missing live OG metadata');
-            const first=await fetch(img,{headers:{'User-Agent':agent},signal:AbortSignal.timeout(15000),redirect:'manual'});
+            const photoCheck=new URL(img);photoCheck.searchParams.set('deployment_check',process.env.GITHUB_SHA);const first=await fetch(photoCheck,{headers:{'User-Agent':agent,'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000),redirect:'manual'});
             const reason=first.headers.get('x-share-photo-status')||'same-origin';
             console.log('Photo response',first.status,reason,first.headers.get('location')||'');
             const picture=first.status===302&&first.headers.get('location')?await fetch(first.headers.get('location'),{signal:AbortSignal.timeout(15000)}):first;

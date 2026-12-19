@@ -2,6 +2,7 @@
 const origin='https://viettrip-vietnam-map.pages.dev';
 const endpoint='https://oopxtadfimshydsskcyq.supabase.co';
 const anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vcHh0YWRmaW1zaHlkc3NrY3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NjcyMDYsImV4cCI6MjEwNTE0MzIwNn0.iPS9NPtWvxV6NSe1uL4vTb-76EC-FGdS_jyUU4IRuzo";
+const shareCode='20261219-preview5';
 const imageFallback=origin+'/assets/icons/vietmap-512.png?v=20261216-v2';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tidy=(value,max=140)=>{
@@ -45,7 +46,7 @@ function imageType(value){
  if(pathname.endsWith('.gif'))return 'image/gif';
  return '';
 }
-function versionedPhoto(id,source){return storedImage(source)?origin+'/share/photo/'+encodeURIComponent(id):source;}
+function versionedPhoto(id,source){return storedImage(source)?origin+'/share/photo/'+encodeURIComponent(id)+'?v=5':source;}
 function enrich(p,id){
  const ratingText=p.rating!==null?'회원 평균 ★ '+p.rating+'/5 · 평가 '+p.count+'개':'';
  const title=tidy([p.name,p.rating!==null?'★ '+p.rating:'',p.address].filter(Boolean).join(' · '),175);
@@ -105,7 +106,7 @@ ${twitter('twitter:card','summary_large_image')}${twitter('twitter:title',p.titl
 <link rel="icon" href="/assets/icons/vietmap-192.png">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f0f4f8;color:#1e3042;font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 14px;display:grid;place-items:center}main{width:min(100%,460px);background:white;border:1px solid #dbe3eb;border-radius:18px;overflow:hidden;box-shadow:0 8px 35px #22394f14}.hero{width:100%;aspect-ratio:1.91;object-fit:cover;background:#edf2f5;display:block}.hero.logo{object-fit:contain;padding:16px;background:#e8f0ef}.body{padding:20px}.brand{font-size:12px;color:#627386;margin:0 0 6px;font-weight:600}h1{font-size:23px;line-height:1.3;margin:0 0 9px;overflow-wrap:anywhere;letter-spacing:-.045em}.rating{display:flex;align-items:center;gap:7px;font-size:13px;color:#526477;margin:0 0 8px}.rating strong{color:#9b6a0d;font-size:18px;font-weight:700}.labels{color:#526477;font-size:13px;margin:0 0 10px}.summary{font-size:15px;margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}.address{font-size:12px;color:#576b7b;margin:0 0 18px;overflow-wrap:anywhere}a{display:block;padding:12px 16px;border-radius:11px;background:#1d4ed8;color:white;text-align:center;text-decoration:none;font-weight:650}a:focus-visible{outline:2px solid #1d4ed8;outline-offset:3px}</style></head>
 <body><main><img class="hero${p.hasPhoto?'':' logo'}" src="${image}" alt="${escape(p.hasPhoto?p.name+' 사진':'베트남맵')}"><div class="body"><p class="brand">일상탈출 베트남맵</p><h1>${name}</h1><p class="rating">${p.rating!==null?`<strong>★ ${escape(p.rating)}</strong><span>회원 평가 ${p.count}개</span>`:escape(p.ratingLabel||(reviewsAvailable?'아직 회원 평가 없음':'회원 평가 정보 확인 중'))}</p>${p.labels?`<p class="labels">${escape(p.labels)}</p>`:''}<p class="summary">${escape(p.detail)}</p>${p.address&&p.detail!==p.address?`<p class="address">${escape(p.address)}</p>`:''}<a id="openSharedBusiness" href="${escape(map)}">${escape(actionLabel)}</a></div></main>${stableCard?'':'<script defer src="/assets/js/share-open.js?v=20261217-og2"></script>'}</body></html>`;
- return new Response(request.method==='HEAD'?null:html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':reviewsAvailable?'public, max-age=60, s-maxage=300':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; img-src https:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
+ return new Response(request.method==='HEAD'?null:html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':reviewsAvailable?'public, max-age=60, s-maxage=300':'no-store','X-Content-Type-Options':'nosniff','X-Share-Code':shareCode,'Content-Security-Policy':"default-src 'none'; img-src https:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 }
 
 /* Only known, publicly uploaded place/review photos can pass through this
@@ -113,7 +114,7 @@ ${twitter('twitter:card','summary_large_image')}${twitter('twitter:title',p.titl
 export async function onRequestPhoto({request,params}){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  const id=String(params.id||'');if(!validId(id))return new Response('Invalid place',{status:400});
- const redirect=(url,reason)=>new Response(null,{status:302,headers:{Location:url,'Cache-Control':'no-store','X-Share-Photo-Status':reason}});
+ const redirect=(url,reason)=>new Response(null,{status:302,headers:{Location:url,'Cache-Control':'no-store','X-Share-Photo-Status':reason,'X-Share-Code':shareCode}});
  let source='';
  try{
   const signal=AbortSignal.timeout(6500),rows=await lookupPlace(id,signal);
@@ -141,7 +142,7 @@ export async function onRequestPhoto({request,params}){
   if(length>8*1024*1024)return redirect(source,'large-photo');
   const declared=(upstream.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
   const allowed=['image/jpeg','image/png','image/webp','image/gif'];
-  const headers={'Cache-Control':'public, max-age=300, s-maxage=900','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'cross-origin','Content-Disposition':'inline'};
+  const headers={'Cache-Control':'public, max-age=300, s-maxage=900','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'cross-origin','Content-Disposition':'inline','X-Share-Code':shareCode};
   if(request.method==='HEAD'){
    const type=allowed.includes(declared)?declared:imageType(source);
    return type?new Response(null,{headers:{...headers,'Content-Type':type}}):redirect(source,'unknown-image-type');

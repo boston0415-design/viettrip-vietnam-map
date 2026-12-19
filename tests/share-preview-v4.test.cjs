@@ -21,7 +21,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    assert.equal(r.status,200);const html=await r.text();
    assert.match(html,/<meta property="og:title" content="업소 &lt;사진&gt; · ★ 4.5 · 277 Nguyễn Trãi/);
    assert.match(html,/<meta property="og:description" content="회원 평균 ★ 4.5\/5 · 평가 2개/);
-   assert(html.includes('og:image" content="'+origin+'/share/photo/demo"'));
+   assert(html.includes('og:image" content="'+origin+'/share/photo/demo?v=5"'));
    assert(html.includes('og:image:type" content="image/webp"'));
    assert(html.includes('og:url" content="'+request.url+'"'));assert(!html.includes('share-open.js'));assert(!html.includes('http-equiv="refresh"'));
    assert.match(html,/\?place=demo&amp;navigate=1/);assert(!html.includes('업소 <사진>'));
