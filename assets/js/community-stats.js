@@ -29,14 +29,6 @@
     try{return await fetch(endpoint+path,{...options,signal:controller.signal,headers:{...SUPABASE_HEADERS,...options.headers}})}
     finally{clearTimeout(timer)}
   }
-  async function count(path,id,version){
-    const response=await request(path,{method:'HEAD',headers:{Prefer:'count=exact'}});
-    if(!response.ok)throw new Error('Statistics unavailable');
-    const raw=response.headers.get('content-range')?.split('/').pop();
-    if(!raw||!/^\d+$/.test(raw))throw new Error('Invalid statistics');
-    const node=document.getElementById(id);
-    if(node&&state.isAdmin&&version===roleRevision)node.textContent=format.format(Number(raw));
-  }
   async function recordVisit(){
     // Count only the production domain; previews and local checks do not inflate totals.
     if(location.hostname!=='viettrip-vietnam-map.pages.dev')return;

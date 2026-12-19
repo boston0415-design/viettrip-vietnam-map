@@ -6,13 +6,14 @@ async function load({fail=false,blocked=false,sessionBlocked=false,admin=true,ho
  const nodes=Object.fromEntries(['totalVisits','totalPlaces','totalReviews'].map(k=>[k,{textContent:'—'}]));
  const storage=(data,isBlocked)=>({getItem:k=>{if(isBlocked)throw Error('blocked');return data.get(k)},setItem:(k,v)=>{if(isBlocked)throw Error('blocked');data.set(k,v)}});
  let aggregateRequests=0;
- const context={Intl,AbortController,Date:{now:()=>now},setTimeout,clearTimeout,state:{isAdmin:admin},SUPABASE_URL:'https://test.invalid',SUPABASE_HEADERS:{},location:{hostname:host},crypto:{randomUUID},localStorage:storage(local,blocked),sessionStorage:storage(session,sessionBlocked),document:{getElementById:k=>nodes[k],querySelectorAll:()=>Object.values(nodes)},fetch:async(url,options)=>{
+ const context={Intl,AbortController,Date:{now:()=>now},setTimeout,clearTimeout,state:{isAdmin:admin},adminKey:()=>admin?'fixture-admin':'',SUPABASE_URL:'https://test.invalid',SUPABASE_HEADERS:{},location:{hostname:host},crypto:{randomUUID},localStorage:storage(local,blocked),sessionStorage:storage(session,sessionBlocked),document:{getElementById:k=>nodes[k],querySelectorAll:()=>Object.values(nodes)},fetch:async(url,options)=>{
   if(fail)throw Error('offline');
-  if(options.method==='POST'){
-   const id=JSON.parse(options.body).id,duplicate=visits.has(id);visits.add(id);
-   return {ok:!duplicate,status:duplicate?409:201};
+  if(url.endsWith('/rpc/map_visit_session')){
+   const id=JSON.parse(options.body).p_visit;assert.match(id,/^[a-f0-9-]{36}$/);visits.add(id);
+   return {ok:true,json:async()=>true};
   }
-  aggregateRequests++;return {ok:true,headers:{get:()=> '*/'+(url.includes('site_visits')?visits.size:url.includes('places_public')?1234:5678)}};
+  assert(url.endsWith('/rpc/map_operator_dashboard'));assert.equal(JSON.parse(options.body).p_admin_key,'fixture-admin');
+  aggregateRequests++;return {ok:true,json:async()=>({visits_total:visits.size,places_total:1234,reviews_total:5678})};
  }};
  context.window=context;
  await vm.runInNewContext(code,context);await new Promise(resolve=>setImmediate(resolve));return {...nodes,aggregateRequests};

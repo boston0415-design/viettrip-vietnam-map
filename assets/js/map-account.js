@@ -3,7 +3,7 @@
 'use strict';
 const KEY='viettrip_account_session_v1',by=id=>document.getElementById(id),validDevice=v=>/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v||'');
 const readSession=()=>{try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');return s&&/^VS-[a-f0-9]{64}$/.test(s.token)&&validDevice(s.device)&&Date.parse(s.expires_at)>Date.now()?s:null;}catch{return null}};
-let session=readSession(),profile=null,request=null,queue=Promise.resolve(),busy=false,tab='favorites',mode='login',pendingCode=null;
+let session=readSession(),profile=null,request=null,queue=Promise.resolve(),busy=false,tab='favorites',mode='login',pendingCode=null,choiceRevision=0;
 const dialog=by('accountDialog');
 if(!dialog)return;
 function storeSession(s){
@@ -12,7 +12,7 @@ function storeSession(s){
 }
 function clear(){
  session=null;profile=null;pendingCode=null;
- try{sessionStorage.removeItem(KEY)}catch{}
+ try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('viettrip_account_nickname_v1')}catch{}
 }
 function message(t,error=false){by('accountStatus').textContent=t||'';by('accountStatus').classList.toggle('isError',error);}
 async function rpc(action,payload={}){
@@ -34,7 +34,8 @@ function adopt(data){
 }
 async function refresh(){
  if(!session)return null;if(request)return request;
- request=(async()=>{try{const data=await rpc('profile');if(session)adopt(data);return data;}catch(e){if(!expired(e)&&dialog.open)message('내 활동을 불러오지 못했습니다. 다시 시도해 주세요.',true);throw e;}finally{request=null;}})();
+ const revision=choiceRevision;
+ request=(async()=>{try{const data=await rpc('profile');if(session&&revision===choiceRevision)adopt(data);return data;}catch(e){if(!expired(e)&&dialog.open)message('내 활동을 불러오지 못했습니다. 다시 시도해 주세요.',true);throw e;}finally{request=null;}})();
  return request;
 }
 function placeName(id){try{return db().places.find(p=>p.id===id)?.name||'업소 정보 확인 필요';}catch{return '업소 정보 확인 필요'}}
@@ -84,7 +85,8 @@ function showCode(code){
 function completeCode(){by('accountCode').value='';pendingCode=null;by('accountCodePanel').hidden=true;location.reload();}
 function setChoice(id,kind,active){
  // Serialize changes so an older response cannot replace a newer member list.
- const job=queue.then(async()=>{if(!session)throw Error('회원 로그인이 필요합니다.');try{const data=await rpc('choice',{place_id:id,kind,active});if(!data?.ok)throw Error('저장 결과를 확인하지 못했습니다.');if(profile){profile={...profile,favorites:data.favorites,hidden:data.hidden};}window.PersonalPlaces?.replaceAccount?.(data);if(dialog.open)paint();return {changed:true,saved:true,active:data.active};}catch(e){expired(e);throw e;}});
+ choiceRevision++;
+ const job=queue.then(async()=>{if(!session)throw Error('회원 로그인이 필요합니다.');try{const data=await rpc('choice',{place_id:id,kind,active});if(!data?.ok)throw Error('저장 결과를 확인하지 못했습니다.');choiceRevision++;if(profile){profile={...profile,favorites:data.favorites,hidden:data.hidden};}window.PersonalPlaces?.replaceAccount?.(data);if(dialog.open)paint();return {changed:true,saved:true,active:data.active};}catch(e){expired(e);throw e;}});
  queue=job.catch(()=>{});return job;
 }
 by('accountLoginForm').onsubmit=e=>{e.preventDefault();perform(by('accountLoginSubmit'),async()=>{
@@ -100,6 +102,7 @@ by('accountRegisterForm').onsubmit=e=>{e.preventDefault();perform(by('accountReg
  storeSession(data);
  // The old guest identity belongs to the newly enrolled account. A later logout starts a new guest identity.
  safeStorageSet('viettrip_device_id_v1',crypto.randomUUID());
+ safeStorageSet('viettrip_member_nickname_v1','');
  // The verified database copy now owns the migrated choices; no account choices are saved in guest storage.
  window.PersonalPlaces?.clearGuest?.();
  by('accountNickname').value='';showCode(data.code);entryLabel();

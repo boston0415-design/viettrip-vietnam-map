@@ -6,19 +6,18 @@ const root=path.resolve(__dirname,'..');
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const page=await browser.newPage();
- await page.addInitScript(()=>{window.state={isAdmin:false};});
+ await page.addInitScript(()=>{window.state={isAdmin:false};window.adminKey=()=>window.state.isAdmin?'fixture-admin':'';});
  const visits=new Set();let fail=false,aggregateRequests=0,hold=false;const waiting=[];
  await page.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
   if(url.hostname.endsWith('supabase.co')){
    if(fail)return route.fulfill({status:503,body:''});
-   if(req.method()==='POST'){
-    const id=req.postDataJSON().id,duplicate=visits.has(id);visits.add(id);
-    return route.fulfill({status:duplicate?409:201,body:''});
+   if(url.pathname.endsWith('/rpc/map_visit_session')){
+    const id=req.postDataJSON().p_visit;assert.match(id,/^[a-f0-9-]{36}$/);visits.add(id);
+    return route.fulfill({status:200,contentType:'application/json',body:'true'});
    }
-   aggregateRequests++;
-   const total=url.pathname.includes('site_visits')?visits.size:url.pathname.includes('places_public')?1234:5678;
-   const finish=()=>route.fulfill({status:200,headers:{'content-range':'*/'+total,'access-control-allow-origin':'*','access-control-expose-headers':'content-range'},body:''});
+   assert(url.pathname.endsWith('/rpc/map_operator_dashboard'));assert.equal(req.postDataJSON().p_admin_key,'fixture-admin');aggregateRequests++;
+   const finish=()=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({visits_total:visits.size,places_total:1234,reviews_total:5678})});
    if(hold){waiting.push(finish);return;}return finish();
   }
   let file=url.pathname==='/'?'index.html':url.pathname.slice(1);
@@ -47,7 +46,7 @@ const root=path.resolve(__dirname,'..');
   if(width===390)await page.screenshot({path:'/tmp/viettrip-stats-mobile.png'});
  }
  await page.waitForTimeout(100);hold=true;await page.evaluate(()=>CommunityStats.syncRole());await page.waitForTimeout(100);
- assert.equal(waiting.length,3,'pending aggregate requests are exercised');
+ assert.equal(waiting.length,1,'pending authenticated aggregate request is exercised');
  await page.evaluate(()=>{state.isAdmin=false;CommunityStats.syncRole();});
  await Promise.all(waiting.map(finish=>finish()));await page.waitForTimeout(100);
  assert.equal(await page.locator('.communityStats').isVisible(),false,'logout hides every count');

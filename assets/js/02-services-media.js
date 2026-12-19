@@ -15,10 +15,11 @@ const REGISTRANT_NICKNAME_HELP='업체 상세에 공개됩니다. 이 브라우�
 function rememberMemberNickname(value){
   const nickname=normalizedRegistrantNickname(value);
   if(!validRegistrantNickname(nickname))return;
+  if(window.MapAccount?.hasSession()){try{sessionStorage.setItem('viettrip_account_nickname_v1',nickname)}catch{};return;}
   safeStorageSet(REMEMBERED_NICKNAME_KEY,nickname);
 }
 function rememberedMemberNickname(){
-  const saved=safeStorageGet(REMEMBERED_NICKNAME_KEY);
+  const saved=window.MapAccount?.hasSession()?safeSessionGet('viettrip_account_nickname_v1'):safeStorageGet(REMEMBERED_NICKNAME_KEY);
   if(validRegistrantNickname(saved))return normalizedRegistrantNickname(saved);
   // Upgrade existing users from their own records only, never an admin's edited record.
   const data=db();
@@ -302,7 +303,7 @@ async function initDeviceHash(){
         rememberOwnedPlace(p.id);
       }
     });
-    renderDetail();
+    if(typeof renderDetail==='function')renderDetail();
   }catch(err){
     console.warn('device hash init failed',err);
   }
