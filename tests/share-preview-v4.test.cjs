@@ -11,7 +11,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   const u=new URL(url);
   if(u.pathname.endsWith('/places_public'))return Response.json(places?[places]:[]);
   if(u.pathname.endsWith('/reviews_public'))return Response.json(reviews);
-  if(url===stored){images++;assert.equal(options.redirect,'error');return failImage?new Response('failed',{status:404}):new Response(options.method==='HEAD'?null:Uint8Array.of(82,73,70,70),{headers:{'Content-Type':'image/webp','Content-Length':'4'}});}
+  if(url===stored){images++;assert.equal(options.redirect,'manual');return failImage?new Response('failed',{status:404}):new Response(options.method==='HEAD'?null:Uint8Array.of(82,73,70,70,4,0,0,0,87,69,66,80),{headers:{'Content-Type':'image/webp','Content-Length':'12'}});}
   throw Error('Unexpected URL');
  };
  const request=new Request(origin+'/share/business/demo');
@@ -27,9 +27,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    assert.match(html,/\?place=demo&amp;navigate=1/);assert(!html.includes('업소 <사진>'));
   }
   const photoRequest=new Request(origin+'/share/photo/demo');
-  const img=await onRequestPhoto({request:photoRequest,params:{id:'demo'}});assert.equal(img.status,200);assert.equal(img.headers.get('content-type'),'image/webp');assert.equal((await img.arrayBuffer()).byteLength,4);assert.equal(images,1);
+  const img=await onRequestPhoto({request:photoRequest,params:{id:'demo'}});assert.equal(img.status,200);assert.equal(img.headers.get('content-type'),'image/webp');assert.equal((await img.arrayBuffer()).byteLength,12);assert.equal(images,1);
   const head=await onRequestPhoto({request:new Request(photoRequest.url,{method:'HEAD'}),params:{id:'demo'}});assert.equal(head.status,200);assert.equal(await head.text(),'');
-  failImage=true;const broken=await onRequestPhoto({request:photoRequest,params:{id:'demo'}});assert.equal(broken.status,302);assert.match(broken.headers.get('location'),/vietmap-512\.png/);failImage=false;
+  failImage=true;const broken=await onRequestPhoto({request:photoRequest,params:{id:'demo'}});assert.equal(broken.status,302);assert.equal(broken.headers.get('location'),stored);failImage=false;
   places={...place,photo_urls:[]};const missing=await onRequest({request,params:{id:'demo'}});assert.match(await missing.text(),/og:image" content="[^"]+vietmap-512\.png/);
   places={...place,photo_urls:['https://example.invalid/other.jpg']};const external=await onRequestPhoto({request:photoRequest,params:{id:'demo'}});assert.equal(external.status,302);assert(!seen.some(x=>x.url.includes('example.invalid')));
   places=place;

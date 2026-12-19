@@ -113,22 +113,46 @@ ${twitter('twitter:card','summary_large_image')}${twitter('twitter:title',p.titl
 export async function onRequestPhoto({request,params}){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  const id=String(params.id||'');if(!validId(id))return new Response('Invalid place',{status:400});
- const fallback=()=>Response.redirect(imageFallback,302);
+ const redirect=(url,reason)=>new Response(null,{status:302,headers:{Location:url,'Cache-Control':'no-store','X-Share-Photo-Status':reason}});
+ let source='';
  try{
   const signal=AbortSignal.timeout(6500),rows=await lookupPlace(id,signal);
   if(!rows.length)return new Response('Not found',{status:404});
-  let source=storedImage(photo(rows[0]));
+  source=storedImage(photo(rows[0]));
   if(!source){try{source=storedImage(photo(rows[0],await getReviews(id,signal)));}catch{}}
-  if(!source)return fallback();
-  const upstream=await fetch(source,{method:request.method,redirect:'error',signal});
-  const type=(upstream.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+  if(!source)return redirect(imageFallback,'no-public-photo');
+  // Never substitute an unrelated image when an uploaded photo is registered.
+  // If the object store redirects/denies the edge fetch, let the scraper access
+  // that exact public object directly (not an arbitrary redirect destination).
+  let target=source,upstream;
+  const mediaSignal=AbortSignal.timeout(6500);
+  for(let attempt=0;attempt<2;attempt++){
+   upstream=await fetch(target,{method:request.method,redirect:'manual',signal:mediaSignal,headers:{Accept:'image/*'}});
+   if(upstream.status>=300&&upstream.status<400){
+    const location=upstream.headers.get('location');
+    const next=location?storedImage(new URL(location,target).href):'';
+    if(next&&next!==target){target=next;continue;}
+    return redirect(source,'upstream-redirect');
+   }
+   break;
+  }
+  if(!upstream?.ok)return redirect(source,'upstream-'+(upstream?.status||'unavailable'));
   const length=Number(upstream.headers.get('content-length')||0);
-  if(!upstream.ok||!['image/jpeg','image/png','image/webp','image/gif'].includes(type)||length>8*1024*1024)return fallback();
-  const headers={'Content-Type':type,'Cache-Control':'public, max-age=300, s-maxage=900','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'cross-origin'};
-  if(request.method==='HEAD')return new Response(null,{headers});
-  const bytes=await upstream.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>8*1024*1024)return fallback();
-  return new Response(bytes,{headers});
- }catch{return fallback();}
+  if(length>8*1024*1024)return redirect(source,'large-photo');
+  const declared=(upstream.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+  const allowed=['image/jpeg','image/png','image/webp','image/gif'];
+  const headers={'Cache-Control':'public, max-age=300, s-maxage=900','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'cross-origin','Content-Disposition':'inline'};
+  if(request.method==='HEAD'){
+   const type=allowed.includes(declared)?declared:imageType(source);
+   return type?new Response(null,{headers:{...headers,'Content-Type':type}}):redirect(source,'unknown-image-type');
+  }
+  const bytes=await upstream.arrayBuffer();
+  if(!bytes.byteLength||bytes.byteLength>8*1024*1024)return redirect(source,'invalid-image-size');
+  const a=new Uint8Array(bytes),ascii=(i,n)=>String.fromCharCode(...a.slice(i,i+n));
+  const type=a[0]===255&&a[1]===216&&a[2]===255?'image/jpeg':a[0]===137&&ascii(1,3)==='PNG'?'image/png':ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP'?'image/webp':ascii(0,3)==='GIF'?'image/gif':'';
+  if(!type)return redirect(source,'unsupported-image-format');
+  return new Response(bytes,{headers:{...headers,'Content-Type':type}});
+ }catch{return redirect(source||imageFallback,source?'edge-fetch-unavailable':'lookup-unavailable');}
 }
 const michelinTiers={star:'미쉐린 1스타',bib:'빕 구르망',selected:'미쉐린 셀렉티드'};
 const michelinCities={hcmc:'호치민',hanoi:'하노이',danang:'다낭'};

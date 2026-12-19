@@ -107,9 +107,15 @@ jobs:
             const html=await response.text();
             const title=urlMeta(html,'og:title'),desc=urlMeta(html,'og:description'),img=urlMeta(html,'og:image');
             if(!title?.includes('OM Nướng')||!desc||!img?.includes('/share/photo/')||urlMeta(html,'og:url')!==business.href||html.includes('http-equiv="refresh"'))throw new Error('Missing live OG metadata');
-            const picture=await fetch(img,{headers:{'User-Agent':agent},signal:AbortSignal.timeout(15000),redirect:'manual'});
-            if(picture.status!==200||!picture.headers.get('content-type')?.startsWith('image/'))throw new Error('Photo fetch HTTP '+picture.status);
-            await picture.arrayBuffer();console.log('PASS public share preview',agent,title,picture.headers.get('content-type'));
+            const first=await fetch(img,{headers:{'User-Agent':agent},signal:AbortSignal.timeout(15000),redirect:'manual'});
+            const reason=first.headers.get('x-share-photo-status')||'same-origin';
+            console.log('Photo response',first.status,reason,first.headers.get('location')||'');
+            const picture=first.status===302&&first.headers.get('location')?await fetch(first.headers.get('location'),{signal:AbortSignal.timeout(15000)}):first;
+            if(picture.status!==200)throw new Error('Photo fetch HTTP '+picture.status+' ('+reason+')');
+            const bytes=new Uint8Array(await picture.arrayBuffer());
+            const mime=picture.headers.get('content-type')||'';
+            if((!mime.startsWith('image/')&&mime!=='application/octet-stream')||bytes.length<1000||picture.url.includes('vietmap-512.png'))throw new Error('Real public photo missing: '+mime+' '+bytes.length+' bytes ('+reason+')');
+            console.log('PASS public share preview',agent,title,mime,bytes.length,'bytes',reason);
           }
           const mic=new URL('share/michelin/hcmc-banh-xeo-46a',base);
           const mr=await fetch(mic,{signal:AbortSignal.timeout(15000),redirect:'manual'});
