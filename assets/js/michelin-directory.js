@@ -15,21 +15,36 @@ const close=button('×','micClose');close.setAttribute('aria-label','미쉐린 �
 const top=make('div','micTitle');top.append(title,close);
 const intro=make('p','micIntro','2026 미쉐린 가이드 · 베트남 주요 3개 도시 · 2026.12.19 확인');
 const filters=make('div','micFilters');
-const city=select('지역',[['all','전체 지역'],...Object.entries(cityNames)]);
+const cityKeys=['all',...Object.keys(cityNames)];
+let selectedCity='all';
+const cityTabs=make('div','micCityTabs');cityTabs.setAttribute('role','group');cityTabs.setAttribute('aria-label','지역별 미쉐린 맛집');
+const cityButtons=new Map();
+for(const key of cityKeys){const b=button(cityNames[key]||'전체','micCityButton');b.dataset.cityKey=key;b.setAttribute('aria-pressed',String(key===selectedCity));b.onclick=()=>{selectedCity=key;render();};cityButtons.set(key,b);cityTabs.append(b);}
+const tierOrder=['star','bib','selected'];
+const nameOrder=new Intl.Collator('vi',{sensitivity:'base',numeric:true});
 const tier=select('미쉐린 선정 등급',[['all','전체 등급'],...Object.entries(tierNames),['green','그린 스타']]);
 const query=make('input');query.type='search';query.placeholder='업소명·주소·요리 검색';query.setAttribute('aria-label','미쉐린 맛집 검색');
-filters.append(city,tier,query);const status=make('div','micStatus');status.setAttribute('role','status');
-header.append(top,intro,filters,status);
+filters.append(tier,query);const status=make('div','micStatus');status.setAttribute('role','status');
+header.append(top,intro,cityTabs,filters,status);
 const grid=make('div','micGrid'),content=make('div','micContent');content.append(grid);
 const footer=make('footer','micFooter');const official=make('a','','미쉐린 공식 가이드 ↗');official.href='https://guide.michelin.com/en/vn/restaurants';official.target='_blank';official.rel='noopener noreferrer';footer.append('₫ 표시는 가이드 가격대이며 실제 메뉴 가격과 다를 수 있습니다. ',official);dialog.append(header,content,footer);document.body.append(dialog);
 let data=null,inFlight=null;
 function render(){
  if(!data)return;
  const q=norm(query.value).trim().split(/\s+/).filter(Boolean);
- const filtered=data.restaurants.filter(p=>(city.value==='all'||city.value===p.city)&&(tier.value==='all'||(tier.value==='green'?p.green:tier.value===p.tier))&&q.every(word=>norm([p.name,p.address,p.cuisine,cuisineNames[p.cuisine],cityNames[p.city]].join(' ')).includes(word)));
- status.textContent=filtered.length+'곳 · 전체 '+data.restaurants.length+'곳';
+ const filtered=data.restaurants.filter(p=>(selectedCity==='all'||selectedCity===p.city)&&(tier.value==='all'||(tier.value==='green'?p.green:tier.value===p.tier))&&q.every(word=>norm([p.name,p.address,p.cuisine,cuisineNames[p.cuisine],cityNames[p.city]].join(' ')).includes(word)));
+ for(const [key,b] of cityButtons){const count=key==='all'?data.restaurants.length:data.restaurants.filter(p=>p.city===key).length;b.textContent=(cityNames[key]||'전체')+' '+count;b.setAttribute('aria-pressed',String(key===selectedCity));}
+ status.textContent=(cityNames[selectedCity]||'전체')+' '+filtered.length+'곳 · 미쉐린 스타 우선';
  grid.replaceChildren();
- for(const p of filtered){
+ for(const key of Object.keys(cityNames)){
+   const regional=filtered.filter(p=>p.city===key);
+   if(!regional.length)continue;
+   if(selectedCity==='all')grid.append(make('h3','micRegionHeading',cityNames[key]+' '+regional.length+'곳'));
+   for(const level of tierOrder){
+     const group=regional.filter(p=>p.tier===level).sort((a,b)=>nameOrder.compare(a.name,b.name)||a.id.localeCompare(b.id));
+     if(!group.length)continue;
+     grid.append(make('h4','micTierHeading',tierNames[level]+' · '+group.length+'곳'));
+     for(const p of group){
    const card=make('article','micCard'),badges=make('div','micBadges');
    badges.append(make('span','micBadge mic-'+p.tier,tierNames[p.tier]||p.tier));
    if(p.green)badges.append(make('span','micBadge mic-green','그린 스타'));
@@ -40,6 +55,8 @@ function render(){
    const map=button(p.memberId?'지도에서 보기':'지도에서 찾기','micMap');map.onclick=()=>showOnMap(p);
    const link=make('a','micOfficial','공식 가이드 ↗');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
    actions.append(map,link);card.append(badges,name,meta,address,actions);grid.append(card);
+     }
+   }
  }
  if(!filtered.length)grid.append(make('p','micEmpty','조건에 맞는 업소가 없습니다.'));
  content.scrollTop=0;
@@ -55,8 +72,8 @@ async function open(id='all'){
  status.textContent='공식 선정 목록을 불러오는 중…';grid.replaceChildren();
  try{
    await getData();
-   city.value='all';tier.value='all';query.value='';
-   if(id!=='all'){const p=data.restaurants.find(x=>x.id===id);if(p){city.value=p.city;query.value=p.name;} }
+   selectedCity=cityKeys.includes(id)?id:'all';tier.value='all';query.value='';
+   if(!cityKeys.includes(id)){const p=data.restaurants.find(x=>x.id===id);if(p){selectedCity=p.city;query.value=p.name;} }
    render();
  }catch{status.textContent='목록을 가져오지 못했습니다.';const retry=button('다시 시도','micMap');retry.onclick=()=>open(id);grid.replaceChildren(retry);}
 }
@@ -76,7 +93,7 @@ async function showOnMap(p){
    await window.PlaceSearch?.submit();
  }catch{input.value=(p.name+', '+p.address).slice(0,200);input.focus();}
 }
-for(const field of [city,tier,query])field.addEventListener(field===query?'input':'change',render);
+for(const field of [tier,query])field.addEventListener(field===query?'input':'change',render);
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 function addEntries(){
  const menu=document.querySelector('#mapMainMenu .cleanMenuContent');
