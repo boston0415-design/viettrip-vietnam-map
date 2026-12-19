@@ -70,3 +70,18 @@ body.cleanMap #mapMainMenu #chatQuickPeople::before{content:none!important}
 body.cleanMap.routeNavigating #mapBottomNav{display:none!important}
 
 @media(min-width:901px){body.cleanMap #mapBottomNav #mapMenuButton{width:auto!important;min-width:100px!important}body.cleanMap #mapMainMenu{position:fixed!important;top:auto!important;bottom:calc(var(--vm-nav,62px) + 10px)!important;right:16px!important;left:auto!important;margin:0!important;max-height:calc(100dvh - 100px)!important;overflow:auto!important}}
+
+/* Finish mobile visual verification: one close glyph, readable category tags and Michelin badges. */
+body.cleanMap #businessSide .mobileSideHead #mobileListClose::after,
+body.cleanMap #businessSide .mobileSideHead #mobileListClose::before{content:none!important;display:none!important}
+body.cleanMap #businessSide .venueListCard .badges .restaurantTagBadge{display:inline-flex!important;background:#f1f4f7!important;color:#526274!important}
+body.cleanMap #businessSide .venueListCard .badges .micMemberBadge{display:inline-flex!important;color:#a91e32!important;background:#fff0f2!important;font-weight:650!important;border:1px solid #eed0d6!important}
+body.cleanMap #businessSide .venueListCard .badges .micMember-star{background:#b2203a!important;color:white!important;border-color:#b2203a!important}
+body.cleanMap #mapMainMenu [data-menu-section="discover"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.cleanMap #mapMainMenu [data-menu-section="discover"] :is(h3,#michelinOpenMenu){grid-column:1/-1}
+body.cleanMap #mapMainMenu [data-menu-section="discover"]>.brandLinks{min-width:0}
+body.cleanMap #mapMainMenu [data-menu-section="app"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.cleanMap #mapMainMenu [data-menu-section="app"]>h3{grid-column:1/-1}
+body.cleanMap #mapMainMenu [data-menu-section="app"]>*{min-width:0}
+body.cleanMap #mapMainMenu [data-menu-section="app"] #homeScreenBar{width:100%;padding:0!important;background:transparent!important;border:0!important}
+body.cleanMap #mapMainMenu [data-menu-section="app"] #homeScreenBar button{width:100%;white-space:nowrap;font-size:12px!important}
