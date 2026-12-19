@@ -105,7 +105,7 @@
     external=null;state.searchCandidate=null;
     window.DetailSheetResize?.reset();
     if(state.searchMarker){state.searchMarker.setMap(null);state.searchMarker=null;}
-    byId('detail')?.classList.remove('externalDetail','show');
+    byId('detail')?.classList.remove('externalDetail','michelinDetail','show');
     document.querySelector('.mapwrap')?.classList.remove('detailOpen');
   }
   function resultPlace(raw,fallback){
@@ -144,6 +144,91 @@
       entry.loading=false;entry.error=true;entry.version++;renderDetail();
     }
     return true;
+  }
+  // A Michelin directory result already names one official venue and address. 
+  // Require both matching name and street address before placing a Google pin.
+  function verifiedMichelinCandidate(official,results){
+    const canonical=v=>text(v).replace(/\b(street|road|ward|district|floor|vietnam)\b/g,' ').replace(/\s+/g,' ').trim();
+    const cityPattern={hcmc:/\b(ho chi minh|hcmc|saigon)\b/,hanoi:/\b(ha noi|hanoi)\b/,danang:/\b(da nang|danang|hoi an)\b/}[official.city];
+    const streetParts=String(official.address||'').split(',').map(canonical).filter(part=>/\d/.test(part)&&part.split(' ').length>=3&&/[a-z]{2,}/.test(part));
+    const name=canonical(official.name);
+    if(!name||!streetParts.length)return null;
+    const matches=(results||[]).filter(raw=>{
+      const actual=canonical(raw.name),address=canonical(raw.formatted_address),loc=position(raw);
+      const sameName=actual===name||actual.startsWith(name+' ')||name.startsWith(actual+' ');
+      return raw.place_id&&loc&&actual.length>=3&&sameName&&(!cityPattern||cityPattern.test(address))&&streetParts.some(part=>(' '+address+' ').includes(' '+part+' '));
+    });
+    return matches.length===1?matches[0]:null;
+  }
+  async function openMichelin(official,back){
+    window.MapSearchTrail?.exit();window.MapUX?.dismissSearch();dismiss();session=null;input().blur();
+    window.ChatDock?.close();window.DestinationLine?.clear();closeDetailPanel();clearSearchMarker();resetScope();state.selected=null;
+    state.city=official.city;input().value=official.name;syncClear();
+    const place={name:official.name,address:official.address,category:'restaurant',subcategory:official.cuisineLabel||official.cuisine||'',area:official.cityLabel||'',michelinId:official.id,michelinTier:official.tierLabel||'',michelinGreen:official.green,description:official.tierLabel||'',officialUrl:official.url};
+    const entry={michelin:official,place,back,loading:true,raw:null,error:false,version:0,rendered:-1};external=entry;
+    detailPlaceId='michelin:'+official.id;detailExpanded=true;
+    renderCityControls();renderAreaList();renderPopularAreas();renderAll();renderHierarchyNav();
+    try{
+      if(!state.map)await loadGoogle();
+      if(external!==entry)return;
+      const svc=services();if(!svc)throw Error('UNAVAILABLE');
+      const city=CITY_DATA[official.city];
+      const candidates=await googlePhotoRequest(svc,'findPlaceFromQuery',{
+        query:official.name+', '+official.address,
+        fields:['place_id','name','formatted_address','geometry'],
+        ...(city?.center?{locationBias:{center:city.center,radius:50000}}:{})
+      });
+      if(external!==entry)return;
+      const match=verifiedMichelinCandidate(official,candidates);
+      if(!match)throw Error('UNVERIFIED_LOCATION');
+      const loc=position(match);
+      entry.place={...place,placeId:match.place_id,...loc};
+      entry.loading=false;entry.version++;state.searchCandidate=entry.place;
+      const registered=findRegisteredMatchForSearch(entry.place);
+      if(registered){await openMember(registered.id);return;}
+      state.searchMarker=new google.maps.Marker({map:state.map,position:loc,title:place.name,zIndex:10000,icon:businessMarkerIcon('restaurant','베트남',true),label:selectedBusinessLabel(place),optimized:false});
+      state.searchMarker.addListener('click',()=>{if(external===entry){entry.mapOnly=false;entry.version++;renderDetail();setDetailExpanded(true);}});
+      cancelPendingMapWork();state.map.setCenter(loc);if((state.map.getZoom?.()||0)<17)state.map.setZoom?.(17);
+      renderDetail();positionSelectedPlaceInView();
+      // Additional details are optional. A verified map pin remains even if they fail.
+      try{
+        const raw=await googlePhotoRequest(svc,'getDetails',{placeId:match.place_id,fields:['place_id','name','formatted_address','geometry','types','business_status','formatted_phone_number','international_phone_number','website','opening_hours','utc_offset_minutes','rating','user_ratings_total','photos','url']});
+        if(external!==entry)return;
+        if(raw){entry.raw=raw;entry.place.types=raw.types||[];entry.version++;renderDetail();}
+      }catch{}
+    }catch{
+      if(external!==entry)return;
+      entry.loading=false;entry.error=true;entry.version++;renderDetail();
+    }
+  }
+  function renderMichelin(entry){
+    const panel=byId('detail');
+    if(entry.mapOnly)return true;
+    if(window.DetailSheetResize?.isInteracting()){window.DetailSheetResize.deferRefresh();return true;}
+    if(entry.rendered===entry.version&&panel.classList.contains('show')){syncDetailPanelLayout();return true;}
+    entry.rendered=entry.version;
+    const p=entry.place,raw=entry.raw||{},maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+p.address)+(p.placeId?'&query_place_id='+encodeURIComponent(p.placeId):'');
+    const status=entry.loading?'지도 위치 확인 중…':entry.error?'정확한 위치를 확인하지 못했습니다. 공식 주소 또는 Google 지도에서 확인해 주세요.':'';
+    const phone=raw.formatted_phone_number||raw.international_phone_number,dial=String(raw.international_phone_number||phone||'').replace(/[^+0-9]/g,''),website=googlePhotoSafeUrl(raw.website);
+    const confirmed=Boolean(position(p));
+    panel.classList.add('show','externalDetail','michelinDetail');document.querySelector('.mapwrap').classList.add('detailOpen');
+    panel.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2><span class="detailName">${esc(p.name)}</span></h2><button type="button" class="detailReviewLink" id="michelinBack">← 미쉐린 목록</button></div><button type="button" id="detailMapFocusBtn" class="detailMapFocusBtn" aria-label="선택한 업소 지도에서 크게 보기">지도 크게</button><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
+    <div class="detailSummary"><div class="detailSummaryMeta"><span>식당 · ${esc(p.subcategory)}</span><span class="badge micMemberBadge">${esc(p.michelinTier)}</span></div></div>
+    <div class="detailQuickActions" role="group" aria-label="업소 주요 기능">${confirmed?businessDirectionsLinkHtml(p,true):`<a class="directionsButton" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">길찾기 ↗</a>`}<button type="button" class="grabButton" data-grab-address="${esc(p.address)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>그랩</span></button>${window.BusinessShare?.html(p)||''}<button type="button" id="detailExpandBtn" aria-expanded="false" aria-controls="detailBody">상세보기</button></div>
+    ${businessAddressHtml(p)}
+    <div id="detailBody" class="detailBody">${status?`<p class="externalLoad" role="status">${esc(status)}</p>`:''}${entry.error?'<button type="button" id="retryMichelin" class="btn">위치 다시 확인</button>':''}
+    ${Number.isFinite(raw.rating)?`<p class="externalMeta"><span>Google 평점 ★ ${raw.rating.toFixed(1)} · 평가 ${Number(raw.user_ratings_total||0).toLocaleString()}개</span></p>`:''}
+    <section id="externalPhotos" class="googlePlacePhotos" aria-label="업소 사진"></section>
+    <div class="externalInfo">${phone?`<div><strong>전화</strong><a href="tel:${esc(dial)}">${esc(phone)}</a></div>`:''}${website?`<div><strong>웹사이트</strong><a href="${esc(website)}" target="_blank" rel="noopener noreferrer">공식 웹사이트 ↗</a></div>`:''}</div>
+    <div class="externalFooter"><a href="${esc(p.officialUrl)}" target="_blank" rel="noopener noreferrer">미쉐린 공식 가이드 ↗</a><a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">Google 지도에서 보기 ↗</a><div id="externalAttributions"></div></div></div>`;
+    photos(entry);
+    for(const html of raw.html_attributions||[])byId('externalAttributions').append(googlePhotoAttribution(html));
+    byId('detailCloseBtn').onclick=()=>{closeDetailPanel();entry.back?.();};
+    byId('michelinBack').onclick=()=>{closeDetailPanel();entry.back?.();};
+    byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
+    byId('detailMapFocusBtn').onclick=()=>{if(window.MobileSheets?.toggleBusinessDetail())return;if(!confirmed)return;entry.mapOnly=true;panel.classList.remove('show');byId('businessSide')?.removeAttribute('data-detail');document.querySelector('.mapwrap')?.classList.remove('detailOpen');window.ListLayout?.setCollapsed(true);state.map?.setCenter(position(p));};
+    if(byId('retryMichelin'))byId('retryMichelin').onclick=()=>openMichelin(entry.michelin,entry.back);
+    syncDetailPanelLayout();return true;
   }
   function exitSelection(){dismiss();closeDetailPanel();clearSearchMarker();resetScope();input().value='';syncClear();renderCityControls();renderAll();renderHierarchyNav();if(state.map&&typeof fitSelectedCityView==='function')fitSelectedCityView(state.city);}
   function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',back:()=>{input().value=original;input().focus();changed();},clear:exitSelection});return row.source==='member'?openMember(row.id):openGoogle(row);}
@@ -187,6 +272,7 @@
   }
   function renderExternal(){
     const entry=external;if(!entry)return false;
+    if(entry.michelin)return renderMichelin(entry);
     const panel=byId('detail');
     if(window.DetailSheetResize?.isInteracting()){window.DetailSheetResize.deferRefresh();return true;}
     if(entry.rendered===entry.version && panel.classList.contains('externalDetail')){syncDetailPanelLayout();return true;}
@@ -238,5 +324,5 @@
     const resize=()=>{const rect=field.closest('.search').getBoundingClientRect(),viewport=window.visualViewport;byId('placeSearchResults').style.maxHeight=Math.max(100,(viewport?.height||innerHeight)+(viewport?.offsetTop||0)-rect.bottom-12)+'px'};
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);field.addEventListener('focus',resize);resize();
   }
-  window.PlaceSearch={init,submit,openGoogle,openMember,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection};
+  window.PlaceSearch={init,submit,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection};
 })();

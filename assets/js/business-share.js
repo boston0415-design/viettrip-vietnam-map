@@ -6,6 +6,7 @@
   let openedId=null;
 
   function url(place){
+    if(place?.michelinId)return window.MapSharing?.michelinUrl(place.michelinId)||'';
     if(!validId(place?.id))return '';
     return window.MapSharing?.businessUrl(place)||new URL('/share/business/'+encodeURIComponent(place.id),publicOrigin).href;
   }
@@ -15,11 +16,12 @@
   }
   function html(place){
     if(!url(place))return '';
-    return `<button type="button" class="businessShareButton" data-business-share="${esc(place.id)}" aria-haspopup="dialog" aria-controls="businessShareDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3m-6 7 6 3"/></svg><span>공유</span></button>`;
+    return `<button type="button" class="businessShareButton" ${place.michelinId?`data-michelin-share="${esc(place.michelinId)}"`:`data-business-share="${esc(place.id)}"`} aria-haspopup="dialog" aria-controls="businessShareDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3m-6 7 6 3"/></svg><span>공유</span></button>`;
   }
   let shareTrigger=null;
-  function open(id,trigger){
-    const place=db().places.find(p=>p.id===id),dialog=document.getElementById('businessShareDialog');
+  function open(id,trigger){return openPlace(db().places.find(p=>p.id===id),trigger);}
+  function openPlace(place,trigger){
+    const dialog=document.getElementById('businessShareDialog');
     if(!place || !url(place) || !dialog)return false;
     shareTrigger=trigger;
     const card=window.MapSharing?.preview(place);
@@ -34,16 +36,15 @@
       dialog.querySelector('#businessShareSummary').textContent=[card.labels,card.detail].filter(Boolean).join(' · ');
     }
     dialog.querySelector('#businessShareOptions').innerHTML=[
-      copyButtonHtml('링크 복사 · 사진 미리보기',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
-      '<button type="button" class="copyBtn shareCardCopy" data-card-copy>사진·별점 카드 복사 (대체)</button>',
+      copyButtonHtml('공유 링크 복사',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
       '<button type="button" class="copyBtn" data-native-share hidden>앱으로 공유</button>',
       '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>',
-      '<button type="button" class="copyBtn shareImageSave" data-card-save>이미지 복사·저장</button>'
+      '<details class="shareFallback"><summary>미리보기가 안 보일 때</summary><div class="shareFallbackBody"><p>카드 내용을 글쓰기 창에 붙여넣거나, 이미지를 첨부하세요.</p><button type="button" class="copyBtn shareCardCopy" data-card-copy>사진·별점·설명 복사</button><button type="button" class="copyBtn shareImageSave" data-card-save>이미지 파일 저장</button></div></details>'
     ].join('');
     const hint=dialog.querySelector('#businessShareHint');
     const kakaoButton=dialog.querySelector('[data-kakao-share]');
     const nativeButton=dialog.querySelector('[data-native-share]');
-    hint.textContent='링크를 복사해 카페·블로그 또는 메신저에 붙여넣으면 지원되는 앱에서 사진·업소명·평점이 미리보기로 표시됩니다.'+(card&&!card.hasPhoto?' 등록 사진이 없어 지도 로고를 표시합니다.':'');
+    hint.textContent='복사한 링크를 카페·블로그·메신저에 붙여넣으세요. 미리보기는 앱에 따라 다릅니다.'+(card&&!card.hasPhoto?' 등록 사진이 없어 지도 로고를 표시합니다.':'');
     hint.hidden=false;
     const cardButton=dialog.querySelector('[data-card-copy]'),saveButton=dialog.querySelector('[data-card-save]');
     const stillCurrent=()=>dialog.open&&dialog.querySelector('[data-card-copy]')===cardButton;
@@ -54,13 +55,13 @@
       try{mode=await window.MapSharing?.copyCard(place,dialog);}catch{}
       if(!stillCurrent())return;
       cardButton.disabled=false;
-      if(mode==='rich'){cardButton.textContent='카드 복사됨 ✓';notify('글쓰기 창에 붙여넣으세요. 사진이 빠지면 이미지 복사·저장을 이용하세요.');}
-      else if(mode==='text')notify('이 브라우저는 글자와 링크만 복사했습니다. 사진은 이미지 복사·저장으로 첨부하세요.');
-      else notify('카드 복사를 허용하지 않았습니다. 이미지 복사·저장 또는 링크 복사를 이용하세요.');
+      if(mode==='rich'){cardButton.textContent='카드 복사됨 ✓';notify('글쓰기 창에 붙여넣으세요. 사진이 빠지면 이미지 파일 저장을 이용하세요.');}
+      else if(mode==='text')notify('글자와 링크만 복사되었습니다. 사진은 이미지 파일로 저장해 첨부하세요.');
+      else notify('카드를 복사하지 못했습니다. 이미지 파일 저장 또는 공유 링크 복사를 이용하세요.');
     };
     saveButton.onclick=async()=>{
       saveButton.disabled=true;
-      try{const result=await window.MapSharing.copyCardImage(place);notify(result==='copied'?'카드 이미지가 복사되었습니다. 붙여넣고 링크도 함께 첨부하세요.':'카드 이미지가 저장되었습니다. 링크와 함께 첨부하세요.');}
+      try{await window.MapSharing.saveCardImage(place);notify('이미지 파일을 저장했습니다. 글에 첨부하고 공유 링크도 함께 붙여넣으세요.');}
       catch{notify('이미지를 저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.');}
       finally{if(stillCurrent())saveButton.disabled=false;}
     };
@@ -76,7 +77,6 @@
     dialog._sharingUpdate=update;
     document.addEventListener('map-sharing-change',update);
     const share=async kakao=>{
-      hint.textContent='';hint.hidden=true;
       const ok=await window.MapSharing?.share(place,{kakao});
       if(!ok && dialog.open && dialog.querySelector('#businessShareOptions [data-native-share]')===nativeButton){
         hint.textContent='공유창을 열지 못했습니다. 링크 복사를 이용하세요.';
@@ -94,13 +94,15 @@
     dialog.dataset.bound='true';
     document.addEventListener('click',event=>{
       const trigger=event.target.closest?.('[data-business-share]');
-      if(trigger){event.preventDefault();open(trigger.dataset.businessShare,trigger);}
+      if(trigger){event.preventDefault();open(trigger.dataset.businessShare,trigger);return;}
+      const mic=event.target.closest?.('[data-michelin-share]');
+      if(mic){event.preventDefault();const place=window.PlaceSearch?.currentPlace();if(place?.michelinId===mic.dataset.michelinShare)openPlace(place,mic);}
     });
     dialog.querySelector('#businessShareClose').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{
       document.removeEventListener('map-sharing-change',dialog._sharingUpdate);
       dialog._sharingUpdate=null;
-      const target=shareTrigger?.isConnected?shareTrigger:document.querySelector('#detail [data-business-share]');
+      const target=shareTrigger?.isConnected?shareTrigger:document.querySelector('#detail [data-business-share],#detail [data-michelin-share]');
       target?.focus({preventScroll:true});shareTrigger=null;
     });
   }

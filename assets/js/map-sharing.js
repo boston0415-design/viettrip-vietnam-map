@@ -27,6 +27,7 @@
  const safeImage=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
  function preview(place){
   if(!place)return {name:'일상탈출 베트남맵',title:'일상탈출 베트남맵',description:'베트남 맛집·숙소·회원 후기와 공항 승차장까지',image:fallbackImage,rating:null,count:0};
+  if(place.michelinId){const name=tidy(place.name,120),ratingText=tidy(place.michelinTier,55)||'미쉐린 선정 업소',labels=[tidy(place.area,40),'식당',tidy(place.subcategory,40)].filter(Boolean).join(' · '),detail=tidy(place.address,145);return {name,title:name+' · '+ratingText,description:tidy([ratingText,labels,detail].filter(Boolean).join(' | '),190),image:fallbackImage,hasPhoto:false,rating:null,count:0,ratingText,labels,detail};}
   let record={rating:null,count:0},reviews=[],available=true;
   try{if(typeof state!=='undefined'&&state.reviewsLoadFailed)available=false;if(available&&typeof stats==='function')record=stats(place.id);if(typeof db==='function')reviews=(db().reviews||[]).filter(r=>r.placeId===place.id);}catch{available=false;}
   const value=record?.rating==null?null:Number(record.rating),rating=available&&Number.isFinite(value)&&value>=1&&value<=5?value.toFixed(1):null;
@@ -49,7 +50,7 @@
   try{return Boolean(document.execCommand?.('copy'));}catch{return false;}finally{holder.remove();focused?.focus({preventScroll:true});}
  }
  function payload(place){
-  const p=preview(place);return {title:p.title,text:p.description,url:businessUrl(place)||origin+'/'};
+  const p=preview(place);return {title:p.title,text:p.description,url:(place?.michelinId?michelinUrl(place.michelinId):businessUrl(place))||origin+'/'};
  }
 
  // HTML-aware editors receive the actual picture, rating and summary. Text-only

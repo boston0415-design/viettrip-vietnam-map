@@ -60,7 +60,7 @@ function render(){
    const meta=make('div','micMeta',[cityNames[p.city],cuisineNames[p.cuisine]||p.cuisine,'₫'.repeat(p.cost)].filter(Boolean).join(' · '));
    const address=make('p','micAddress',p.address);
    const actions=make('div','micActions');
-   const map=button(p.memberId?'지도에서 보기':'지도에서 찾기','micMap');map.onclick=()=>showOnMap(p);
+   const map=button('지도에서 보기','micMap');map.onclick=()=>showOnMap(p);
    const link=make('a','micOfficial','공식 가이드 ↗');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
    const share=button('링크 복사','micShare');share.setAttribute('aria-label',p.name+' 공유 링크 복사');share.onclick=async()=>{const url=window.MapSharing?.michelinUrl(p.id);const ok=await window.MapSharing?.copyUrl(url,dialog);share.textContent=ok?'복사됨 ✓':'복사 실패';setTimeout(()=>{share.textContent='링크 복사';},2000);};
    actions.append(map,share,link);card.append(badges,name,meta,address,actions);cards.append(card);
@@ -90,20 +90,14 @@ async function open(id='all'){
 }
 async function showOnMap(p){
  dialog.close();
- const input=byId('searchInput');
- if(!input)return;
- try{
-   const pending=typeof sharedBootstrapPromise!=='undefined'?sharedBootstrapPromise:null;
-   await Promise.allSettled([loadGoogle(),pending||Promise.resolve()]);
-   if(p.memberId&&typeof db==='function'&&db().places?.some(x=>x.id===p.memberId)){await window.PlaceSearch.openMember(p.memberId);return;}
-   if(typeof switchCity==='function')switchCity(p.city);
-   window.PlaceSearch?.dismiss();
-   input.value=(p.name+', '+p.address).slice(0,200);
-   input.dispatchEvent(new Event('input',{bubbles:true}));
-   input.focus();
-   await window.PlaceSearch?.submit();
- }catch{input.value=(p.name+', '+p.address).slice(0,200);input.focus();}
+ const pending=typeof sharedBootstrapPromise!=='undefined'?sharedBootstrapPromise:null;
+ if(pending)await Promise.resolve(pending).catch(()=>{});
+ if(p.memberId&&typeof db==='function'&&db().places?.some(x=>x.id===p.memberId)){if(!state.map)await Promise.resolve(loadGoogle()).catch(()=>{});await window.PlaceSearch.openMember(p.memberId);return;}
+ // The directory already identifies the venue: never fill/focus the search input,
+ // never require the same venue to be selected again.
+ await window.PlaceSearch.openMichelin({...p,cuisineLabel:cuisineNames[p.cuisine]||p.cuisine,tierLabel:tierNames[p.tier],cityLabel:cityNames[p.city]},()=>{if(!dialog.open)dialog.showModal();});
 }
+
 for(const field of [tier,cuisine,query])field.addEventListener(field===query?'input':'change',render);
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 function entry(id,cls){

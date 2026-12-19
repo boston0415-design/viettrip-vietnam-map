@@ -83,3 +83,14 @@ body.cleanMap .micMember-green{background:#e2f0e5!important;border-color:#c4ddc9
 @media(max-width:650px){#michelinDirectory .micCityButton{font-size:11.5px;padding:10px 2px}}
 
 #michelinDirectory .micShare{border:1px solid #d1e0da;background:#fff;border-radius:8px;padding:9px 10px;color:#24746c;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:38px}
+
+/* The Michelin venue detail uses the same header, bottom action rail, and summary as member venues. */
+body.cleanMap #detail.michelinDetail .detailSummary .micMemberBadge{font-size:11px!important;white-space:nowrap!important;background:#fff0f2!important;color:#a91e32!important;border:1px solid #eed0d6!important;line-height:1.5!important;padding:3px 7px!important;border-radius:5px!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions #detailExpandBtn{display:none!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions>:is(a,button){width:100%!important;min-width:0!important;min-height:44px!important;border-radius:9px!important;padding:6px!important;font-size:12px!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions .directionsButton{background:#1d4ed8!important;color:#fff!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions .grabButton{background:#fff!important;color:#17634d!important;border:1px solid #cadfd3!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions .businessShareButton{background:#fff!important;color:#35465b!important;border:1px solid #dce3eb!important}
+body.cleanMap #detail.michelinDetail .externalFooter{display:flex;flex-wrap:wrap;gap:10px}
+body.cleanMap #detail.michelinDetail .externalLoad:empty{display:none!important}

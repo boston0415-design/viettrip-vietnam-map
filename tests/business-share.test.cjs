@@ -50,10 +50,15 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     const dialog=f.w.document.getElementById('businessShareDialog');assert(dialog.open);
     assert.equal(f.w.document.getElementById('businessSharePlace').textContent,'테스트 <업소>');
     const buttons=dialog.querySelectorAll('[data-copy-value]');assert.equal(buttons.length,1);
-    assert.equal(buttons[0].textContent,'링크 복사 · 사진 미리보기');assert.equal(dialog.querySelector('#businessShareOptions > button'),buttons[0],'plain URL copy is the primary action');
+    assert.equal(buttons[0].textContent,'공유 링크 복사');assert.equal(dialog.querySelector('#businessShareOptions > button'),buttons[0],'plain URL copy is the primary action');
     assert(dialog.querySelector('#businessShareImage').src.includes('vietmap-512.png'));
     assert.match(dialog.querySelector('#businessShareRating').textContent,/회원 평가/);
-    assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,3);
+    assert.equal(dialog.querySelectorAll('#businessShareOptions > button:not([hidden])').length,1);
+    assert.equal(dialog.querySelector('.shareFallback').open,false);
+    assert.equal(dialog.querySelector('.shareFallback summary').textContent,'미리보기가 안 보일 때');
+    dialog.querySelector('.shareFallback').open=true;
+    assert.equal(dialog.querySelector('[data-card-copy]').textContent,'사진·별점·설명 복사');
+    assert.equal(dialog.querySelector('[data-card-save]').textContent,'이미지 파일 저장');
     assert(!dialog.querySelector('#businessShareHint').hidden,'card and link usage guidance');
     assert(dialog.querySelector('[data-kakao-share]').hidden,'never display an unusable Kakao button');
     assert(dialog.querySelector('[data-native-share]').hidden);
@@ -74,6 +79,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     assert.match(rich.html,/회원 평가/);assert.match(rich.plain,/나트랑 테스트 주소/);
     assert.match(rich.plain,/\/share\/business\/shared-1$/);
     assert(dialog.querySelector('[data-card-save]'));
+    let saved;f.w.MapSharing.saveCardImage=async p=>saved=p.id;dialog.querySelector('[data-card-save]').click();await tick();assert.equal(saved,'shared-1');
 
     f.w.handleCopyButton(null,addressButton);await tick();assert.equal(clipboard,'나트랑 테스트 주소');
     assert.equal(f.run('JSON.stringify(db())'),recordsBefore,'copy must not mutate places or reviews');
@@ -98,7 +104,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     const native=dialog.querySelector('[data-native-share]');
     assert(!native.hidden,'native share uses capability, not mobile user agent');
     assert.equal(native.textContent,'앱으로 공유');
-    assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,4);
+    assert.equal(dialog.querySelectorAll('#businessShareOptions > button:not([hidden])').length,2);
     assert(!dialog.querySelector('#businessShareHint').hidden);
     native.click();await tick();assert.equal(shared.url,'https://viettrip-vietnam-map.pages.dev/share/business/shared-1');
     assert.equal(shared.text,undefined,'only the URL and title are passed to the app chooser to allow link previews');
@@ -112,7 +118,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     delete f.w.navigator.share;
     f.w.document.dispatchEvent(new f.w.Event('map-sharing-change'));
     assert(native.hidden);assert(!dialog.querySelector('[data-kakao-share]').hidden);
-    assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,4);
+    assert.equal(dialog.querySelectorAll('#businessShareOptions > button:not([hidden])').length,2);
     let viaKakao=false;f.w.MapSharing.share=async (_,options)=>{viaKakao=options.kakao;return true};
     dialog.querySelector('[data-kakao-share]').click();await tick();assert(viaKakao);
     dialog.close();

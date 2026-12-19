@@ -92,13 +92,21 @@ body.cleanMap #businessShareImage{border-radius:7px!important}
 body.cleanMap #businessSharePlace{font-size:14px!important;font-weight:650!important}
 body.cleanMap #businessShareRating{font-size:12px!important;color:#94610d!important;font-weight:650!important}
 body.cleanMap #businessShareSummary{font-size:12px!important;line-height:1.5!important}
-body.cleanMap #businessShareOptions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
-body.cleanMap #businessShareOptions button{display:flex;align-items:center;justify-content:center!important;text-align:center!important;min-height:var(--vm-control-height)!important;border-radius:9px!important;font-size:12.5px!important;font-weight:550!important;padding:8px 6px!important;border:1px solid #dce3eb!important;color:#35465b!important;background:#fff!important}
-body.cleanMap #businessShareOptions .shareCardCopy{grid-column:1/-1;background:var(--vm-route)!important;color:#fff!important;border-color:var(--vm-route)!important;font-weight:650!important}
-body.cleanMap #businessShareOptions [data-native-share],body.cleanMap #businessShareOptions [data-kakao-share]{grid-column:1/-1;grid-row:3;background:#f7f9fc!important;color:#35465b!important;border-color:#dce3eb!important}
+/* Sharing: one vertical flow. Conditional choices never reserve grid cells. */
+body.cleanMap #businessShareOptions{display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0}
+body.cleanMap #businessShareOptions button{display:flex!important;align-items:center;justify-content:center!important;text-align:center!important;width:100%!important;min-height:44px!important;border-radius:9px!important;font-size:13px!important;font-weight:600!important;padding:10px!important;border:1px solid #dce3eb!important;color:#35465b!important;background:#fff!important;box-shadow:none!important;grid-row:auto!important;grid-column:auto!important;cursor:pointer}
+body.cleanMap #businessShareOptions .shareInfoCopy{background:var(--vm-route,#1d4ed8)!important;color:#fff!important;border-color:var(--vm-route,#1d4ed8)!important;font-weight:650!important}
 body.cleanMap #businessShareOptions .shareInfoCopy.copied{color:var(--vm-book)!important;background:var(--vm-book-soft)!important}
-body.cleanMap #businessShareOptions .shareImageSave{grid-column:2;grid-row:2}
+body.cleanMap #businessShareOptions :is([data-native-share],[data-kakao-share]){background:#f7f9fc!important;color:#35465b!important}
 body.cleanMap #businessShareOptions button[hidden]{display:none!important}
+body.cleanMap #businessShareOptions .shareFallback{border-top:1px solid #e5e9ef;padding-top:4px;margin:2px 0 0;min-width:0}
+body.cleanMap #businessShareOptions .shareFallback summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 3px;box-sizing:border-box;list-style:none;color:#526174;font-size:12.5px;font-weight:600;cursor:pointer;line-height:1.4}
+body.cleanMap #businessShareOptions .shareFallback summary::-webkit-details-marker{display:none}
+body.cleanMap #businessShareOptions .shareFallback summary::after{content:'⌄';font-size:19px;line-height:1;color:#64748b}
+body.cleanMap #businessShareOptions .shareFallback[open] summary::after{content:'⌃'}
+body.cleanMap #businessShareOptions .shareFallbackBody{display:flex;flex-direction:column;gap:7px;padding-bottom:5px}
+body.cleanMap #businessShareOptions .shareFallbackBody p{font-size:11.5px;line-height:1.5;color:#64748b;margin:0 0 3px}
+body.cleanMap #businessShareOptions .shareFallback:not([open]) .shareFallbackBody{display:none!important}
 body.cleanMap #businessShareHint{margin:8px 0 0!important;font-size:11.5px!important;line-height:1.5!important;color:#66758a!important}
 body.cleanMap .appShareDialog .simpleShareOptions button{min-height:var(--vm-control-height)!important;border-radius:9px!important;font-size:13px!important;font-weight:550!important}
 @media(max-width:360px){
