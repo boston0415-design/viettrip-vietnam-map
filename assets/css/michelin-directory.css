@@ -97,3 +97,9 @@ body.cleanMap #detail.michelinDetail .externalLoad:empty{display:none!important}
 
 body.cleanMap #detail.michelinDetail .detailTitleWrap .micDetailTier{display:inline-flex!important;align-items:center;flex-wrap:wrap;gap:3px;max-width:100%;padding:3px 8px;margin-top:4px;border-radius:6px;background:#fff1f3;color:#a91e32;border:1px solid #eed0d6;font-size:12px;font-weight:700;line-height:1.4;white-space:normal}
 body.cleanMap #detail.michelinDetail .micDetailGreen{color:#167246}
+
+@media(max-width:900px){
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"][data-mobile-sheet-stage="compact"]:has(>#detail.michelinDetail.show){--mobile-sheet-height:min(183px,100%)}
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"]>#detail.michelinDetail>.detailScroll{display:none!important}
+}
+@media(max-width:360px){body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"][data-mobile-sheet-stage="compact"]:has(>#detail.michelinDetail.show){--mobile-sheet-height:min(195px,100%)}}
