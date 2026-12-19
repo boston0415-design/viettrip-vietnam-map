@@ -39,7 +39,7 @@
       suppressUntil=0;stopMomentum();
       if(options.enabled?.()===false)return;
       const target=event.target.closest?.('*');
-      if(gesture||!point||event.defaultPrevented||!target||target.closest(editor))return;
+      if(gesture||!point||event.defaultPrevented||!target||target.closest(editor)||target.closest('.googlePhotoGrid,.placePhotos,.reviewPhotos,.communityReviewPhotos'))return;
       const rect=panel.getBoundingClientRect();
       if(kind==='pointer'&&panel.offsetWidth>panel.clientWidth+2&&point.clientX>=rect.right-(panel.offsetWidth-panel.clientWidth))return;
       options.prepare?.();

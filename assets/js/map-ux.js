@@ -8,7 +8,7 @@
   const scope=()=>JSON.stringify([state.city,state.cat,state.sub,state.sort,state.query,state.benefitFilter,state.ratingFilter,state.restaurantTag,state.nearby,window.PersonalPlaces?.getView()]);
   const mobile=()=>typeof isMobileMapLayout==='function'&&isMobileMapLayout();
   const collection=()=>typeof items==='function'?items({forList:true}):[];
-  const safePhoto=value=>{try{const u=new URL(value,location.href);return /^(https?:|blob:)$/.test(u.protocol)?u.href:''}catch{return ''}};
+  const safePhoto=value=>{if(!value)return '';try{const u=new URL(value,location.href);return /^(https?:|blob:)$/.test(u.protocol)?u.href:''}catch{return ''}};
   function info(p){
     const st=typeof stats==='function'?stats(p.id):{rating:null,count:0,reviews:[]};
     const category=[catLabel(p.category),p.subcategory].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · ');
@@ -205,21 +205,39 @@
   function initPhotos(){
     if(el('memberPhotoViewer'))return;
     const dialog=document.createElement('dialog');dialog.id='memberPhotoViewer';dialog.className='travellerDialog memberPhotoViewer';
-    dialog.setAttribute('data-no-sheet-resize','');dialog.setAttribute('aria-label','회원 사진 크게 보기');
-    dialog.innerHTML='<div class="photoViewerHead"><span id="memberPhotoCount" role="status" aria-live="polite"></span><button id="memberPhotoClose" type="button" aria-label="사진 닫기">×</button></div><div class="photoViewerCanvas"><img id="memberPhotoImage" alt="회원 사진"><p id="memberPhotoError" role="status" hidden>사진을 불러오지 못했습니다.</p></div><div class="photoViewerFoot"><button id="memberPhotoPrev" type="button">← 이전 사진</button><span>확대는 두 손가락으로</span><button id="memberPhotoNext" type="button">다음 사진 →</button></div>';
+    dialog.setAttribute('data-no-sheet-resize','');dialog.setAttribute('aria-label','업소 사진 크게 보기');
+    dialog.innerHTML='<div class="photoViewerHead"><span id="memberPhotoCount" role="status" aria-live="polite"></span><button id="memberPhotoClose" type="button" aria-label="사진 닫기">×</button></div><div class="photoViewerCanvas"><img id="memberPhotoImage" alt="업소 사진"><p id="memberPhotoError" role="status" hidden>사진을 불러오지 못했습니다.</p></div><div id="memberPhotoCredit" class="photoViewerCredit" hidden></div><div class="photoViewerFoot"><button id="memberPhotoPrev" type="button">← 이전 사진</button><span>좌우로 넘기기</span><button id="memberPhotoNext" type="button">다음 사진 →</button></div>';
     document.body.append(dialog);
-    let gallery=[],index=0,opener=null,saved=null;
+    let gallery=[],index=0,opener=null,saved=null,swipe=null;
     const paint=()=>{
       const photo=gallery[index];if(!photo)return;
       el('memberPhotoError').hidden=true;
-      el('memberPhotoImage').src=photo.url;el('memberPhotoImage').alt=photo.alt||'회원 사진';
-      el('memberPhotoCount').textContent=`회원 사진 ${index+1} / ${gallery.length}`;
+      el('memberPhotoImage').src=photo.url;el('memberPhotoImage').alt=photo.alt||'업소 사진';
+      el('memberPhotoCount').textContent=`사진 ${index+1} / ${gallery.length}`;
+      const credit=el('memberPhotoCredit');credit.replaceChildren();credit.hidden=!photo.maps;
+      if(photo.maps){
+        if(photo.credit)credit.append(photo.credit.cloneNode(true));else credit.append('사진: Google 지도');
+        if(photo.provider){const provider=photo.provider.cloneNode(true);provider.removeAttribute('id');credit.append(provider);}
+        const maps=document.createElement('a');maps.href=photo.maps;maps.target='_blank';maps.rel='noopener noreferrer';maps.textContent='Google 지도에서 보기 ↗';credit.append(maps);
+      }
       el('memberPhotoPrev').disabled=index===0;el('memberPhotoNext').disabled=index===gallery.length-1;
     };
     el('memberPhotoImage').onerror=()=>{el('memberPhotoError').hidden=false;};
     el('memberPhotoClose').onclick=()=>dialog.close();
     el('memberPhotoPrev').onclick=()=>{if(index>0){index--;paint();}};
     el('memberPhotoNext').onclick=()=>{if(index+1<gallery.length){index++;paint();}};
+    const canvas=dialog.querySelector('.photoViewerCanvas');
+    canvas.addEventListener('pointerdown',event=>{
+      if(event.pointerType!=='touch'||event.isPrimary===false){swipe=null;return;}
+      if(window.visualViewport?.scale>1.05){swipe=null;return;}
+      swipe={id:event.pointerId,x:event.clientX,y:event.clientY};
+    });
+    canvas.addEventListener('pointercancel',()=>{swipe=null;});
+    canvas.addEventListener('pointerup',event=>{
+      const start=swipe;swipe=null;if(!start||start.id!==event.pointerId)return;
+      const dx=event.clientX-start.x,dy=event.clientY-start.y;
+      if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?el('memberPhotoNext'):el('memberPhotoPrev')).click();
+    });
     dialog.addEventListener('keydown',event=>{
       if(event.key==='ArrowLeft'){event.preventDefault();el('memberPhotoPrev').click();}
       if(event.key==='ArrowRight'){event.preventDefault();el('memberPhotoNext').click();}
@@ -227,15 +245,19 @@
     dialog.addEventListener('close',()=>{
       if(saved){for(const [node,top,left] of saved){if(node.isConnected){node.scrollTop=top;node.scrollLeft=left;}}}
       if(opener?.isConnected)opener.focus({preventScroll:true});
-      gallery=[];el('memberPhotoImage').removeAttribute('src');saved=null;
+      gallery=[];swipe=null;el('memberPhotoImage').removeAttribute('src');el('memberPhotoCredit').replaceChildren();saved=null;
     });
     document.addEventListener('click',event=>{
-      const link=event.target.closest('.placePhotos a,.reviewPhotos a,.communityReviewPhotos a');
-      if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-      const url=safePhoto(link.getAttribute('href'));if(!url)return;
-      const links=[...link.parentElement.querySelectorAll('a')];
-      gallery=links.map(a=>({url:safePhoto(a.getAttribute('href')),alt:a.querySelector('img')?.alt})).filter(p=>p.url);
-      index=gallery.findIndex(p=>p.url===url);if(index<0)return;
+      const link=event.target.closest('.googlePhotoGrid figure>a,.placePhotos a,.reviewPhotos a,.communityReviewPhotos a');
+      if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||dialog.open)return;
+      const rail=link.closest('.googlePhotoGrid');
+      const links=rail?[...rail.querySelectorAll('figure>a:has(img)')]:[...link.parentElement.querySelectorAll('a')];
+      const provider=rail?.parentElement.querySelector('.googlePhotoProvider')||(rail?.closest('#externalPhotos')?el('externalAttributions'):null);
+      gallery=links.map(a=>{
+        const img=a.querySelector('img');
+        return {link:a,url:safePhoto(rail?(img?.currentSrc||img?.getAttribute('src')):a.getAttribute('href')),alt:img?.alt,maps:rail?safePhoto(a.getAttribute('href')):'',credit:rail?a.closest('figure')?.querySelector('figcaption'):null,provider:provider?.childNodes.length?provider:null};
+      }).filter(p=>p.url);
+      index=gallery.findIndex(p=>p.link===link);if(index<0)return;
       event.preventDefault();event.stopPropagation();opener=link;
       saved=[];for(let node=link;node;node=node.parentElement)saved.push([node,node.scrollTop,node.scrollLeft]);
       paint();if(!dialog.open)dialog.showModal();el('memberPhotoClose').focus({preventScroll:true});

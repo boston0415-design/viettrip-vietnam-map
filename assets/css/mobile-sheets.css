@@ -70,12 +70,15 @@
  }
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions.hasBooking{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions>#detailExpandBtn{display:none!important}
- /* Defeat the old broad touch-action:pan-x declaration. Native vertical scrolling
-    belongs to reading surfaces, while buttons and links are real tappable controls. */
+ /* Native scrolling for business content must allow both axes: a nested photo
+    rail scrolls horizontally while the detail body scrolls vertically.
+    Chat/nearby retain vertical scrolling; only their headers resize. */
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage],
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] *,
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] #detail,
- body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] #detail *,
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage] #detail *{
+  touch-action:pan-x pan-y pinch-zoom!important;-webkit-user-select:auto!important;user-select:auto!important;
+ }
  body.cleanMap #chatDock[data-mobile-sheet-stage],body.cleanMap #chatDock[data-mobile-sheet-stage] *,
  body.cleanMap #nearbyResults[data-mobile-sheet-stage],body.cleanMap #nearbyResults[data-mobile-sheet-stage] *{
   touch-action:pan-y pinch-zoom!important;-webkit-user-select:auto!important;user-select:auto!important;

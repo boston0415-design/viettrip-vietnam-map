@@ -18,3 +18,15 @@
  #detail .googlePlacePhotos{margin:10px 0 12px;padding:10px 0}
  .googlePhotoRetry{min-height:44px}
 }
+
+/* A photo rail is independent of the bottom sheet. Keep native swipe, tap and
+   pinch, including when the pointer starts on an image or between photos. */
+#detail .googlePhotoGrid{overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x pan-y pinch-zoom!important}
+#detail .googlePhotoGrid *{touch-action:pan-x pan-y pinch-zoom!important}
+#detail .googlePhotoGrid figure>a:has(img){display:block;cursor:zoom-in}
+#detail .googlePhotoGrid img{-webkit-user-drag:none;user-select:none}
+@media(max-width:900px){
+ #detail .googlePhotoGrid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;align-items:start}
+ #detail .googlePhotoGrid figure{flex:0 0 72%;min-width:0;scroll-snap-align:start}
+ #detail .googlePhotoGrid figure:only-child{flex-basis:100%}
+}

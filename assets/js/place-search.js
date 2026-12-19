@@ -264,15 +264,15 @@
   function photos(entry){
     const slot=byId('externalPhotos');if(!slot || !entry.raw)return;
     if(entry.photos){slot.append(entry.photos);return;}
-    const grid=document.createElement('div');grid.className='googlePhotoGrid';entry.photos=grid;slot.append(grid);
+    const grid=document.createElement('div');grid.className='googlePhotoGrid';grid.setAttribute('data-no-sheet-drag','');grid.tabIndex=0;grid.setAttribute('aria-label','업소 사진 · 좌우로 이동');entry.photos=grid;slot.append(grid);
     for(const photo of (entry.raw.photos||[]).slice(0,3)){
       let url;try{url=googlePhotoSafeUrl(photo.getUrl({maxWidth:480,maxHeight:360}))}catch{continue;}
       if(!url)continue;
       const figure=document.createElement('figure'),link=document.createElement('a'),img=document.createElement('img'),caption=document.createElement('figcaption');
-      link.href=googlePhotoMapsUrl(entry.place,entry.place.placeId);link.target='_blank';link.rel='noopener noreferrer';
-      img.src=url;img.alt=entry.place.name+' · Google 지도 사진';img.loading='lazy';img.width=240;img.height=180;img.decoding='async';
+      link.href=googlePhotoMapsUrl(entry.place,entry.place.placeId);link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',entry.place.name+' 사진 크게 보기');
+      img.src=url;img.draggable=false;img.alt=entry.place.name+' · Google 지도 사진';img.loading='lazy';img.width=240;img.height=180;img.decoding='async';
       img.addEventListener('error',()=>figure.remove(),{once:true});link.append(img);
-      caption.append('사진: ');for(const html of photo.html_attributions||[])caption.append(googlePhotoAttribution(html));
+      caption.append('사진: ');const authors=photo.html_attributions||[];if(authors.length)for(const [i,html] of authors.entries()){if(i)caption.append(' · ');caption.append(googlePhotoAttribution(html));}else caption.append('Google 지도');
       figure.append(link,caption);grid.append(figure);
     }
   }

@@ -163,7 +163,7 @@ async function loadGooglePlacePhotos(entry){
     const photos=(result.photos||[]).filter(photo=>typeof photo?.getUrl==='function').slice(0,3);
     if(!photos.length){empty('Google 지도에 공개된 사진이 없어요.');return;}
     entry.body.replaceChildren();
-    const grid=document.createElement('div');grid.className='googlePhotoGrid';entry.body.append(grid);
+    const grid=document.createElement('div');grid.className='googlePhotoGrid';grid.setAttribute('data-no-sheet-drag','');grid.tabIndex=0;grid.setAttribute('aria-label','업소 사진 · 좌우로 이동');entry.body.append(grid);
     const attribution=document.createElement('div');attribution.className='googlePhotoProvider';
     for(const html of result.html_attributions||[]){const item=document.createElement('span');item.append(googlePhotoAttribution(html));attribution.append(item);}
     if(attribution.childNodes.length)entry.body.append(attribution);
@@ -172,8 +172,8 @@ async function loadGooglePlacePhotos(entry){
       let url;try{url=googlePhotoSafeUrl(photo.getUrl({maxWidth:480,maxHeight:360}))}catch(_){continue}
       if(!url)continue;
       const figure=document.createElement('figure');
-      const link=document.createElement('a');link.className='googlePhotoImageLink';link.href=entry.maps.href;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',entry.place.name+' 사진 '+(index+1)+' · Google 지도에서 보기');
-      const image=document.createElement('img');image.alt=entry.place.name+' · Google 지도 사진 '+(index+1);image.width=240;image.height=180;image.decoding='async';
+      const link=document.createElement('a');link.className='googlePhotoImageLink';link.href=entry.maps.href;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',entry.place.name+' 사진 '+(index+1)+' · 사진 크게 보기');
+      const image=document.createElement('img');image.alt=entry.place.name+' · Google 지도 사진 '+(index+1);image.draggable=false;image.width=240;image.height=180;image.decoding='async';
       image.addEventListener('error',()=>{figure.remove();if(!grid.children.length)empty('사진을 불러오지 못했어요. Google 지도에서 확인해 주세요.');},{once:true});
       image.src=url;link.append(image);figure.append(link);
       const credit=document.createElement('figcaption');credit.append(document.createTextNode('사진: '));
