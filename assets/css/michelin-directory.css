@@ -94,3 +94,6 @@ body.cleanMap #detail.michelinDetail .detailQuickActions .grabButton{background:
 body.cleanMap #detail.michelinDetail .detailQuickActions .businessShareButton{background:#fff!important;color:#35465b!important;border:1px solid #dce3eb!important}
 body.cleanMap #detail.michelinDetail .externalFooter{display:flex;flex-wrap:wrap;gap:10px}
 body.cleanMap #detail.michelinDetail .externalLoad:empty{display:none!important}
+
+body.cleanMap #detail.michelinDetail .detailTitleWrap .micDetailTier{display:inline-flex!important;align-items:center;flex-wrap:wrap;gap:3px;max-width:100%;padding:3px 8px;margin-top:4px;border-radius:6px;background:#fff1f3;color:#a91e32;border:1px solid #eed0d6;font-size:12px;font-weight:700;line-height:1.4;white-space:normal}
+body.cleanMap #detail.michelinDetail .micDetailGreen{color:#167246}

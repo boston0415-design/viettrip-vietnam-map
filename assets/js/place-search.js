@@ -163,7 +163,7 @@
   async function openMichelin(official,back){
     window.MapSearchTrail?.exit();window.MapUX?.dismissSearch();dismiss();session=null;input().blur();
     window.ChatDock?.close();window.DestinationLine?.clear();closeDetailPanel();clearSearchMarker();resetScope();state.selected=null;
-    state.city=official.city;input().value=official.name;syncClear();
+    state.city=official.city;input().value='';syncClear();
     const place={name:official.name,address:official.address,category:'restaurant',subcategory:official.cuisineLabel||official.cuisine||'',area:official.cityLabel||'',michelinId:official.id,michelinTier:official.tierLabel||'',michelinGreen:official.green,description:official.tierLabel||'',officialUrl:official.url};
     const entry={michelin:official,place,back,loading:true,raw:null,error:false,version:0,rendered:-1};external=entry;
     detailPlaceId='michelin:'+official.id;detailExpanded=true;
@@ -212,8 +212,8 @@
     const phone=raw.formatted_phone_number||raw.international_phone_number,dial=String(raw.international_phone_number||phone||'').replace(/[^+0-9]/g,''),website=googlePhotoSafeUrl(raw.website);
     const confirmed=Boolean(position(p));
     panel.classList.add('show','externalDetail','michelinDetail');document.querySelector('.mapwrap').classList.add('detailOpen');
-    panel.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2><span class="detailName">${esc(p.name)}</span></h2><button type="button" class="detailReviewLink" id="michelinBack">← 미쉐린 목록</button></div><button type="button" id="detailMapFocusBtn" class="detailMapFocusBtn" aria-label="선택한 업소 지도에서 크게 보기">지도 크게</button><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
-    <div class="detailSummary"><div class="detailSummaryMeta"><span>식당 · ${esc(p.subcategory)}</span><span class="badge micMemberBadge">${esc(p.michelinTier)}</span></div></div>
+    panel.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2><span class="detailName">${esc(p.name)}</span></h2><span class="micDetailTier">${esc(p.michelinTier)}${p.michelinGreen?` <span class="micDetailGreen">· 그린 스타</span>`:''} </span></div><button type="button" id="detailMapFocusBtn" class="detailMapFocusBtn" aria-label="선택한 업소 지도에서 크게 보기">지도 크게</button><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
+    <div class="detailSummary"><div class="detailSummaryMeta"><span>식당 · ${esc(p.subcategory)}</span></div></div>
     <div class="detailQuickActions" role="group" aria-label="업소 주요 기능">${confirmed?businessDirectionsLinkHtml(p,true):`<a class="directionsButton" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">길찾기 ↗</a>`}<button type="button" class="grabButton" data-grab-address="${esc(p.address)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>그랩</span></button>${window.BusinessShare?.html(p)||''}<button type="button" id="detailExpandBtn" aria-expanded="false" aria-controls="detailBody">상세보기</button></div>
     ${businessAddressHtml(p)}
     <div id="detailBody" class="detailBody">${status?`<p class="externalLoad" role="status">${esc(status)}</p>`:''}${entry.error?'<button type="button" id="retryMichelin" class="btn">위치 다시 확인</button>':''}
@@ -224,7 +224,6 @@
     photos(entry);
     for(const html of raw.html_attributions||[])byId('externalAttributions').append(googlePhotoAttribution(html));
     byId('detailCloseBtn').onclick=()=>{closeDetailPanel();entry.back?.();};
-    byId('michelinBack').onclick=()=>{closeDetailPanel();entry.back?.();};
     byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
     byId('detailMapFocusBtn').onclick=()=>{if(window.MobileSheets?.toggleBusinessDetail())return;if(!confirmed)return;entry.mapOnly=true;panel.classList.remove('show');byId('businessSide')?.removeAttribute('data-detail');document.querySelector('.mapwrap')?.classList.remove('detailOpen');window.ListLayout?.setCollapsed(true);state.map?.setCenter(position(p));};
     if(byId('retryMichelin'))byId('retryMichelin').onclick=()=>openMichelin(entry.michelin,entry.back);

@@ -24,7 +24,7 @@ const {JSDOM}=require('jsdom');
  assert.equal(w.PlaceSearch.currentPlace().placeId,'verified');assert.equal(centers.length,1);assert.equal(markers.length,1);
  assert.equal(markers[0].label.text,'Coco Dining');assert.equal(d.querySelector('#detail h2').textContent,'Coco Dining');
  assert(d.querySelector('#detail').classList.contains('michelinDetail'));assert.equal(d.querySelector('#placeSearchResults').hidden,true);assert.notEqual(d.activeElement,d.querySelector('#searchInput'));
- assert.match(d.querySelector('#detail').textContent,/미쉐린 1스타/);assert.match(d.querySelector('#detail').textContent,/Google 평점/);
+ assert.match(d.querySelector('#detail .micDetailTier').textContent,/미쉐린 1스타/);assert.equal(d.querySelector('#searchInput').value,'');assert.match(d.querySelector('#detail').textContent,/Google 평점/);
  results=[wrong];await w.PlaceSearch.openMichelin(official);
  assert.equal(markers.length,1,'wrong street number must not create any pin');assert.match(d.querySelector('#detail').textContent,/정확한 위치를 확인하지 못했습니다/);assert(d.querySelector('#retryMichelin'));
  w.close();console.log('PASS Michelin direct verified map pin, consistent detail, no search input activation, wrong address rejected');
