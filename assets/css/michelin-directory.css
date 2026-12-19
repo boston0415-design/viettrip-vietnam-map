@@ -1,0 +1,33 @@
+/* Dedicated Michelin menu; independent of map and member sheets. */
+#michelinDirectory{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(950px,calc(100% - 24px));max-width:none;max-height:90vh;max-height:90dvh;padding:0;border:1px solid #d7e0df;border-radius:18px;background:#f7f9f8;color:#193a36;box-shadow:0 24px 80px #163e3650;overflow:hidden;font-family:inherit}
+#michelinDirectory[open]{display:flex;flex-direction:column}
+#michelinDirectory::backdrop{background:#102e2a70}
+#michelinDirectory .micHeader{padding:20px 24px 12px;background:#fff;border-bottom:1px solid #dce5e1}
+#michelinDirectory .micTitle{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#michelinDirectory h2{font-size:22px;font-weight:800;margin:0;color:#163b34;line-height:1.3}
+#michelinDirectory button,#michelinDirectory select,#michelinDirectory input{font:inherit;box-sizing:border-box}
+#michelinDirectory .micClose{background:#edf3f0;border:0;border-radius:10px;width:40px;height:40px;flex:none;font-size:24px;color:#244b42;cursor:pointer}
+#michelinDirectory .micIntro{font-size:13px;color:#59716c;margin:7px 0 16px}
+#michelinDirectory .micFilters{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+#michelinDirectory .micFilters>*{height:42px;min-width:0;border:1px solid #ceddd7;background:#fff;border-radius:9px;padding:0 10px;color:#24433c}
+#michelinDirectory .micStatus{font-size:13px;font-weight:700;color:#44655d;margin-top:12px}
+#michelinDirectory .micContent{overflow:auto;overscroll-behavior:contain;padding:16px 24px;min-height:0;flex:1}
+#michelinDirectory .micGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#michelinDirectory .micCard{border:1px solid #dce4e1;background:#fff;padding:15px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+#michelinDirectory .micBadges{display:flex;gap:6px;flex-wrap:wrap}
+#michelinDirectory .micBadge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:5px;color:#754447;background:#f4e1e3}
+#michelinDirectory .mic-star{background:#b72339;color:#fff}
+#michelinDirectory .mic-bib{background:#f9e5db;color:#8a432d}
+#michelinDirectory .mic-selected{background:#e7edeb;color:#36554e}
+#michelinDirectory .mic-green{background:#d5eddb;color:#1b6539}
+#michelinDirectory h3{font-size:17px;line-height:1.35;margin:0;color:#1c4037;overflow-wrap:anywhere}
+#michelinDirectory .micMeta{color:#526e66;font-size:12px}
+#michelinDirectory .micAddress{margin:0;color:#65756f;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#michelinDirectory .micActions{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:7px}
+#michelinDirectory .micMap{border:0;background:#247f78;border-radius:8px;padding:10px 13px;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+#michelinDirectory .micOfficial,#michelinDirectory .micFooter a{color:#24746c;text-decoration:underline;font-size:12px}
+#michelinDirectory .micFooter{border-top:1px solid #dce5e1;background:#fff;padding:11px 24px;color:#65756f;font-size:12px;line-height:1.5}
+#michelinDirectory .micEmpty{grid-column:1/-1;text-align:center;padding:30px;color:#65756f}
+#michelinOpenMenu{display:block;width:100%;box-sizing:border-box;border:1px solid #e6cfd1;background:#fff5f5;color:#a91e32;border-radius:12px;padding:13px 12px;font:inherit;font-weight:800;text-align:center;cursor:pointer;margin-bottom:9px}
+#michelinOpenList{color:#a91e32!important;font-weight:800;white-space:nowrap}
+@media(max-width:650px){#michelinDirectory{width:calc(100% - 16px);max-height:94vh;max-height:94dvh;border-radius:14px}#michelinDirectory .micHeader{padding:14px 14px 10px}#michelinDirectory .micContent{padding:12px}#michelinDirectory .micFooter{padding:10px 14px}#michelinDirectory .micGrid{grid-template-columns:1fr;gap:9px}#michelinDirectory .micFilters{grid-template-columns:repeat(2,minmax(0,1fr))}#michelinDirectory .micFilters input{grid-column:1/-1}#michelinDirectory h2{font-size:20px}}
