@@ -18,6 +18,38 @@ const CONFIG={
   }
 };
 
+// Presentation taxonomy only. Keep every existing category and subcategory key.
+const BUSINESS_CATEGORY_GROUPS=[
+  {label:'음식·카페',ids:['restaurant','cafe']},
+  {label:'숙박·관광·레저',ids:['stay','attraction','golf']},
+  {label:'뷰티·마사지',ids:['spa','barber']},
+  {label:'밤문화',ids:['bar','karaoke']},
+  {label:'쇼핑·환전',ids:['shopping','market','exchange']},
+  {label:'의료·생활',ids:['hospital','pharmacy','public_office']}
+];
+const BUSINESS_SUB_GROUPS={
+  restaurant:[
+    {label:'동아시아',ids:['한식','일식','중식','대만']},
+    {label:'동남아시아',ids:['베트남','태국','싱가포르','말레이시아','인도네시아','필리핀']},
+    {label:'남아시아·중동',ids:['인도','네팔','터키','중동']},
+    {label:'유럽·미주',ids:['이탈리아','프랑스','스페인','그리스','미국','멕시코','양식']},
+    {label:'기타 음식',ids:['퓨전','다국적','기타']}
+  ],
+  hospital:[
+    {label:'진료·검진',ids:['종합병원·일반진료','건강검진','응급실']},
+    {label:'전문 진료과',ids:['내과','정형외과','피부과','치과','안과','이비인후과','산부인과','소아과','비뇨의학과']},
+    {label:'반려동물',ids:['동물병원']}
+  ]
+};
+function groupedBusinessCategories(){
+  const seen=new Set(),groups=BUSINESS_CATEGORY_GROUPS.map(group=>({label:group.label,items:group.ids.filter(id=>CONFIG.categories[id]&&!seen.has(id)&&(seen.add(id),true)).map(id=>[id,CONFIG.categories[id].label])})).filter(g=>g.items.length);
+  const remaining=Object.entries(CONFIG.categories).filter(([id])=>!seen.has(id)).map(([id,c])=>[id,c.label]);if(remaining.length)groups.push({label:'기타',items:remaining});return groups;
+}
+function groupedBusinessSubcategories(category){
+  const subs=CONFIG.categories[category]?.subs||[],seen=new Set(),groups=(BUSINESS_SUB_GROUPS[category]||[]).map(group=>({label:group.label,items:group.ids.filter(id=>subs.includes(id)&&!seen.has(id)&&(seen.add(id),true)).map(id=>[id,id])})).filter(g=>g.items.length);
+  const remaining=subs.filter(id=>!seen.has(id)).map(id=>[id,id]);if(remaining.length)groups.push({label:groups.length?'기타':'세부 업종',items:remaining});return groups;
+}
+
 // Google Places types used by registration and address/name validation.
 const PUBLIC_OFFICE_PLACE_TYPES={
   embassy:'대사관·영사관',police:'경찰서',post_office:'우체국',
@@ -359,28 +391,28 @@ const AREA_TYPES=[
 ];
 
 const NAV_CATEGORIES=[
-  {id:'stay',label:'숙소',kind:'business'},
   {id:'restaurant',label:'식당',kind:'business'},
+  {id:'cafe',label:'카페',kind:'business'},
+  {id:'stay',label:'숙소',kind:'business'},
+  {id:'attraction-nav',label:'관광명소',kind:'area',type:'관광명소'},
+  {id:'street',label:'거리',kind:'area',type:'거리'},
+  {id:'golf-nav',label:'골프장',kind:'golf',type:'골프장'},
   {id:'spa',label:'마사지',kind:'business'},
   {id:'barber',label:'이발소',kind:'business'},
-  {id:'karaoke',label:'가라오케',kind:'business'},
-  {id:'cafe',label:'카페',kind:'business'},
-  {id:'exchange',label:'환전소',kind:'business'},
-  {id:'shopping',label:'쇼핑',kind:'shopping',type:'쇼핑'},
   {id:'bar',label:'클럽·바',kind:'business'},
-  {id:'street',label:'거리',kind:'area',type:'거리'},
+  {id:'karaoke',label:'가라오케',kind:'business'},
+  {id:'shopping',label:'쇼핑',kind:'shopping',type:'쇼핑'},
   {id:'market-nav',label:'시장',kind:'area',type:'시장'},
+  {id:'exchange',label:'환전소',kind:'business'},
   {id:'airport',label:'공항',kind:'airport',type:'공항'},
   {id:'metro',label:'전철',kind:'point',type:'전철역'},
   {id:'train',label:'기차역',kind:'point',type:'기차역'},
   {id:'cruise',label:'유람선·수상버스',kind:'point',type:'유람선·수상버스'},
   {id:'citytour',label:'시티투어 버스',kind:'point',type:'시티투어 버스'},
-  {id:'korean-zone',label:'한인생활권',kind:'area',type:'한인생활권'},
   {id:'hospital',label:'병원',kind:'point',type:'병원'},
   {id:'pharmacy',label:'약국',kind:'point',type:'약국'},
   {id:'public_office',label:'공공기관',kind:'business'},
-  {id:'attraction-nav',label:'관광명소',kind:'area',type:'관광명소'},
-  {id:'golf-nav',label:'골프장',kind:'golf',type:'골프장'}
+  {id:'korean-zone',label:'한인생활권',kind:'area',type:'한인생활권'}
 ];
 
 

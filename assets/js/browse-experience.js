@@ -22,16 +22,16 @@
   for(const id of ['browseCity','browseCategory','browseBenefit','browseQuery'])el(id).closest('label').hidden=true;
   const options=values=>values.map(([value,label])=>`<option value="${esc(value)}">${esc(label)}</option>`).join('');
   el('browseCity').innerHTML=options([['all','전체 지역'],...Object.entries(CITY_DATA).map(([k,v])=>[k,v.label])]);
-  el('browseCategory').innerHTML=options([['all','전체 업종'],...Object.entries(CONFIG.categories).map(([k,v])=>[k,v.label])]);
+  el('browseCategory').innerHTML=businessCategoryOptions('전체 업종');
   el('browseRating').innerHTML=options(['all','5','4','3','2','1'].map(key=>[key,ratings[key]]));el('browseBenefit').innerHTML=options(Object.entries(benefits));
-  el('browseTag').innerHTML=options([['all','전체 메뉴'],...RESTAURANT_TAGS.map(t=>[t,t])]);
+  el('browseTag').innerHTML=groupedOptionsHtml(RESTAURANT_TAG_GROUPS.map(g=>({label:g.label,items:g.tags.map(t=>[t,t])})),{allLabel:'전체 메뉴'});
   for(const [key,id] of Object.entries({city:'browseCity',category:'browseCategory',rating:'browseRating'})){
     const select=quick.querySelector(`[data-browse-filter="${key}"]`);select.innerHTML=el(id).innerHTML;
     // Retain the descriptive first option when labels are visually hidden.
   }
   function subOptions(value='all'){
     const category=el('browseCategory').value;
-    el('browseSub').innerHTML=options([['all','전체'],...(CONFIG.categories[category]?.subs||[]).map(s=>[s,s])]);el('browseSub').value=value;
+    el('browseSub').innerHTML=businessSubcategoryOptions(category,'전체 세부 업종');el('browseSub').value=value;
     if(!el('browseSub').value)el('browseSub').value='all';
     el('browseSub').disabled=category==='all';el('browseTagField').hidden=category!=='restaurant';
   }

@@ -13,9 +13,16 @@
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','메뉴 닫기');close.onclick=()=>menu.close();head.append(title,close);menu.append(head);
  const content=document.createElement('div');content.className='cleanMenuContent';menu.append(content);document.body.append(menu);
  const controls=[document.querySelector('.brand'),byId('shareMapApp'),byId('homeScreenBar'),document.querySelector('.communityStats'),document.querySelector('.operatorOptions')];
- for(const node of controls)if(node)content.append(node);
- // Travel materials already have a permanent tab; do not duplicate them in the menu.
- content.querySelector('a[href="./guide/materials/"]')?.remove();
+ const section=(id,label)=>{const group=document.createElement('section');group.className='cleanMenuSection';group.dataset.menuSection=id;const h=document.createElement('h3');h.textContent=label;group.append(h);content.append(group);return group;};
+ const discover=section('discover','맛집·여행'),community=section('community','카페·커뮤니티'),app=section('app','지도 이용'),admin=section('admin','운영자');
+ // Travel materials have a permanent tab. Keep the existing guide link and café link, but group them by purpose.
+ const legacyBrand=controls[0],guide=legacyBrand?.querySelector('#mapGuideLink');
+ legacyBrand?.querySelector('a[href="./guide/materials/"]')?.remove();
+ if(guide){const links=document.createElement('div');links.className='brandLinks';links.append(guide);discover.append(links);}
+ if(legacyBrand)community.append(legacyBrand);
+ if(controls[3])community.append(controls[3]);
+ for(const node of controls.slice(1,3))if(node)app.append(node);
+ if(controls[4]){admin.append(controls[4]);const syncAdmin=()=>{admin.hidden=controls[4].hidden;};new MutationObserver(syncAdmin).observe(controls[4],{attributes:true,attributeFilter:['hidden']});syncAdmin();}else admin.hidden=true;
  const button=document.createElement('button');button.id='mapMenuButton';button.type='button';button.setAttribute('aria-label','메뉴 열기');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',menu.id);button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';button.onclick=()=>menu.showModal();top.append(button);
  menu.addEventListener('click',e=>{if(e.target===menu)menu.close();else if(e.target.closest('button,a')&&!e.target.closest('.cleanMenuHead'))menu.close();});
  const location=byId('locBtn');

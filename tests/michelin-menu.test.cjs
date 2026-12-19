@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {JSDOM}=require('jsdom');
+const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const src=read('assets/js/01-data-storage.js'),render=read('assets/js/03-business-ui.js'),data=JSON.parse(read('assets/data/michelin-vietnam-2026.json'));
+(async()=>{
+ const matching=data.restaurants.find(p=>p.memberId);
+ const dom=new JSDOM('<body class="cleanMap"><div id="mapQuickFilters"><select></select><button id="mapNearbyButton">주변</button><div id="mapNearbyMenu" hidden></div></div><aside id="businessSide"><div class="browseQuickFilters"></div><div id="list"><article class="card" data-id="'+matching.memberId+'"><div class="badges"></div></article></div></aside><dialog id="mapMainMenu"><div class="cleanMenuContent"><section data-menu-section="discover"><h3>맛집·여행</h3></section></div></dialog></body>',{url:'https://fixture.invalid/',runScripts:'outside-only'});
+ try{
+  const w=dom.window,d=w.document;w.fetch=async()=>({ok:true,json:async()=>data});
+  w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open')};
+  w.esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  // Lexical declarations are scoped inside an eval; evaluate taxonomy and checks together.
+  const mapped=w.eval(src.slice(0,src.indexOf('// Google Places types used by registration'))+'\n'+render.slice(render.indexOf('function groupedOptionsHtml('),render.indexOf('function renderCats()'))+'\n({cats:Object.keys(CONFIG.categories),groups:groupedBusinessCategories(),subs:Object.fromEntries(Object.entries(CONFIG.categories).map(([k,v])=>[k,{expected:v.subs,actual:groupedBusinessSubcategories(k).flatMap(g=>g.items.map(x=>x[0]))}])),categoryHtml:businessCategoryOptions("전체 업종"),subHtml:businessSubcategoryOptions("restaurant","전체")})');
+  const ids=mapped.groups.flatMap(g=>g.items.map(x=>x[0]));assert.deepEqual([...ids].sort(),[...mapped.cats].sort());
+  assert.equal(new Set(ids).size,ids.length);
+  for(const {expected,actual} of Object.values(mapped.subs))assert.deepEqual([...actual].sort(),[...expected].sort());
+  assert.match(mapped.categoryHtml,/<optgroup label="음식·카페">/);assert.match(mapped.subHtml,/<optgroup label="동아시아">/);
+  w.eval(read('assets/js/michelin-directory.js'));
+  await w.MichelinDirectory.open();
+  assert.equal(d.querySelector('#mapQuickFilters #michelinOpenMap').textContent.includes('189곳'),true);
+  assert.equal(d.querySelector('#businessSide > .browseQuickFilters #michelinOpenList').textContent.includes('미쉐린'),true);
+  assert.equal(d.querySelector('[data-menu-section="discover"] #michelinOpenMenu')!==null,true);
+  assert.equal(d.querySelectorAll('.micCard').length,data.restaurants.length);
+  assert.deepEqual([...d.querySelectorAll('.micCityTitle')].map(e=>e.firstChild.textContent),['호치민','하노이','다낭']);
+  for(const section of d.querySelectorAll('.micCitySection'))assert.deepEqual([...section.querySelectorAll('.micTierTitle')].map(e=>e.firstChild.textContent),['미쉐린 1스타','빕 구르망','미쉐린 셀렉티드']);
+  assert.ok(d.querySelector('#list .micMemberBadge'),'verified registered business is marked');
+  const change=(label,value)=>{const e=d.querySelector('select[aria-label="'+label+'"]');e.value=value;e.dispatchEvent(new w.Event('change'));};
+  d.querySelector('.micCityButton[data-city-key="hcmc"]').click();change('미쉐린 선정 등급','star');
+  assert.equal(d.querySelectorAll('.micCard').length,data.restaurants.filter(p=>p.city==='hcmc'&&p.tier==='star').length);
+  change('요리 종류','Vietnamese Contemporary');
+  assert.equal(d.querySelectorAll('.micCard').length,data.restaurants.filter(p=>p.city==='hcmc'&&p.tier==='star'&&p.cuisine==='Vietnamese Contemporary').length);
+  assert.match(w.MichelinDirectory.badgeHtml(matching.memberId),/micMemberBadge/);assert.equal(w.MichelinDirectory.badgeHtml('not-present'),'');
+  console.log('PASS Michelin entries, 189 grouped directory cards, verified member badges, region/tier/cuisine filters and lossless category groups');
+ }finally{dom.window.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

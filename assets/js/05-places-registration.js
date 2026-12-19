@@ -471,11 +471,11 @@ function fitGolfBounds(){
 }
 
 function fillAdmin(){
-  $('#pCat').innerHTML=Object.entries(CONFIG.categories).map(([id,v])=>`<option value="${id}">${v.label}</option>`).join('');
+  $('#pCat').innerHTML=businessCategoryOptions();
   fillSubs();
 }
 function fillSubs(){
-  $('#pSub').innerHTML=CONFIG.categories[$('#pCat').value].subs.map(s=>`<option>${s}</option>`).join('');
+  $('#pSub').innerHTML=businessSubcategoryOptions($('#pCat').value);
   renderRestaurantTagChoices([]);
 }
 
