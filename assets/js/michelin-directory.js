@@ -62,7 +62,8 @@ function render(){
    const actions=make('div','micActions');
    const map=button(p.memberId?'지도에서 보기':'지도에서 찾기','micMap');map.onclick=()=>showOnMap(p);
    const link=make('a','micOfficial','공식 가이드 ↗');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
-   actions.append(map,link);card.append(badges,name,meta,address,actions);cards.append(card);
+   const share=button('링크 복사','micShare');share.setAttribute('aria-label',p.name+' 공유 링크 복사');share.onclick=async()=>{const url=window.MapSharing?.michelinUrl(p.id);const ok=await window.MapSharing?.copyUrl(url,dialog);share.textContent=ok?'복사됨 ✓':'복사 실패';setTimeout(()=>{share.textContent='링크 복사';},2000);};
+   actions.append(map,share,link);card.append(badges,name,meta,address,actions);cards.append(card);
    }
    group.append(cards);citySection.append(group);
   }

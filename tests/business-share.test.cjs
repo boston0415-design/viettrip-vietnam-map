@@ -50,7 +50,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     const dialog=f.w.document.getElementById('businessShareDialog');assert(dialog.open);
     assert.equal(f.w.document.getElementById('businessSharePlace').textContent,'테스트 <업소>');
     const buttons=dialog.querySelectorAll('[data-copy-value]');assert.equal(buttons.length,1);
-    assert.equal(buttons[0].textContent,'링크만 복사');
+    assert.equal(buttons[0].textContent,'링크 복사 · 사진 미리보기');assert.equal(dialog.querySelector('#businessShareOptions > button'),buttons[0],'plain URL copy is the primary action');
     assert(dialog.querySelector('#businessShareImage').src.includes('vietmap-512.png'));
     assert.match(dialog.querySelector('#businessShareRating').textContent,/회원 평가/);
     assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,3);
@@ -58,7 +58,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     assert(dialog.querySelector('[data-kakao-share]').hidden,'never display an unusable Kakao button');
     assert(dialog.querySelector('[data-native-share]').hidden);
     const copied=decodeURIComponent(buttons[0].dataset.copyValue);
-    assert.equal(copied,'https://viettrip-vietnam-map.pages.dev/share/place/shared-1?v=3');
+    assert.equal(copied,'https://viettrip-vietnam-map.pages.dev/share/business/shared-1');
     assert.equal(decodeURIComponent(buttons[0].dataset.copyValue),copied);
     assert(!dialog.querySelector('script'));
     let clipboard;Object.defineProperty(f.w,'isSecureContext',{value:true});Object.defineProperty(f.w.navigator,'clipboard',{value:{writeText:async value=>clipboard=value}});
@@ -72,7 +72,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     const rich=f.run('MapSharing.clipboardCard(target)');
     assert.match(rich.html,/테스트 &lt;업소&gt;/);assert.match(rich.html,/<img src="https:/);
     assert.match(rich.html,/회원 평가/);assert.match(rich.plain,/나트랑 테스트 주소/);
-    assert.match(rich.plain,/\?v=3$/);
+    assert.match(rich.plain,/\/share\/business\/shared-1$/);
     assert(dialog.querySelector('[data-card-save]'));
 
     f.w.handleCopyButton(null,addressButton);await tick();assert.equal(clipboard,'나트랑 테스트 주소');
@@ -90,7 +90,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     f.w.document.querySelector('#detail [data-business-share]').click();assert(dialog.open);
     assert.equal(f.w.document.getElementById('businessSharePlace').textContent,'다른 업체');assert.equal(dialog.querySelectorAll('[data-copy-value]').length,1);
     assert(!f.w.document.querySelector('#detail .businessAddress'),'no stale address for a venue without an address');
-    assert.equal(decodeURIComponent(dialog.querySelectorAll('[data-copy-value]')[0].dataset.copyValue),'https://viettrip-vietnam-map.pages.dev/share/place/shared-2?v=3');
+    assert.equal(decodeURIComponent(dialog.querySelectorAll('[data-copy-value]')[0].dataset.copyValue),'https://viettrip-vietnam-map.pages.dev/share/business/shared-2');
     dialog.close();f.run(`fixtures=[target];state.selected='shared-1';renderDetail()`);
     let shared;
     f.w.navigator.share=async data=>{shared=data;};
@@ -100,7 +100,7 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     assert.equal(native.textContent,'앱으로 공유');
     assert.equal(dialog.querySelectorAll('#businessShareOptions button:not([hidden])').length,4);
     assert(!dialog.querySelector('#businessShareHint').hidden);
-    native.click();await tick();assert.equal(shared.url,'https://viettrip-vietnam-map.pages.dev/share/place/shared-1?v=3');
+    native.click();await tick();assert.equal(shared.url,'https://viettrip-vietnam-map.pages.dev/share/business/shared-1');
     assert.equal(shared.text,undefined,'only the URL and title are passed to the app chooser to allow link previews');
     const hint=dialog.querySelector('#businessShareHint'),beforeCancel=hint.textContent;
     f.w.navigator.share=async()=>{throw Object.assign(Error('cancel'),{name:'AbortError'});};native.click();await tick();assert.equal(hint.textContent,beforeCancel);

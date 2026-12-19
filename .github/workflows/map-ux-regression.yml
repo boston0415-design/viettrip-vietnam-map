@@ -76,7 +76,7 @@ jobs:
           paths.push('assets/js/mobile-sheets.js','assets/css/mobile-sheets.css','assets/js/michelin-directory.js','assets/css/michelin-directory.css','assets/data/michelin-vietnam-2026.json','assets/js/05-places-registration.js','assets/css/clean-map-layout.css');
           paths.push('guide/index.html','guide/materials/index.html','assets/js/clean-map-layout.js','assets/js/community-reviews.js',...Array.from({length:62},(_,i)=>'guide/materials/images/'+String(i+1).padStart(2,'0')+'.png'));
           paths.push('assets/js/ai-airport-pickup.js','assets/js/chat-dock.js','assets/js/device-location.js','assets/js/destination-line.js','assets/css/interface-v2.css','assets/js/browse-experience.js','assets/js/list-layout.js','assets/icons/vietmap.svg','assets/icons/vietmap-180.png','assets/icons/vietmap-192.png','assets/icons/vietmap-512.png','assets/icons/vietmap-maskable-512.png','manifest.webmanifest');
-          paths.push('assets/js/venue-list-v4.js','assets/css/venue-list-v4.css');
+          paths.push('assets/js/map-sharing.js','assets/js/venue-list-v4.js','assets/css/venue-list-v4.css');
           const expected=new Map(await Promise.all(paths.map(async p=>[p,digest(await fs.readFile(p))])));
           let verified=false;
           await fs.mkdir('test-results',{recursive:true});
@@ -98,6 +98,23 @@ jobs:
             if(attempt<16)await new Promise(resolve=>setTimeout(resolve,15000));
           }
           if(!verified)throw new Error('Exact production version was not verified; do not report deployment as confirmed.');
+          // Verify the actual public share HTML and representative image without posting or editing data.
+          const business=new URL('share/business/96880ccd-6015-44a1-bd7a-16185782ae70',base);
+          const urlMeta=(html,key)=>html.match(new RegExp('<meta property="'+key+'" content="([^"]+)"'))?.[1];
+          for(const agent of ['NaverPreviewVerification/1.0','MessengerPreviewVerification/1.0']){
+            const response=await fetch(business,{headers:{'User-Agent':agent},signal:AbortSignal.timeout(15000),redirect:'manual'});
+            if(response.status!==200)throw new Error('Share page HTTP '+response.status);
+            const html=await response.text();
+            const title=urlMeta(html,'og:title'),desc=urlMeta(html,'og:description'),img=urlMeta(html,'og:image');
+            if(!title?.includes('OM Nướng')||!desc||!img?.includes('/share/photo/')||urlMeta(html,'og:url')!==business.href||html.includes('http-equiv="refresh"'))throw new Error('Missing live OG metadata');
+            const picture=await fetch(img,{headers:{'User-Agent':agent},signal:AbortSignal.timeout(15000),redirect:'manual'});
+            if(picture.status!==200||!picture.headers.get('content-type')?.startsWith('image/'))throw new Error('Photo fetch HTTP '+picture.status);
+            await picture.arrayBuffer();console.log('PASS public share preview',agent,title,picture.headers.get('content-type'));
+          }
+          const mic=new URL('share/michelin/hcmc-banh-xeo-46a',base);
+          const mr=await fetch(mic,{signal:AbortSignal.timeout(15000),redirect:'manual'});
+          const mh=await mr.text();if(mr.status!==200||urlMeta(mh,'og:url')!==mic.href||!urlMeta(mh,'og:title')?.includes('46A'))throw new Error('Missing Michelin share metadata');
+          console.log('PASS public Michelin share preview');
           NODE
       - uses: actions/upload-artifact@v4
         if: always()

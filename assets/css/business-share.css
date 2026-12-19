@@ -19,11 +19,11 @@
 #businessSharePlace{font-size:13px;line-height:1.5;color:#52635b;margin:0 0 12px;overflow-wrap:anywhere}
 #businessShareOptions{display:flex;flex-direction:column;gap:4px}
 #businessShareOptions .copyBtn{justify-content:flex-start;min-width:0;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:#f4f7f5;color:#38584f;font:500 14px/1.5 system-ui,sans-serif;text-align:left}
-#businessShareOptions .copyBtn:first-child{color:#24756c;font-weight:650;background:#e9f4ee}
+#businessShareOptions .copyBtn:first-child{justify-content:center;color:#fff;font-weight:750;background:#247f78}
 #businessShareOptions .copyBtn.copied{color:#176344;background:#e0f0e7}
 #businessShareHint{font-size:12px;line-height:1.6;color:#66776e;margin:12px 0 0}
 #businessShareDialog button:focus-visible{outline:2px solid #247f78;outline-offset:2px}
-@media(hover:hover){#businessShareOptions .copyBtn:hover,#detail .detailQuickActions button:hover,#detail .detailQuickActions a:not(.directionsButton):hover{background:#dfefe6}}
+@media(hover:hover){#businessShareOptions .copyBtn:not(:first-child):hover,#detail .detailQuickActions button:hover,#detail .detailQuickActions a:not(.directionsButton):hover{background:#dfefe6}}
 @media(min-width:901px){#detail:not(.externalDetail) #detailExpandBtn{display:none}}
 @media(max-width:900px){
  #detail .detailQuickActions{scrollbar-width:none}

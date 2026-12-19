@@ -31,7 +31,7 @@ const script=fs.readFileSync('assets/js/map-sharing.js','utf8');
  assert.match(card.html,/등록 &lt;업소&gt;/);
  assert.match(card.html,/회원 평균 ★ 4.5 · 평가 2개/);
  assert.match(card.html,/간략한 설명 &amp; 특색/);
- assert.match(card.html,/href="https:\/\/viettrip-vietnam-map.pages.dev\/share\/place\/hotel-1\?v=3"/);
+ assert.match(card.html,/href="https:\/\/viettrip-vietnam-map.pages.dev\/share\/business\/hotel-1"/);
  assert.match(card.plain,/등록 <업소>\n회원 평균 ★ 4.5 · 평가 2개/);
  assert.match(card.plain,/간략한 설명 & 특색/);
  assert.equal(await sharing.copyCard(place),'rich');

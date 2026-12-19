@@ -7,9 +7,7 @@
 
   function url(place){
     if(!validId(place?.id))return '';
-    const link=new URL('/share/place/'+encodeURIComponent(place.id),publicOrigin);
-    link.searchParams.set('v','3');
-    return link.href;
+    return window.MapSharing?.businessUrl(place)||new URL('/share/business/'+encodeURIComponent(place.id),publicOrigin).href;
   }
   function text(place){
     const link=url(place);
@@ -36,8 +34,8 @@
       dialog.querySelector('#businessShareSummary').textContent=[card.labels,card.detail].filter(Boolean).join(' · ');
     }
     dialog.querySelector('#businessShareOptions').innerHTML=[
-      '<button type="button" class="copyBtn shareCardCopy" data-card-copy>사진·별점 카드 복사</button>',
-      copyButtonHtml('링크만 복사',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
+      copyButtonHtml('링크 복사 · 사진 미리보기',url(place)).replace('class="copyBtn"','class="copyBtn shareInfoCopy"'),
+      '<button type="button" class="copyBtn shareCardCopy" data-card-copy>사진·별점 카드 복사 (대체)</button>',
       '<button type="button" class="copyBtn" data-native-share hidden>앱으로 공유</button>',
       '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>',
       '<button type="button" class="copyBtn shareImageSave" data-card-save>이미지 복사·저장</button>'
@@ -45,7 +43,7 @@
     const hint=dialog.querySelector('#businessShareHint');
     const kakaoButton=dialog.querySelector('[data-kakao-share]');
     const nativeButton=dialog.querySelector('[data-native-share]');
-    hint.textContent='카페·블로그에는 카드 복사, 메신저에는 링크 복사를 이용하세요.'+(card&&!card.hasPhoto?' 등록 사진이 없어 지도 로고를 표시합니다.':'');
+    hint.textContent='링크를 복사해 카페·블로그 또는 메신저에 붙여넣으면 지원되는 앱에서 사진·업소명·평점이 미리보기로 표시됩니다.'+(card&&!card.hasPhoto?' 등록 사진이 없어 지도 로고를 표시합니다.':'');
     hint.hidden=false;
     const cardButton=dialog.querySelector('[data-card-copy]'),saveButton=dialog.querySelector('[data-card-save]');
     const stillCurrent=()=>dialog.open&&dialog.querySelector('[data-card-copy]')===cardButton;
@@ -81,7 +79,7 @@
       hint.textContent='';hint.hidden=true;
       const ok=await window.MapSharing?.share(place,{kakao});
       if(!ok && dialog.open && dialog.querySelector('#businessShareOptions [data-native-share]')===nativeButton){
-        hint.textContent='공유창을 열지 못했습니다. 링크만 복사를 이용하세요.';
+        hint.textContent='공유창을 열지 못했습니다. 링크 복사를 이용하세요.';
         hint.hidden=false;
       }
     };

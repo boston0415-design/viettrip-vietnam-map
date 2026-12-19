@@ -4,7 +4,10 @@
     "/api/ask-map",
     "/api/answer-map",
     "/api/product-info",
-    "/share/place/*"
+    "/share/place/*",
+    "/share/business/*",
+    "/share/photo/*",
+    "/share/michelin/*"
   ],
   "exclude": []
 }

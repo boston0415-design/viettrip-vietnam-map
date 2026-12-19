@@ -81,3 +81,5 @@ body.cleanMap .micMember-green{background:#e2f0e5!important;border-color:#c4ddc9
 #michelinDirectory .micCityButton{min-width:0;padding:10px 3px;border:1px solid #dae1e8;background:#f6f8fb;color:#36455a;border-radius:9px;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
 #michelinDirectory .micCityButton[aria-pressed="true"]{color:#fff;background:#b42339;border-color:#b42339}
 @media(max-width:650px){#michelinDirectory .micCityButton{font-size:11.5px;padding:10px 2px}}
+
+#michelinDirectory .micShare{border:1px solid #d1e0da;background:#fff;border-radius:8px;padding:9px 10px;color:#24746c;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:38px}

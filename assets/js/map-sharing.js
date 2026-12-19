@@ -39,10 +39,17 @@
   const ratingText=rating!==null?'회원 평균 ★ '+rating+' · 평가 '+count+'개':available?'아직 회원 평가 없음':'회원 평가 정보 확인 중';
   return {name,title:name+(rating!==null?' · ★ '+rating:''),description:tidy([ratingText,labels,detail].filter(Boolean).join(' | '),190),image:actualImage||fallbackImage,hasPhoto:Boolean(actualImage),rating,count,ratingText,labels,detail};
  }
+ function businessUrl(place){return place?.id&&/^[a-zA-Z0-9_-]{1,160}$/.test(place.id)?origin+'/share/business/'+encodeURIComponent(place.id):'';}
+ function michelinUrl(id){return typeof id==='string'&&/^[a-zA-Z0-9_%.-]{1,200}$/.test(id)?origin+'/share/michelin/'+encodeURIComponent(id):'';}
+ async function copyUrl(link,container){
+  if(!link)return false;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(link);return true;}}catch{}
+  const holder=document.createElement('textarea');holder.value=link;holder.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+  const focused=document.activeElement;(container||document.body).append(holder);holder.select();
+  try{return Boolean(document.execCommand?.('copy'));}catch{return false;}finally{holder.remove();focused?.focus({preventScroll:true});}
+ }
  function payload(place){
-  const url=new URL('/',origin);
-  if(place?.id&&/^[a-zA-Z0-9_-]{1,160}$/.test(place.id)){url.pathname='/share/place/'+encodeURIComponent(place.id);url.searchParams.set('v','3');}
-  const p=preview(place);return {title:p.title,text:p.description,url:url.href};
+  const p=preview(place);return {title:p.title,text:p.description,url:businessUrl(place)||origin+'/'};
  }
 
  // HTML-aware editors receive the actual picture, rating and summary. Text-only
@@ -161,5 +168,5 @@
   if(kakao){if(!ready)return false;try{window.Kakao.Share.sendDefault({objectType:'feed',content:{title:data.title,description:data.text,imageUrl:p.image,link:{mobileWebUrl:data.url,webUrl:data.url}},buttons:[{title:place?'업소 위치 보기':'베트남맵 열기',link:{mobileWebUrl:data.url,webUrl:data.url}}]});return true;}catch{return false;}}
   if(!nativeAvailable(place))return false;try{await navigator.share(nativePayload(place));return true;}catch(error){return error?.name==='AbortError';}
  }
- window.MapSharing={preview,payload,clipboardCard,copyCard,cardImage,saveCardImage,copyCardImage,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
+ window.MapSharing={preview,payload,businessUrl,michelinUrl,copyUrl,clipboardCard,copyCard,cardImage,saveCardImage,copyCardImage,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
 })();
