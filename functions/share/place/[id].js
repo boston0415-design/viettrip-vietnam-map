@@ -2,7 +2,7 @@
 const origin='https://viettrip-vietnam-map.pages.dev';
 const endpoint='https://oopxtadfimshydsskcyq.supabase.co';
 const anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vcHh0YWRmaW1zaHlkc3NrY3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NjcyMDYsImV4cCI6MjEwNTE0MzIwNn0.iPS9NPtWvxV6NSe1uL4vTb-76EC-FGdS_jyUU4IRuzo";
-const shareCode='20261219-preview5';
+const shareCode='20261219-preview6';
 const imageFallback=origin+'/assets/icons/vietmap-512.png?v=20261216-v2';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tidy=(value,max=140)=>{
@@ -101,11 +101,11 @@ function page({request,p,canonical,stableCard=true,map,reviewsAvailable=true,act
  // Existing legacy links retain the direct-map behavior; new links show the card.
  const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · 베트남맵</title>
 <link rel="canonical" href="${escape(canonical)}"><meta name="description" content="${description}"><meta name="robots" content="index,follow,max-image-preview:large">
-${meta('og:type','website')}${meta('og:locale','ko_KR')}${meta('og:site_name','일상탈출 베트남맵')}${meta('og:title',p.title)}${meta('og:description',p.description)}${meta('og:image',p.image)}${meta('og:image:secure_url',p.image)}${p.imageType?meta('og:image:type',p.imageType):''}${meta('og:image:alt',p.hasPhoto?p.name+' 사진':'일상탈출 베트남맵')}${!p.hasPhoto?meta('og:image:width','512')+meta('og:image:height','512'):''}${meta('og:url',canonical)}
+${meta('og:type','website')}${meta('og:locale','ko_KR')}${meta('og:site_name','일상탈출 베트남맵')}${meta('og:title',p.title)}${meta('og:description',p.description)}${meta('og:image',p.image)}${meta('og:image:secure_url',p.image)}${p.imageType?meta('og:image:type',p.imageType):''}${meta('og:image:alt',p.hasPhoto?p.name+' 사진'+(p.imageSource?' · '+p.imageSource:''):'일상탈출 베트남맵')}${!p.hasPhoto?meta('og:image:width','512')+meta('og:image:height','512'):''}${meta('og:url',canonical)}
 ${twitter('twitter:card','summary_large_image')}${twitter('twitter:title',p.title)}${twitter('twitter:description',p.description)}${twitter('twitter:image',p.image)}${twitter('twitter:image:alt',p.hasPhoto?p.name+' 사진':'일상탈출 베트남맵')}
 <link rel="icon" href="/assets/icons/vietmap-192.png">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f0f4f8;color:#1e3042;font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 14px;display:grid;place-items:center}main{width:min(100%,460px);background:white;border:1px solid #dbe3eb;border-radius:18px;overflow:hidden;box-shadow:0 8px 35px #22394f14}.hero{width:100%;aspect-ratio:1.91;object-fit:cover;background:#edf2f5;display:block}.hero.logo{object-fit:contain;padding:16px;background:#e8f0ef}.body{padding:20px}.brand{font-size:12px;color:#627386;margin:0 0 6px;font-weight:600}h1{font-size:23px;line-height:1.3;margin:0 0 9px;overflow-wrap:anywhere;letter-spacing:-.045em}.rating{display:flex;align-items:center;gap:7px;font-size:13px;color:#526477;margin:0 0 8px}.rating strong{color:#9b6a0d;font-size:18px;font-weight:700}.labels{color:#526477;font-size:13px;margin:0 0 10px}.summary{font-size:15px;margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}.address{font-size:12px;color:#576b7b;margin:0 0 18px;overflow-wrap:anywhere}a{display:block;padding:12px 16px;border-radius:11px;background:#1d4ed8;color:white;text-align:center;text-decoration:none;font-weight:650}a:focus-visible{outline:2px solid #1d4ed8;outline-offset:3px}</style></head>
-<body><main><img class="hero${p.hasPhoto?'':' logo'}" src="${image}" alt="${escape(p.hasPhoto?p.name+' 사진':'베트남맵')}"><div class="body"><p class="brand">일상탈출 베트남맵</p><h1>${name}</h1><p class="rating">${p.rating!==null?`<strong>★ ${escape(p.rating)}</strong><span>회원 평가 ${p.count}개</span>`:escape(p.ratingLabel||(reviewsAvailable?'아직 회원 평가 없음':'회원 평가 정보 확인 중'))}</p>${p.labels?`<p class="labels">${escape(p.labels)}</p>`:''}<p class="summary">${escape(p.detail)}</p>${p.address&&p.detail!==p.address?`<p class="address">${escape(p.address)}</p>`:''}<a id="openSharedBusiness" href="${escape(map)}">${escape(actionLabel)}</a></div></main>${stableCard?'':'<script defer src="/assets/js/share-open.js?v=20261217-og2"></script>'}</body></html>`;
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f0f4f8;color:#1e3042;font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 14px;display:grid;place-items:center}main{width:min(100%,460px);background:white;border:1px solid #dbe3eb;border-radius:18px;overflow:hidden;box-shadow:0 8px 35px #22394f14}.hero{width:100%;aspect-ratio:1.91;object-fit:cover;background:#edf2f5;display:block}.hero.logo{object-fit:contain;padding:16px;background:#e8f0ef}.body{padding:20px}.brand{font-size:12px;color:#627386;margin:0 0 6px;font-weight:600}h1{font-size:23px;line-height:1.3;margin:0 0 9px;overflow-wrap:anywhere;letter-spacing:-.045em}.rating{display:flex;align-items:center;gap:7px;font-size:13px;color:#526477;margin:0 0 8px}.rating strong{color:#9b6a0d;font-size:18px;font-weight:700}.labels{color:#526477;font-size:13px;margin:0 0 10px}.summary{font-size:15px;margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}.address{font-size:12px;color:#576b7b;margin:0 0 18px;overflow-wrap:anywhere}a{display:block;padding:12px 16px;border-radius:11px;background:#1d4ed8;color:white;text-align:center;text-decoration:none;font-weight:650}a:focus-visible{outline:2px solid #1d4ed8;outline-offset:3px}.source{display:inline;background:none;color:#526477;padding:0;border:0;font-size:11px;text-decoration:underline;font-weight:400}.sourceNote{margin:8px 0 14px;font-size:11px;color:#576b7b}</style></head>
+<body><main><img class="hero${p.hasPhoto?'':' logo'}" src="${image}" alt="${escape(p.hasPhoto?p.name+' 사진':'베트남맵')}"><div class="body"><p class="brand">일상탈출 베트남맵</p><h1>${name}</h1><p class="rating">${p.rating!==null?`<strong>★ ${escape(p.rating)}</strong><span>회원 평가 ${p.count}개</span>`:escape(p.ratingLabel||(reviewsAvailable?'아직 회원 평가 없음':'회원 평가 정보 확인 중'))}</p>${p.labels?`<p class="labels">${escape(p.labels)}</p>`:''}<p class="summary">${escape(p.detail)}</p>${p.address&&p.detail!==p.address?`<p class="address">${escape(p.address)}</p>`:''}${p.sourceUrl?`<p class="sourceNote">사진: <a class="source" href="${escape(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escape(p.imageSource)}</a></p>`:'' }<a id="openSharedBusiness" href="${escape(map)}">${escape(actionLabel)}</a></div></main>${stableCard?'':'<script defer src="/assets/js/share-open.js?v=20261217-og2"></script>'}</body></html>`;
  return new Response(request.method==='HEAD'?null:html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':reviewsAvailable?'public, max-age=60, s-maxage=300':'no-store','X-Content-Type-Options':'nosniff','X-Share-Code':shareCode,'Content-Security-Policy':"default-src 'none'; img-src https:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 }
 
@@ -157,6 +157,16 @@ export async function onRequestPhoto({request,params}){
 }
 const michelinTiers={star:'미쉐린 1스타',bib:'빕 구르망',selected:'미쉐린 셀렉티드'};
 const michelinCities={hcmc:'호치민',hanoi:'하노이',danang:'다낭'};
+const michelinCuisineNames={'Vietnamese':'베트남 요리','Vietnamese Contemporary':'현대 베트남 요리','Noodles':'면 요리','Innovative':'창의적 요리','International':'세계 요리','French':'프랑스 요리','Japanese':'일식','Chinese':'중식','Seafood':'해산물','Street Food':'길거리 음식','Vegetarian':'채식','Contemporary':'현대 요리','Asian':'아시아 요리','Sushi':'스시','European':'유럽 요리','Italian':'이탈리아 요리','Modern Cuisine':'모던 요리','Steakhouse':'스테이크','Thai':'태국 요리','Korean':'한식','Cantonese':'광둥 요리','Mediterranean Cuisine':'지중해 요리','Latin American':'중남미 요리','Fish and Seafood':'생선·해산물','Asian Contemporary':'현대 아시아 요리','European Contemporary':'현대 유럽 요리','French Contemporary':'현대 프랑스 요리','British Contemporary':'현대 영국 요리','Teppanyaki':'철판 요리','Korean Contemporary':'현대 한식','Fusion':'퓨전 요리','Indian':'인도 요리','Rice Dishes':'쌀 요리','Small eats':'간단한 음식','Italian Contemporary':'현대 이탈리아 요리'};
+const verifiedMichelinInfo={
+ 'danang-la-maison-1888':{
+  summary:'인터컨티넨탈 다낭 리조트의 현대 프랑스 파인다이닝. 크리스티앙 르 스케르 셰프의 계절별 코스 요리와 와인 페어링이 특징입니다.',
+  image:'https://digital.ihg.com/is/image/ihg/intercontinental-danang-8210244397-2x1',
+  imageSource:'인터컨티넨탈 다낭(IHG) 공식 홈페이지',
+  sourceUrl:'https://www.ihg.com/intercontinental/hotels/us/en/danang-city/dadha/hoteldetail/dining',
+  imageType:'image/jpeg'
+ }
+};
 export async function onRequestMichelin({request,env}){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  let id;try{id=decodeURIComponent(new URL(request.url).pathname.split('/').pop());}catch{return new Response('Invalid place',{status:400});}
@@ -172,8 +182,61 @@ export async function onRequestMichelin({request,env}){
   const label=michelinTiers[p.tier]||'미쉐린 가이드',city=michelinCities[p.city]||'베트남';
   const rank=[label,p.green?'그린 스타':''].filter(Boolean).join(' · ');
   const name=tidy(p.name,120),address=tidy(p.address,160);
-  const info={name,title:tidy([name,rank,address].join(' · '),175),description:tidy([rank,city,p.cuisine,address,m?.rating!==null&&m?.rating!==undefined?'회원 평균 ★ '+m.rating+'/5 · 평가 '+m.count+'개':''].filter(Boolean).join(' · '),260),labels:[rank,city,p.cuisine].filter(Boolean).join(' · '),detail:address,address,rating:m?.rating??null,count:m?.count??0,ratingLabel:rank,image:m?versionedPhoto(p.memberId,m.image):imageFallback,imageType:m?imageType(m.image):'image/png',hasPhoto:Boolean(m?.hasPhoto)};
+  const facts=verifiedMichelinInfo[p.id];
+  const cuisine=michelinCuisineNames[p.cuisine]||tidy(p.cuisine,50)||'요리';
+  const summary=facts?.summary||((m?.detail&&m.detail!==m.address)?m.detail:city+'의 '+cuisine+' 미쉐린 가이드 선정 레스토랑입니다.');
+  const memberPhoto=Boolean(m?.hasPhoto),officialPhoto=!memberPhoto&&facts?.image;
+  const image=memberPhoto?versionedPhoto(p.memberId,m.image):officialPhoto||imageFallback;
+  const sourceLabel=officialPhoto?facts.imageSource:'';
+  const info={name,title:tidy([name,p.tier==='star'?'★ '+rank:rank,m?.rating!=null?'회원 ★ '+m.rating:'',city].filter(Boolean).join(' · '),175),
+   description:tidy([rank,m?.rating!=null?'회원 평균 ★ '+m.rating+'/5 · 평가 '+m.count+'개':'',summary,address,sourceLabel?'사진: '+sourceLabel:''].filter(Boolean).join(' | '),320),
+   labels:[rank,city,cuisine].filter(Boolean).join(' · '),detail:summary,address,
+   rating:m?.rating??null,count:m?.count??0,ratingLabel:rank,image,imageType:memberPhoto?imageType(m.image):officialPhoto?facts.imageType:'image/png',
+   hasPhoto:Boolean(memberPhoto||officialPhoto),imageSource:sourceLabel,sourceUrl:officialPhoto?facts.sourceUrl:''};
   const canonical=origin+'/share/michelin/'+encodeURIComponent(id);
   return page({request,p:info,canonical,map:origin+'/?michelin='+encodeURIComponent(id),actionLabel:'베트남맵에서 맛집 보기',reviewsAvailable:!member||member.available});
  }catch{return new Response('잠시 후 다시 열어 주세요.',{status:503,headers:{'Cache-Control':'no-store'}});}
+}
+
+/* Legacy links copied from the map or cafe posts. Metadata is generated from
+   the same public share handler as query-free links; the real map remains
+   the response body so humans keep the original click-to-map behavior. */
+export async function onRequestLegacyRoot(context){
+ const {request,env}=context;
+ const url=new URL(request.url);
+ if(!['GET','HEAD'].includes(request.method)||url.pathname!=='/')return context.next();
+ const mic=url.searchParams.get('michelin')||'';
+ const placeId=url.searchParams.get('place')||'';
+ const isMic=/^(?:hcmc|hanoi|danang)-[a-zA-Z0-9_%.-]{1,195}$/.test(mic);
+ const isPlace=!isMic&&validId(placeId);
+ if(!isMic&&!isPlace)return context.next();
+ const id=isMic?mic:placeId,kind=isMic?'michelin':'business',key=isMic?'michelin':'place';
+ const canonical=origin+'/?'+key+'='+encodeURIComponent(id);
+ const shareRequest=new Request(origin+'/share/'+kind+'/'+encodeURIComponent(id),{method:'GET'});
+ const cardPromise=isMic?onRequestMichelin({request:shareRequest,env}):onRequest({request:shareRequest,params:{id}});
+ let base;
+ try{
+  const [mapResponse,card]=await Promise.all([context.next(),cardPromise]);
+  base=mapResponse;
+  if(!base.ok||!card.ok||!base.headers.get('content-type')?.includes('text/html'))return base;
+  const headers=new Headers(base.headers);
+  // Metadata belongs to a particular query, not to the generic cached map.
+  for(const h of ['Content-Length','Content-Encoding','ETag','Last-Modified'])headers.delete(h);
+  headers.set('Cache-Control','no-store');headers.set('X-Share-Code',shareCode);headers.set('X-Map-Link-Preview',kind);
+  if(request.method==='HEAD')return new Response(null,{status:base.status,headers});
+  const cardHtml=await card.text();
+  const head=cardHtml.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
+  const title=head.match(/<title>[\s\S]*?<\/title>/i)?.[0];
+  if(!title)return base;
+  const tags=(head.match(/<meta\s+(?:property="og:[^"]+"|name="(?:description|twitter:[^"]+|robots)")\s+content="[^"]*"\s*\/?\s*>/gi)||[]).filter(tag=>!tag.includes('property="og:url"'));
+  tags.push('<meta property="og:url" content="'+escape(canonical)+'">','<link rel="canonical" href="'+escape(canonical)+'">');
+  // Read only after the preview has been validated. This leaves the real app's
+  // markup, scripts, styles and selection behavior completely unchanged.
+  const original=await base.text();
+  const updated=original.replace(/<head([^>]*)>([\s\S]*?)<\/head>/i,(_,attrs,html)=>{
+   const clean=html.replace(/<title>[\s\S]*?<\/title>/gi,'').replace(/<meta\s+(?:property="og:[^"]+"|name="(?:description|twitter:[^"]+|robots)")\s+content="[^"]*"\s*\/?\s*>/gi,'').replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?\s*>/gi,'');
+   return '<head'+attrs+'>'+clean+'\n'+title+'\n'+tags.join('\n')+'\n</head>';
+  });
+  return new Response(updated,{status:base.status,headers});
+ }catch{if(base&&!base.bodyUsed)return base;return context.next();}
 }

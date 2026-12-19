@@ -1,6 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 (async()=>{
- const {onRequest,onRequestPhoto,onRequestMichelin}=await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync('functions/share/place/[id].js','utf8')).toString('base64'));
+ const {onRequest,onRequestPhoto,onRequestMichelin,onRequestLegacyRoot}=await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync('functions/share/place/[id].js','utf8')).toString('base64'));
  const origin='https://viettrip-vietnam-map.pages.dev';
  const stored='https://oopxtadfimshydsskcyq.supabase.co/storage/v1/object/public/place-photos/demo/real.webp';
  const place={id:'demo',name:'업소 <사진>',address:'277 Nguyễn Trãi, Hồ Chí Minh',area:'호치민',category:'restaurant',description:'업소 안내',initial_rating:5,photo_urls:[stored]};
@@ -34,11 +34,28 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   places={...place,photo_urls:['https://example.invalid/other.jpg']};const external=await onRequestPhoto({request:photoRequest,params:{id:'demo'}});assert.equal(external.status,302);assert(!seen.some(x=>x.url.includes('example.invalid')));
   places=place;
   const mic={id:'hcmc-%C4%91ong-pho',name:'Đông Phố',address:'57 Hồ Xuân Hương',city:'hcmc',tier:'selected',cuisine:'Vietnamese',memberId:'demo'};
-  const env={ASSETS:{fetch:async(req)=>{assert.equal(new URL(req.url).pathname,'/assets/data/michelin-vietnam-2026.json');return Response.json({restaurants:[mic,{...mic,id:'hcmc-other',memberId:null,tier:'star'}]})}}};
+  const env={ASSETS:{fetch:async(req)=>{assert.equal(new URL(req.url).pathname,'/assets/data/michelin-vietnam-2026.json');return Response.json({restaurants:[mic,{...mic,id:'hcmc-other',memberId:null,tier:'star'},{id:'danang-la-maison-1888',name:'La Maison 1888',city:'danang',tier:'star',cuisine:'French Contemporary',address:'InterContinental Danang Sun Peninsula Resort, Son Tra Ward, Da Nang'}]})}}};
   const micUrl=origin+'/share/michelin/'+encodeURIComponent(mic.id);
   const mh=await onRequestMichelin({request:new Request(micUrl),env});assert.equal(mh.status,200);const html=await mh.text();assert(html.includes('og:url" content="'+micUrl+'"'));assert.match(html,/미쉐린 셀렉티드/);assert.match(html,/\/share\/photo\/demo/);assert(html.includes('/?michelin='+encodeURIComponent(mic.id)));
   const unlinked=await onRequestMichelin({request:new Request(origin+'/share/michelin/hcmc-other'),env});const text=await unlinked.text();assert.match(text,/미쉐린 1스타/);assert.match(text,/vietmap-512\.png/);assert(!text.includes('★ 4.5'));
   assert.equal((await onRequestMichelin({request:new Request(origin+'/share/michelin/missing'),env})).status,404);
+  // Old query links must expose real metadata without redirecting or changing the map app.
+  const fixture='<!doctype html><html><head><title>Generic map</title><meta name="description" content="old"><meta property="og:title" content="Generic map"><meta property="og:description" content="old"><meta property="og:image" content="generic.png"><meta property="og:image:width" content="512"><meta property="og:url" content="old"><meta name="twitter:title" content="Generic"><link rel="stylesheet" href="./assets/map.css"></head><body><div id="map">MAP APP</div><script src="./assets/map.js"></script></body></html>';
+  const next=()=>Promise.resolve(new Response(fixture,{headers:{'Content-Type':'text/html; charset=utf-8','ETag':'original'}}));
+  const legacyUrl=origin+'/?michelin=danang-la-maison-1888';
+  const oldResponse=await onRequestLegacyRoot({request:new Request(legacyUrl+'&preview=6'),env,next});
+  assert.equal(oldResponse.status,200);assert.equal(oldResponse.headers.get('x-map-link-preview'),'michelin');assert.equal(oldResponse.headers.get('etag'),null);
+  const oldHtml=await oldResponse.text();
+  assert.match(oldHtml,/<meta property="og:title" content="La Maison 1888 · ★ 미쉐린 1스타/);
+  assert.match(oldHtml,/<meta property="og:description" content="미쉐린 1스타 \| 인터컨티넨탈 다낭 리조트의 현대 프랑스 파인다이닝/);
+  assert.match(oldHtml,/og:image" content="https:\/\/digital\.ihg\.com\/is\/image\/ihg\/intercontinental-danang-8210244397-2x1"/);
+  assert(oldHtml.includes('og:url" content="'+legacyUrl+'"'));assert(oldHtml.includes('<div id="map">MAP APP</div>'));assert(oldHtml.includes('./assets/map.js'));
+  assert.equal((oldHtml.match(/property="og:title"/g)||[]).length,1);assert(!oldHtml.includes('Generic map'));assert(!oldHtml.includes('http-equiv="refresh"'));
+  const normal=await onRequestLegacyRoot({request:new Request(origin+'/?michelin=danang'),env,next});assert.equal(await normal.text(),fixture);
+  const generic=await onRequestLegacyRoot({request:new Request(origin+'/'),env,next});assert.equal(await generic.text(),fixture);
+  const invalid=await onRequestLegacyRoot({request:new Request(origin+'/?michelin=danang-missing'),env,next});assert.equal(await invalid.text(),fixture);
+  const oldBusiness=await onRequestLegacyRoot({request:new Request(origin+'/?place=demo&navigate=1'),env,next});const oldBusinessHtml=await oldBusiness.text();assert.match(oldBusinessHtml,/업소 &lt;사진&gt; · ★ 4.5/);assert(oldBusinessHtml.includes('/share/photo/demo?v=5'));assert(oldBusinessHtml.includes('MAP APP'));
+  const source=await onRequestMichelin({request:new Request(origin+'/share/michelin/danang-la-maison-1888'),env});assert.match(await source.text(),/사진: <a class="source"/);
   assert(!seen.some(x=>x.method==='POST'||x.method==='PUT'||x.method==='DELETE'));
  }finally{global.fetch=original;}
  console.log('PASS query-free business/Michelin links, static crawler metadata, address/actual ratings, same-origin photo GET/HEAD, fallback, no arbitrary proxy, read-only requests');
