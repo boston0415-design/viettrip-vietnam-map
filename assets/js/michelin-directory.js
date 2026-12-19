@@ -34,6 +34,29 @@ const cuisineGroups=[['베트남·아시아',['Vietnamese','Vietnamese Contempor
 function populateCuisines(){const available=new Set(data.restaurants.map(p=>p.cuisine)),used=new Set();cuisine.replaceChildren(new Option('전체 요리','all'));for(const [label,values] of cuisineGroups){const group=make('optgroup');group.label=label;for(const key of values.filter(k=>available.has(k))){group.append(new Option(cuisineNames[key]||key,key));used.add(key);}if(group.children.length)cuisine.append(group);}for(const key of [...available].filter(k=>!used.has(k)).sort())cuisine.append(new Option(cuisineNames[key]||key,key));}
 function badgeHtml(id){const p=memberIndex.get(String(id));if(!p||!tierNames[p.tier])return '';return '<span class="badge micMemberBadge micMember-'+p.tier+'">'+tierNames[p.tier]+'</span>'+(p.green?'<span class="badge micMemberBadge micMember-green">그린 스타</span>':'');}
 function markRenderedMembers(){for(const card of document.querySelectorAll('#list .card[data-id]')){const badges=card.querySelector('.badges');if(badges&&!badges.querySelector('.micMemberBadge'))badges.insertAdjacentHTML('afterbegin',badgeHtml(card.dataset.id));}const detail=byId('detail');if(detail?.classList.contains('show')&&typeof state!=='undefined'&&state.selected){const badges=detail.querySelector('.badges');if(badges&&!badges.querySelector('.micMemberBadge'))badges.insertAdjacentHTML('afterbegin',badgeHtml(state.selected));}}
+function verifiedPhoto(photo){
+ try{const u=new URL(photo?.url),s=new URL(photo?.sourceUrl);return u.protocol==='https:'&&s.protocol==='https:'&&["admin.vov.gov.vn","ak-d.tripcdn.com","api.upstairssgn.com","api.xtremefoodies.com","attachment.momocdn.net","autourasia.it","axwwgrkdco.cloudimg.io","blog.kakaocdn.net","cafefcdn.com","cdn-i.vtcnews.vn","cdn.eva.vn","cdn.pastaxi-manager.onepas.vn","cdn.tuoitre.vn","cdn.xanhsm.com","cdnv2.tgdd.vn","channel.mediacdn.vn","checkinvietnam.vtc.vn","cpsgygezfa.cloudimg.io","d1u7goitqk7klj.cloudfront.net","d3h1lg3ksw6i6b.cloudfront.net","down-vn.img.susercontent.com","dulichvietnam.com.vn","dynamic-media-cdn.tripadvisor.com","epicurevietnam.com","foodle.pro","hotel84.com","image.vietnamnews.vn","images.happycow.net","images.squarespace-cdn.com","images2.thanhnien.vn","img-us.didaudo.net","img.tripi.vn","img.vietcetera.com","kenh14cdn.com","ktmt.vnmediacdn.com","manmoi.vn","media.mia.vn","media.phunumoi.net.vn","media.triple.guide","media.urbanistnetwork.com","pasgo.vn","prod-pics.guide.michelin.com","product.hstatic.net","s3.ap-southeast-1.amazonaws.com","sohanews.sohacdn.com","static.danhsach.vn","static.vinwonders.com","static.wixstatic.com","teavanilla.com","tluxe-aws.hmgcdn.com","www.tastingtable.com","www.vespaagogo.com","www.vietnamairlines.com"].includes(u.hostname)&&["amthucbinhxuyen.com","autourasia.it","cafef.vn","checkinvietnam.vtc.vn","danhsach.vn","dulichvietnam.com.vn","epicurevietnam.com","eva.vn","foodle.pro","guide.michelin.com","hotel84.com","in.trip.com","kenh14.vn","kinhtemoitruong.vn","manmoi.vn","menuqr.vn","mia.vn","mytour.vn","pasgo.vn","pato.com.vn","phunumoi.net.vn","rightthing-rightnow.tistory.com","saigoneer.com","soha.vn","teavanilla.com","thanhnien.vn","triple.guide","tuoitre.vn","upstairssgn.com","vespaagogo.com","vietcetera.com","vietnamnews.vn","vinwonders.com","vov.gov.vn","vtcnews.vn","www.bachhoaxanh.com","www.elginsgn.com","www.foody.vn","www.happycow.net","www.hcm-cityguide.com","www.momo.vn","www.okra.asia","www.pendulummag.com","www.tastingtable.com","www.travelerluxe.com","www.tripadvisor.com","www.tubudd.com","www.viamichelin.fr","www.vietnamairlines.com","www.xanhsm.com","www.xtremefoodies.com"].includes(s.hostname)&&photo.source;}catch{return false;}
+}
+function photoStrip(p){
+ const strip=make('div','micPhotoStrip');
+ const options=[['venue','매장 사진'],['food','대표 음식 사진']];
+ const hasPhoto=options.some(([key])=>verifiedPhoto(p.photos?.[key]));
+ if(!hasPhoto){strip.classList.add('micNoPhotos');strip.textContent='매장·음식 사진 확인 중';return strip;}
+ for(const [key,label] of options){
+  const figure=make('figure','micPhoto'),photo=p.photos?.[key];
+  const shown=verifiedPhoto(photo);
+  const caption=make('figcaption','micPhotoCaption',key==='food'&&shown&&!/^(Main dish|Signature dish|Dish|Food)$/.test(photo.kind)?'음식 사진':label);
+  if(shown){
+   const source=make('a','micPhotoLink');source.href=photo.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.setAttribute('aria-label',p.name+' '+caption.textContent+' 출처: '+photo.source);
+   const img=make('img','micPhotoImg');img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.width=500;img.height=500;img.alt=p.name+' '+caption.textContent;
+   const fallback=()=>{const missing=make('div','micPhotoMissing','사진을 불러올 수 없음');source.replaceWith(missing);};
+   img.addEventListener('error',fallback,{once:true});source.append(img);figure.append(source);img.src=photo.url;
+   const credit=make('a','micPhotoCredit',photo.source);credit.href=photo.sourceUrl;credit.target='_blank';credit.rel='noopener noreferrer';caption.append(credit);
+  }else{figure.append(make('div','micPhotoMissing','사진 확인 중'));}
+  figure.append(caption);strip.append(figure);
+ }
+ return strip;
+}
 function render(){
  if(!data)return;
  const q=norm(query.value).trim().split(/\s+/).filter(Boolean);
@@ -63,7 +86,7 @@ function render(){
    const map=button('지도에서 보기','micMap');map.onclick=()=>showOnMap(p);
    const link=make('a','micOfficial','공식 가이드 ↗');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
    const share=button('링크 복사','micShare');share.setAttribute('aria-label',p.name+' 공유 링크 복사');share.onclick=async()=>{const url=window.MapSharing?.michelinUrl(p.id);const ok=await window.MapSharing?.copyUrl(url,dialog);share.textContent=ok?'복사됨 ✓':'복사 실패';setTimeout(()=>{share.textContent='링크 복사';},2000);};
-   actions.append(map,share,link);card.append(badges,name,meta,address,actions);cards.append(card);
+   actions.append(map,share,link);card.append(badges,name,photoStrip(p),meta,address,actions);cards.append(card);
    }
    group.append(cards);citySection.append(group);
   }
@@ -74,7 +97,7 @@ function render(){
 }
 async function getData(){
  if(data)return data;
- if(!inFlight)inFlight=fetch('./assets/data/michelin-vietnam-2026.json?v=20261219-1').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(v=>{if(!Array.isArray(v.restaurants))throw Error('data');data=v;for(const p of v.restaurants)if(p.memberId)memberIndex.set(String(p.memberId),p);populateCuisines();markRenderedMembers();for(const b of document.querySelectorAll('.micEntryCount'))b.textContent=v.restaurants.length+'곳';return data;}).finally(()=>{inFlight=null});
+ if(!inFlight)inFlight=fetch('./assets/data/michelin-vietnam-2026.json?v=20261219-photos1').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(v=>{if(!Array.isArray(v.restaurants))throw Error('data');data=v;for(const p of v.restaurants)if(p.memberId)memberIndex.set(String(p.memberId),p);populateCuisines();markRenderedMembers();for(const b of document.querySelectorAll('.micEntryCount'))b.textContent=v.restaurants.length+'곳';return data;}).finally(()=>{inFlight=null});
  return inFlight;
 }
 async function open(id='all'){

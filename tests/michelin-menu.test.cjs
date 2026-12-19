@@ -21,6 +21,19 @@ const src=read('assets/js/01-data-storage.js'),render=read('assets/js/03-busines
   assert.equal(d.querySelector('#businessSide > .browseQuickFilters #michelinOpenList').textContent.includes('미쉐린'),true);
   assert.equal(d.querySelector('[data-menu-section="discover"] #michelinOpenMenu')!==null,true);
   assert.equal(d.querySelectorAll('.micCard').length,data.restaurants.length);
+  const verified=data.restaurants.filter(p=>p.photos?.venue&&p.photos?.food);
+  assert.ok(verified.length>=180,'most venues have both verified photo types');assert.ok(data.restaurants.every(p=>p.photos?.venue||p.photos?.food),'every venue has at least one verified photo');
+  assert.equal(d.querySelectorAll('.micPhotoImg').length,data.restaurants.reduce((n,p)=>n+Number(!!p.photos?.venue)+Number(!!p.photos?.food),0));
+  assert.equal(d.querySelectorAll('.micPhotoStrip').length,data.restaurants.length);
+  for(const img of d.querySelectorAll('.micPhotoImg')){
+   assert.equal(img.loading,'lazy');assert.ok(img.alt);assert.equal(img.referrerPolicy,'no-referrer');
+   assert.ok(img.src.startsWith('https://'));assert.ok(data.restaurants.some(p=>[p.photos?.venue?.url,p.photos?.food?.url].includes(img.getAttribute('src'))));
+  }
+  const full=[...d.querySelectorAll('.micCard')].find(card=>card.querySelectorAll('.micPhotoImg').length===2);
+  assert.match(full.querySelector('.micPhotoCaption').textContent,/매장 사진/);
+  full.querySelector('.micPhotoImg').dispatchEvent(new w.Event('error'));
+  assert.ok(full.querySelector('.micPhotoMissing'),'failed image displays a readable placeholder');
+  assert.equal(full.querySelectorAll('.micPhotoImg').length,1);
   assert.deepEqual([...d.querySelectorAll('.micCityTitle')].map(e=>e.firstChild.textContent),['호치민','하노이','다낭']);
   for(const section of d.querySelectorAll('.micCitySection'))assert.deepEqual([...section.querySelectorAll('.micTierTitle')].map(e=>e.firstChild.textContent),['미쉐린 1스타','빕 구르망','미쉐린 셀렉티드']);
   assert.ok(d.querySelector('#list .micMemberBadge'),'verified registered business is marked');
