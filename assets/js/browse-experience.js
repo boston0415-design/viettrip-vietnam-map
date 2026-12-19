@@ -85,7 +85,7 @@
     setMobileLegendExpanded(false);renderAll();renderHierarchyNav();renderCityControls();renderRatingFilterState();
     if(dialog.open)dialog.close();
     if(showResults)showList();else{closeMobileBusinessList();window.ListLayout?.setCollapsed(true);}
-    el('businessSide').scrollTop=0;sync();
+    el('businessSide').scrollTop=0;el('list').scrollTop=0;sync();
     // Fit multiple results without selecting or dismissing a business on map idle.
     const rows=items().filter(validMapLocation);
     if(state.map&&window.google?.maps?.LatLngBounds&&rows.length){
@@ -112,7 +112,7 @@
     el('browseClear').hidden=state.sub==='all'&&state.ratingFilter==='all'&&(!state.restaurantTag||state.restaurantTag==='all')&&!state.query&&!state.navCategory&&!state.nearby&&state.sort==='newest';
     if(el('browseListCount'))el('browseListCount').textContent=`${count}곳`;
   }
-  el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=showList;
+  el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=()=>{showList();if(isMobileMapLayout())window.MobileSheets?.businessStage('full');};
   el('browseClear').onclick=()=>{window.NearbyBusinesses?.clear({refresh:false});apply({city:state.city,cat:'all',sub:'all',ratingFilter:'all',benefitFilter:'all',query:'',restaurantTag:'all',sort:'newest'});};
   el('browseCategory').onchange=()=>{subOptions();preview();};dialog.addEventListener('input',preview);dialog.addEventListener('change',preview);
   el('browseFilterForm').onsubmit=e=>{e.preventDefault();apply(draft(),{personalView:window.PersonalPlaces?.getView()||'all'});};
@@ -129,7 +129,7 @@
     e.stopImmediatePropagation();apply({...current(),benefitFilter:button.dataset.benefitFilter});
   },true);
   const count=document.createElement('small');count.id='browseListCount';el('businessSide').querySelector('.mobileSideHead strong').append(count);
-  const find=document.createElement('button');find.id='compactFilter';find.type='button';find.className='browseListFilters';find.textContent='필터';find.setAttribute('aria-label','상세 검색 조건');find.onclick=()=>open();el('mobileFilterToggle').before(find);
+  const find=document.createElement('button');find.id='compactFilter';find.type='button';find.className='browseListFilters';find.textContent='필터·정렬';find.setAttribute('aria-label','상세 검색 조건');find.onclick=()=>open();el('mobileFilterToggle').before(find);
   const nearby=document.createElement('button');nearby.id='compactNearby';nearby.type='button';nearby.textContent='주변';nearby.setAttribute('aria-controls','areaLegend');nearby.setAttribute('aria-expanded','false');find.before(nearby);
   function toggleNearby(open){side.classList.toggle('compactNearbyOpen',open);nearby.setAttribute('aria-expanded',String(open));}
   nearby.onclick=()=>{const open=!side.classList.contains('compactNearbyOpen');if(open)setMobileLegendExpanded(false);toggleNearby(open);};

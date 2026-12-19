@@ -31,6 +31,8 @@ jobs:
           node scripts/test-mobile-header-touch.cjs
       - name: Michelin menu and category hierarchy regression
         run: node tests/michelin-menu.test.cjs
+      - name: Compact venue list regression
+        run: node tests/venue-list-v4.test.cjs
       - name: Existing regression suite
         run: |
           mkdir -p test-results
@@ -74,6 +76,7 @@ jobs:
           paths.push('assets/js/mobile-sheets.js','assets/css/mobile-sheets.css','assets/js/michelin-directory.js','assets/css/michelin-directory.css','assets/data/michelin-vietnam-2026.json','assets/js/05-places-registration.js','assets/css/clean-map-layout.css');
           paths.push('guide/index.html','guide/materials/index.html','assets/js/clean-map-layout.js','assets/js/community-reviews.js',...Array.from({length:62},(_,i)=>'guide/materials/images/'+String(i+1).padStart(2,'0')+'.png'));
           paths.push('assets/js/ai-airport-pickup.js','assets/js/chat-dock.js','assets/js/device-location.js','assets/js/destination-line.js','assets/css/interface-v2.css','assets/js/browse-experience.js','assets/js/list-layout.js','assets/icons/vietmap.svg','assets/icons/vietmap-180.png','assets/icons/vietmap-192.png','assets/icons/vietmap-512.png','assets/icons/vietmap-maskable-512.png','manifest.webmanifest');
+          paths.push('assets/js/venue-list-v4.js','assets/css/venue-list-v4.css');
           const expected=new Map(await Promise.all(paths.map(async p=>[p,digest(await fs.readFile(p))])));
           let verified=false;
           await fs.mkdir('test-results',{recursive:true});
