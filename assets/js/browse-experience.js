@@ -114,8 +114,8 @@
     const count=items({forList:true}).length;el('browseShowList').innerHTML=`<span class="navLabel">업소<span class="navLongLabel"> 목록 </span></span><span class="navCount">${count}곳</span>`;el('browseShowList').setAttribute('aria-label',`업소 목록 ${count}곳`);
     el('browseConditions').textContent=[state.sub!=='all'?state.sub:'',state.query?`“${state.query}”`:'',state.nearby?'주변 검색':''].filter(Boolean).join(' · ');
     el('browseClear').hidden=state.sub==='all'&&state.ratingFilter==='all'&&(!state.restaurantTag||state.restaurantTag==='all')&&!state.query&&!state.navCategory&&!state.nearby&&state.sort==='newest';
-    const bus=window.TravelQuick?.isBusMode?.(),sideTitle=side.querySelector('.mobileSideHead strong');if(sideTitle?.firstChild?.nodeType===3)sideTitle.firstChild.nodeValue=bus?'버스·터미널':'업소 목록';
-    if(el('browseListCount'))el('browseListCount').textContent=`${bus?window.TravelQuick.busCount():count}곳`;
+    const bus=window.TravelQuick?.isBusMode?.(),sideTitle=side.querySelector('.mobileSideHead strong');if(sideTitle?.firstChild?.nodeType===3)sideTitle.firstChild.nodeValue=bus?'버스':'업소 목록';
+    if(el('browseListCount'))el('browseListCount').textContent=bus?(window.TravelQuick.routeCount()?`${window.TravelQuick.routeCount()}개 노선`:`${window.TravelQuick.busCount()}곳`):`${count}곳`;
   }
   el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=()=>openAll();
   el('browseClear').onclick=()=>{window.NearbyBusinesses?.clear({refresh:false});apply({city:state.city,cat:'all',sub:'all',ratingFilter:'all',benefitFilter:'all',query:'',restaurantTag:'all',sort:'newest'});};

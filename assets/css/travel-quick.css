@@ -106,3 +106,20 @@ body.cleanMap .busRouteSources a{font-size:11.5px;color:#315b94;text-decoration:
 body.cleanMap .busRouteChecked{display:block;margin:4px 6px 3px;color:#687789;font-size:10px;line-height:1.45}
 body.cleanMap .quickBusLocationTitle{margin:0;padding:10px 12px 5px;font-size:12px;font-weight:700;color:#627487;background:#f8fafc}
 @media(max-width:900px){body.cleanMap .busRouteChoice{min-height:52px}body.cleanMap .busRouteStop{min-height:44px}body.cleanMap .busRouteAll{min-height:40px}}
+
+/* One selected bus route; the route number stays directly accessible on the map. */
+body.cleanMap #travelQuickStatus[data-mode="bus"]{flex-wrap:wrap;gap:5px;padding:6px 8px;max-width:calc(100% - 61px)}
+body.cleanMap #travelQuickStatus[data-mode="bus"] strong{font-size:11px}
+body.cleanMap #travelQuickStatus[data-mode="bus"] .busQuickChoices{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+body.cleanMap #travelQuickStatus .busQuickChoices[hidden],body.cleanMap #travelQuickStatus .busQuickHint[hidden]{display:none!important}
+body.cleanMap #travelQuickStatus .busQuickNumber{border:1px solid color-mix(in srgb,var(--route-color) 45%,white);background:#fff;color:var(--route-color);font:700 12px/1 system-ui,sans-serif;min-width:38px;min-height:32px;padding:6px 7px}
+body.cleanMap #travelQuickStatus .busQuickNumber[aria-pressed="true"]{border-color:var(--route-color);background:var(--route-color);color:#fff}
+body.cleanMap #travelQuickStatus .busQuickHint{flex-basis:100%;font-size:10px;line-height:1.35;color:#65748a;white-space:normal}
+body.cleanMap .busRouteDetail{margin-top:9px}
+body.cleanMap .busBoardingGuide{margin:6px 3px 9px;padding:5px 7px;border:1px solid #e2e8f0;border-radius:7px;background:#f7f9fc;color:#41546a;font-size:11px}
+body.cleanMap .busBoardingGuide>summary{cursor:pointer;min-height:30px;align-content:center;font-weight:600}
+body.cleanMap .busBoardingGuide>div{padding:7px 0;border-top:1px solid #e3e9ef}
+body.cleanMap .busBoardingGuide p{margin:4px 0;line-height:1.55}
+body.cleanMap .busBoardingGuide small{display:block;color:#687789;font-size:10px}
+body.cleanMap .busBoardingGuide a{display:block;margin-top:4px;color:#315b94;font-size:11px}
+@media(max-width:900px){body.cleanMap #travelQuickStatus[data-mode="bus"] button{min-height:33px}body.cleanMap #travelQuickStatus[data-mode="bus"] button.busQuickNumber{min-width:42px}}

@@ -132,6 +132,8 @@
   }catch(error){if(request!==serial)return;erase();current.steps=[];current.expanded=true;status(error.message==='LOCATION'?(window.DeviceLocation?.describe(error.locationResult)||'현재 위치를 확인할 수 없습니다.')+' 출발지에 장소·주소를 직접 입력해 주세요.':(String(error.code||error.message).includes('ZERO_RESULTS')?'두 장소를 잇는 도로 경로가 없습니다. 출발지와 목적지를 확인하세요.':'도로 경로 연결이 지연됩니다. 경로 찾기를 다시 누르거나 외부 길찾기를 이용하세요.'));console.warn('Route unavailable',error?.code||error?.message);}
  }
  function openFor(p,options={}){
+  // A bus selection is a scheduled reference route, never a car-navigation destination.
+  if(window.TravelQuick?.isBusMode?.())return window.TravelQuick.openBusPlace?.(p)||false;
   if(!p||!endpoint(p)||!state.map)return false;
   const mode=options.mode==='WALKING'?'WALKING':'DRIVING';
   if(active?.key===key(p)&&active.mode===mode&&active.loading)return true;
