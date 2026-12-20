@@ -8,7 +8,9 @@
     "/share/place/*",
     "/share/business/*",
     "/share/photo/*",
-    "/share/michelin/*"
+    "/share/michelin/*",
+    "/api/ai-share",
+    "/share/ai/*"
   ],
   "exclude": []
 }

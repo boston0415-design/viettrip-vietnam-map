@@ -28,16 +28,16 @@
   el('aiMapNote').textContent='승차구역 핀은 주변 참고 위치입니다. 정확한 기둥·차로는 Grab 앱과 현장 표지를 확인하세요.';
   const card=document.createElement('section');card.className='aiAirportPickup';list.append(card);
   const text=value=>{const p=document.createElement('p');p.textContent=value;card.append(p);};
-  const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;card.append(b);};
-  if(!city){for(const [key,label] of airports)button(label,()=>{city=key;terminal='';render(list)});text('다른 공항이라면 공항 이름을 입력해 주세요.');return;}
+  const button=(label,fn,action,value)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(action){b.dataset.aiShareAction=action;b.dataset.aiShareValue=value;}b.onclick=fn;card.append(b);};
+  if(!city){for(const [key,label] of airports)button(label,()=>{city=key;terminal='';render(list)},'ask',label+' 공항 그랩 탑승장');text('다른 공항이라면 공항 이름을 입력해 주세요.');return;}
   text(airports.find(x=>x[0]===city)[1]);
-  if(!terminal){for(const t of city==='hcmc'?['T2','T1','T3']:['T2','T1'])button(t+' · '+(t==='T2'?'국제선':'국내선'),()=>{terminal=t;render(list);el('aiMapPanel')?.scrollTo?.({top:0})});return;}
+  if(!terminal){for(const t of city==='hcmc'?['T2','T1','T3']:['T2','T1'])button(t+' · '+(t==='T2'?'국제선':'국내선'),()=>{terminal=t;render(list);el('aiMapPanel')?.scrollTo?.({top:0})},'ask',airports.find(x=>x[0]===city)[1]+' 공항 '+t+' 그랩 탑승장');return;}
   const point=(EXTRA_DATA[city]?.points||[]).find(p=>p.type==='그랩승차'&&p.name.includes(terminal));
   text(point?.name||'이 터미널의 승차구역은 확인되지 않았습니다. 터미널을 다시 선택해 주세요.');
-  if(point){text(city==='hcmc'?steps[terminal]:point.desc);button('승차구역 지도 보기',()=>showMap(true));}
+  if(point){text(city==='hcmc'?steps[terminal]:point.desc);button('승차구역 지도 보기',()=>showMap(true),'airport',city+'|'+terminal);}
   if(city==='hcmc'&&sources[terminal]){const a=document.createElement('a');a.href=sources[terminal];a.target='_blank';a.rel='noopener noreferrer';a.textContent='Grab 공식 승차 안내 ↗';card.append(a);}
   text('어디로 가시나요? 위 안내를 확인한 뒤 업소·주소 검색에서 목적지를 선택하면 그랩으로 연결할 수 있어요.');
-  button('공항·터미널 다시 선택',()=>{city='';terminal='';render(list)});
+  button('공항·터미널 다시 선택',()=>{city='';terminal='';render(list)},'ask','공항 그랩 승차장');
  }
  function showMap(collapse){
   if(!city||!terminal)return;
@@ -55,5 +55,5 @@
   state.map.setCenter(position);state.map.setZoom(16);
  }
  function clearMap(){marker?.setMap(null);marker=null;if(previousView&&state.map){if(typeof cancelPendingMapWork==='function')cancelPendingMapWork();if(previousView.center)state.map.setCenter(previousView.center);if(Number.isFinite(previousView.zoom))state.map.setZoom(previousView.zoom);}previousView=null;}
- window.AIAirportPickup={matches,render,showMap,clearMap,reset(){clearMap();active=false;city='';terminal='';},get active(){return active}};
+ window.AIAirportPickup={openShared(value){const [c,t]=value.split('|');if(airports.some(x=>x[0]===c)&&['T1','T2','T3'].includes(t)){city=c;terminal=t;active=true;showMap(true);}},matches,render,showMap,clearMap,reset(){clearMap();active=false;city='';terminal='';},get active(){return active}};
 })();

@@ -97,3 +97,11 @@
 .aiAnswerPick:hover{background:#eaf3ed}.aiAnswerSource{display:block;font-size:11px;line-height:1.6;color:#6d7e74;border-top:1px solid #e1eae4;padding-top:8px}
 
 .aiSearchContext{padding:10px 12px;border:1px solid #dbe6e2;border-radius:12px;background:#f7faf8;font-size:13px;line-height:1.65}.aiSearchContext p{margin:0 0 8px}.aiContextOptions{display:flex;flex-wrap:wrap;gap:6px}.aiContextOptions button{min-height:40px;padding:8px 12px;border:1px solid #d3e1dc;border-radius:9px;background:white;color:#247b72;font:inherit;cursor:pointer}.aiContextOptions button[aria-pressed="true"]{background:#dceee6;font-weight:700}.aiRankingPending>li.aiSearchContext:not(#aiGoogleSection){display:list-item}
+
+/* Answer sharing: compact controls, legible status on mobile and desktop. */
+.aiHeaderActions{display:flex;gap:6px;align-items:center;flex:none}
+.aiPanelHead #aiAnswerShareBtn{width:auto;height:auto;background:#2458c8;color:white;border:1px solid #2458c8;border-radius:9px;font-size:13px;font-weight:650;padding:8px 10px;min-height:36px;white-space:nowrap}
+.aiPanelHead #aiAnswerShareBtn:disabled{opacity:.55}
+.aiSharedStamp,.aiShareFeedback{margin:6px 0;font-size:12px;line-height:1.5;color:#526174}
+.aiShareFeedback{color:#2458c8}
+#aiAnswerShareLink{width:100%;box-sizing:border-box;border:1px solid #d8e0ea;border-radius:8px;padding:8px;font:inherit;font-size:12px;color:#243449;margin:2px 0 8px}

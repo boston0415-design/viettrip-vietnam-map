@@ -235,7 +235,7 @@
   function reopen(){show();}
   function newQuestion(){window.MapSearchTrail?.exit();window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();show();input.focus();}
   function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection(),destination:()=>window.PlaceSearch?.travelDestination(row,member)||row});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
-  function reset(){list.replaceChildren();examples.hidden=false;status.textContent='';title.textContent='추천 질문';byId('aiMapClose').hidden=true;panel.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
+  function reset(){window.AIAnswerShare?.reset();list.replaceChildren();examples.hidden=false;status.textContent='';title.textContent='추천 질문';byId('aiMapClose').hidden=true;panel.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
   function waitForPlaces(signal){
     if(!state.sharedDbLoading)return Promise.resolve();
     status.textContent='등록 업소를 불러오고 있어요. 준비되면 결과를 바로 보여드릴게요.';
@@ -315,7 +315,7 @@
       unknownResults=document.createElement('ul');unknownResults.className='aiGoogleResults';unknownResults.setAttribute('aria-label','룸 여부 문의가 필요한 Google 업소');unknownSection.append(unknownResults);
     }
     for(const row of rows){
-      const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.className='aiResult aiGoogleResult';button.dataset.googlePlaceId=row.placeId;
+      const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.className='aiResult aiGoogleResult';button.dataset.googlePlaceId=row.placeId;button.dataset.aiShareAction='google';button.dataset.aiShareValue=JSON.stringify({placeId:row.placeId,name:row.name,address:row.address||''});
       const name=document.createElement('strong');name.textContent=row.name;button.append(name);
       if(entry.membershipFallback){const badge=document.createElement('span');badge.className='aiAlternativeNote';badge.textContent=membershipLabel(entry.intent)+' 미확인 · 일반 문의 후보';button.append(badge);}
       const rating=document.createElement('span');rating.className='aiRating';rating.textContent='Google ★ '+row.rating.toFixed(1)+' · 후기 '+row.ratingCount.toLocaleString('ko-KR')+'개';button.append(rating);
@@ -389,7 +389,7 @@
     box.append(mk('p',count?'대신 지역·업종 등 나머지 조건에 맞는 '+count+'곳을 찾았어요. 아래 후보에서 '+label+' 여부를 문의해 보세요.':entry.googleEnabled&&!entry.google?'다른 조건은 유지하고 일반 업소를 추가로 찾고 있어요.':entry.google?.error?'Google 검색 연결에 실패했어요. 아래 다시 시도 또는 지도 검색을 이용할 수 있어요.':'다른 조건에 맞는 일반 후보도 확인하지 못했어요. 아래에서 같은 지역을 직접 검색할 수 있어요.','aiAnswerText'));
     const candidates=(window.AIMapAnswer?.snapshot(entry)||[]).sort((a,b)=>Number(b.member)-Number(a.member));
     for(const c of candidates.slice(0,Math.min(3,entry.intent.pickOne?1:3))){
-      const button=mk('button','문의 후보 · '+c.name,'aiAnswerPick');button.type='button';button.addEventListener('click',()=>openResult(c.row.place||c.row,!!c.row.place));box.append(button);
+      const button=mk('button','문의 후보 · '+c.name,'aiAnswerPick');button.type='button';button.dataset.aiShareAction=c.row.place?'member':'google';button.dataset.aiShareValue=c.row.place?c.row.place.id:JSON.stringify({placeId:c.row.placeId,name:c.name,address:c.address||''});button.addEventListener('click',()=>openResult(c.row.place||c.row,!!c.row.place));box.append(button);
       const source=c.source==='google'?'Google':'회원';
       const rating=c.rating!=null?' · '+source+' 평점 '+Number(c.rating).toFixed(1)+' ('+Number(c.count||0).toLocaleString('ko-KR')+'개)':'';
       box.append(mk('p',(c.member?'회원 등록 업소':'Google 지도 업소')+rating+' · '+label+' 조건 충족 미확인','aiAnswerReason'));
@@ -536,7 +536,7 @@
   async function askQuestion(value=input.value){
     const query=String(value||'').trim();if(query.length<2||query.length>300)return;
     if(controller&&query===input.value.trim())return;
-    input.value=query;last=null;cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
+    window.AIAnswerShare?.reset();input.value=query;last=null;cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
     send.disabled=true;form.setAttribute('aria-busy','true');examples.hidden=true;list.replaceChildren();title.textContent='질문을 이해하고 있어요';status.textContent='필요한 정보와 추천 근거를 확인할게요…';show();input.blur();
     const pending=controller;const timeout=setTimeout(()=>pending.abort(),30000);
     try{
@@ -566,5 +566,6 @@
   }
   form.addEventListener('submit',event=>{event.preventDefault();askQuestion(input.value);});
   reset();syncInput();
-  window.AIMapSearch={ask:askQuestion,findMatches,buildResults,membershipAlternatives,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
+  function restoreShared(snapshot){cancel();last=null;input.value=snapshot.query;examples.hidden=true;byId('aiMapClose').hidden=false;title.textContent=snapshot.title;status.textContent=snapshot.status;byId('aiMapNote').textContent=snapshot.note;list.replaceChildren(...window.AIAnswerShare.renderNodes(snapshot.nodes));syncInput();byId('chatQuickAi')?.click();show();panel.scrollTop=0;}
+  window.AIMapSearch={restoreShared,ask:askQuestion,findMatches,buildResults,membershipAlternatives,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
 })();

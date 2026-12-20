@@ -25,6 +25,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false jsdom@26.1.0 playwright@1.55.0
           npx playwright install chromium # runner already has browser libraries; avoid external apt repository failures
+      - name: Exact AI answer sharing regression
+        run: node tests/ai-answer-share.test.cjs
       - name: Mobile photo gallery touch regression
         run: node scripts/test-photo-gallery-touch.cjs
       - name: Mobile header touch regression
@@ -101,6 +103,7 @@ jobs:
           paths.push('assets/js/place-search.js','assets/js/map-sharing.js','assets/css/menu-compact-v3.css','assets/js/home-screen.js','assets/css/home-screen.css');
           paths.push('assets/js/ai-map-search.js','assets/js/ai-map-answer.js','assets/js/ai-travel-search.js','assets/js/ai-airport-pickup.js','assets/js/interface-polish.js','assets/css/clean-map-layout.css');
           paths.push('assets/js/place-photos.js','assets/css/place-photos.css','assets/js/booking-links.js','assets/js/route-place-search.js','assets/js/transport-guide.js');
+          paths.push('assets/js/ai-answer-share.js');
           const expected=new Map(await Promise.all(paths.map(async p=>[p,digest(await fs.readFile(p))])));
           let verified=false;
           await fs.mkdir('test-results',{recursive:true});
@@ -122,6 +125,9 @@ jobs:
             if(attempt<16)await new Promise(resolve=>setTimeout(resolve,15000));
           }
           if(!verified)throw new Error('Exact production version was not verified; do not report deployment as confirmed.');
+          const missingAI=await fetch(new URL('share/ai/invalid-link',base),{signal:AbortSignal.timeout(12000)});
+          if(missingAI.status!==404||!((await missingAI.text()).includes('공유 링크를 찾을 수 없습니다')))throw new Error('AI share endpoint was not deployed');
+          console.log('PASS published AI share route');
           // Verify the actual public share HTML and representative image without posting or editing data.
           const business=new URL('share/business/96880ccd-6015-44a1-bd7a-16185782ae70',base);
           const urlMeta=(html,key)=>html.match(new RegExp('<meta property="'+key+'" content="([^"]+)"'))?.[1];

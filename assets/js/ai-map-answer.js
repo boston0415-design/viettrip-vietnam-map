@@ -9,7 +9,7 @@
   function advice(list,text,model,relatedSearches=[]){
     const box=node('li','','aiAnswer');box.append(node('p',text,'aiAnswerText'));if(model)box.append(node('small',modelLabel(model)+' · 일반 안내','aiAnswerSource'));
     for(const query of relatedSearches.slice(0,3)){
-      const button=node('button',query,'aiTravelPlace');button.type='button';button.onclick=()=>{window.AIMapSearch?.ask(query);};box.append(button);
+      const button=node('button',query,'aiTravelPlace');button.type='button';button.dataset.aiShareAction='ask';button.dataset.aiShareValue=query;button.onclick=()=>{window.AIMapSearch?.ask(query);};box.append(button);
     }
     list.append(box);
   }
@@ -56,7 +56,7 @@
     const itemPending=picks.some(({c})=>c.row.itemUnconfirmed?.length);
     box.append(node('strong',itemPending?'상품 취급을 확인할 매장 후보':menuPending?'주변에서 찾은 메뉴 후보':entry.intent.nearby?'가까운 곳 중 먼저 추천':result.basis==='search'?'검색 근거로 추린 후보':entry.intent.pickOne?'한 곳을 고르면':'질문에 맞춰 골랐어요','aiAnswerHeading'));
     for(const [i,{p,c}] of picks.entries()){
-      const button=node('button',(i===0?'먼저 추천 · ':'함께 비교 · ')+c.name,'aiAnswerPick');button.type='button';
+      const button=node('button',(i===0?'먼저 추천 · ':'함께 비교 · ')+c.name,'aiAnswerPick');button.type='button';button.dataset.aiShareAction=c.row.place?'member':'google';button.dataset.aiShareValue=c.row.place?c.row.place.id:JSON.stringify({placeId:c.row.placeId,name:c.name,address:c.address||''});
       button.addEventListener('click',()=>{if(window.AIMapSearch?.openResult){window.AIMapSearch.openResult(c.row.place||c.row,!!c.row.place);return;}window.AIMapSearch?.close();document.getElementById('aiMapQuestion')?.blur();if(c.row.place)window.PlaceSearch?.openMember(c.row.place.id);else window.PlaceSearch?.openGoogle(c.row);});
       box.append(button);
       const reasons=[...new Set((p.reasons||[]).map(key=>reason(c,key,entry.intent)).filter(Boolean))];

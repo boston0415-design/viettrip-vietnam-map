@@ -39,7 +39,7 @@
       const t=intent.transport,cards=routeCards(t);if(!cards.length)return null;
       for(const card of cards){
         const li=element('li','','aiTravelAnswer');li.append(element('h3',card.title),element('p',card.description));
-        for(const [label,query] of card.places){const b=element('button',label+' · 지도에서 보기','aiTravelPlace');b.type='button';b.addEventListener('click',()=>searchPlace(query));li.append(b);}
+        for(const [label,query] of card.places){const b=element('button',label+' · 지도에서 보기','aiTravelPlace');b.type='button';b.dataset.aiShareAction='place';b.dataset.aiShareValue=query;b.addEventListener('click',()=>searchPlace(query));li.append(b);}
         for(const [label,url] of card.links)link(li,label,url);
         list.append(li);
       }
@@ -62,7 +62,7 @@
     if(chosen==='conson-choice'){
       const li=element('li','','aiTravelAnswer');li.append(element('h3','어느 꼰선섬으로 가시나요?'),element('p','이름이 비슷한 두 곳이 있어요. 지역을 선택하면 그곳으로 가는 방법을 보여드릴게요.'));
       for(const [label,name] of [['껀터의 꼰선섬 · Cồn Sơn','껀터의 Cồn Sơn'],['꼰다오의 꼰선섬 · Côn Sơn','꼰다오의 Côn Sơn']]){
-        const button=element('button',label,'aiTravelPlace');button.type='button';button.addEventListener('click',()=>{
+        const button=element('button',label,'aiTravelPlace');button.type='button';button.dataset.aiShareAction='ask';button.dataset.aiShareValue=(intent.requestText||'꼰선섬 어떻게 가야해?').replace(/\s*\[목적지:.*?\]$/,'')+' [목적지: '+name+']';button.addEventListener('click',()=>{
           window.AIMapSearch?.ask((intent.requestText||'꼰선섬 어떻게 가야해?').replace(/\s*\[목적지:.*?\]$/,'')+' [목적지: '+name+']');
         });li.append(button);
       }
@@ -82,7 +82,7 @@
       '섬 도착 후 숙소까지 차량 이동을 별도로 준비하세요.'
     ];for(const text of texts)steps.append(element('li',text));li.append(steps);
     const places=cantho?[['꼬박 선착장','Bến đò Cô Bắc Bình Thủy Cần Thơ'],['꼰선섬','Cồn Sơn Cần Thơ']]:[['꼰다오 공항','Côn Đảo Airport VCS'],['꼰다오 섬','Côn Đảo Côn Sơn']];
-    for(const [label,query] of places){const button=element('button',label+' · 지도에서 보기','aiTravelPlace');button.type='button';button.addEventListener('click',()=>searchPlace(query));li.append(button);}
+    for(const [label,query] of places){const button=element('button',label+' · 지도에서 보기','aiTravelPlace');button.type='button';button.dataset.aiShareAction='place';button.dataset.aiShareValue=query;button.addEventListener('click',()=>searchPlace(query));li.append(button);}
     if(cantho)link(li,'껀터행 버스 조회 · FUTA',URLS.bus);
     else{link(li,'항공편 조회 · Vietnam Airlines',URLS.air);link(li,'배편 조회 · Superdong',URLS.superdong);}
     link(li,'안내 출처 · 베트남 관광청',cantho?'https://vietnam.travel/things-to-do/can-tho-glimpse-river-and-garden':'https://vietnam.travel/places-to-go/southern-vietnam/con-dao');
@@ -95,7 +95,7 @@
     const search=plan&&window.AIGoogleSearch?window.AIGoogleSearch.queryFor(plan):query;
     if(plan&&plan.relevant!==false&&search){
       li.firstChild.textContent='같은 조건으로 베트남맵에서 관련 장소를 찾아볼 수 있어요.';
-      const button=element('button','베트남맵에서 장소 찾기','aiTravelPlace');button.type='button';button.addEventListener('click',()=>searchPlace(search));li.append(button);
+      const button=element('button','베트남맵에서 장소 찾기','aiTravelPlace');button.type='button';button.dataset.aiShareAction='place';button.dataset.aiShareValue=search;button.addEventListener('click',()=>searchPlace(search));li.append(button);
     }else{
       // Non-location questions do not belong on a map; retain an explicit
       // ordinary web search rather than sending irrelevant queries to Maps.

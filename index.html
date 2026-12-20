@@ -53,7 +53,7 @@
 <link rel="stylesheet" href="./assets/css/panel-comfort.css?v=20260921-sticky-header1">
 <link rel="stylesheet" href="./assets/css/browse-experience.css?v=20261005-detail-drag1">
 <link rel="stylesheet" href="./assets/css/road-conditions.css?v=20261002-road1">
-<link rel="stylesheet" href="./assets/css/ai-map-search.css?v=20261005-nearby-best1">
+<link rel="stylesheet" href="./assets/css/ai-map-search.css?v=20261220-share1">
 <link rel="stylesheet" href="./assets/css/business-share.css?v=20261219-preview4">
 <link rel="stylesheet" href="./assets/css/bright-interface.css?v=20261006-2">
 <link rel="stylesheet" href="./assets/css/chat-dock.css?v=20261006-rankicons">
@@ -487,7 +487,7 @@
         <button id="aiMapSend" type="submit" aria-label="AI에게 질문 보내기" disabled>질문</button>
       </form>
       <section id="aiMapPanel" class="aiPanel" aria-label="AI 업소 검색" hidden>
-        <div class="aiPanelHead"><strong id="aiMapTitle">무엇이 궁금하세요?</strong><button id="aiMapClose" type="button" aria-label="새 질문" hidden>새 질문</button></div>
+        <div class="aiPanelHead"><strong id="aiMapTitle">무엇이 궁금하세요?</strong><div class="aiHeaderActions"><button id="aiAnswerShareBtn" type="button" title="공유 링크를 가진 사람은 질문과 답변을 볼 수 있습니다" hidden>답변 공유</button><button id="aiMapClose" type="button" aria-label="새 질문" hidden>새 질문</button></div></div><p id="aiAnswerSharedStamp" class="aiSharedStamp" hidden></p><div id="aiAnswerShareFeedback" class="aiShareFeedback" role="status" hidden></div><input id="aiAnswerShareLink" aria-label="AI 답변 공유 링크" readonly hidden>
         <div id="aiMapExamples" class="aiExamples">
           <button type="button" data-question="공항에서 그랩 타고 싶어" aria-label="공항에서 그랩 타고 싶어">공항 Grab 승차장 선택</button>
           <button type="button" data-question="떤선녓 국제선에서 그랩 타는 곳 보여줘" aria-label="떤선녓 국제선에서 그랩 타는 곳 보여줘">떤선녓 T2 Grab 승차장</button>
@@ -565,13 +565,13 @@
 <script src="./assets/js/ai-search-insights.js?v=20261005-korean-vocabulary2"></script>
 <script src="./assets/js/ai-google-search.js?v=20261217-answerfix1"></script>
 <script src="./assets/js/travel-guide-data.js?v=20260924-ai12"></script>
-<script src="./assets/js/ai-travel-search.js?v=20261220-direct2"></script>
+<script src="./assets/js/ai-travel-search.js?v=20261220-share1"></script>
 <script src="./assets/js/ai-result-actions.js?v=20260924-ai12"></script>
-<script src="./assets/js/ai-map-answer.js?v=20261219-travel2"></script>
+<script src="./assets/js/ai-map-answer.js?v=20261220-share1"></script>
 <script src="./assets/js/ai-query-intent.js?v=20261006-validation3"></script>
 <script src="./assets/js/ai-nearby-search.js?v=20261217-location1"></script>
-<script src="./assets/js/ai-airport-pickup.js?v=20261219-travel2"></script>
-<script src="./assets/js/ai-map-search.js?v=20261220-direct2"></script>
+<script src="./assets/js/ai-airport-pickup.js?v=20261220-share1"></script>
+<script src="./assets/js/ai-map-search.js?v=20261220-share1"></script>
 
 <script src="./assets/js/chat-comfort.js?v=20261006-badge"></script>
 <script src="./assets/js/chat-dock.js?v=20261217-snap1"></script>
@@ -579,5 +579,6 @@
 <script src="./assets/js/clean-map-layout.js?v=20261220-direct2"></script>
 <script src="./assets/js/michelin-directory.js?v=20261220-direct2"></script>
 <script src="./assets/js/venue-list-v4.js?v=20261219-save1"></script>
+<script src="./assets/js/ai-answer-share.js?v=20261220-share1"></script>
 </body>
 </html>
