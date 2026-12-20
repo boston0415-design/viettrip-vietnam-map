@@ -16,7 +16,7 @@
   function group(label,options){
    const section=document.createElement('section');section.className='compactSelectGroup';
    if(label){const head=document.createElement('h3');head.textContent=label;section.append(head);}
-   const grid=document.createElement('div');grid.className='compactSelectGrid';if(options.length===1)grid.classList.add('single');
+   const grid=document.createElement('div');grid.className='compactSelectGrid';if(options.length===1)grid.classList.add('single');else if(options.length===2)grid.classList.add('pair');
    for(const option of options){
     const b=document.createElement('button');b.type='button';b.textContent=option.label||option.textContent;
     b.disabled=option.disabled||option.parentElement.disabled===true;

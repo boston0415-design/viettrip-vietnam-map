@@ -29,3 +29,6 @@
 #detail .officialPlaceHours strong{font-size:11px;color:#52647a;margin-right:5px}
 #detail .officialPlaceIntro a{font-size:11px;color:#275c9d}
 @media(max-width:900px){#detail .businessContacts,#detail .officialPlaceIntro{padding-block:8px}#detail .businessContacts .contactHead strong,#detail .googlePhotoHeader strong{font-size:12px}#detail .contactEmpty,#detail .googlePhotoStatus{font-size:11px}#detail .detailName{font-size:18px;line-height:1.3}#detail .scorebox{padding:9px 12px}#detail .scorebig{font-size:25px}}
+
+#compactSelectDialog .compactSelectGrid.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#compactSelectDialog button:focus:not(:focus-visible){outline:0;box-shadow:none}
