@@ -701,3 +701,21 @@ body.cleanMap #grabDestinationDialog{width:min(420px,calc(100% - 24px));max-heig
 #grabDestinationDialog #grabCopyStatus{margin:6px 0;font-size:12px;color:var(--vm-book)}
 #grabDestinationDialog .grabHelp{font-size:11.5px;margin:7px 0 0;line-height:1.55;color:#596b7b}
 @media(max-width:360px){#grabDestinationDialog .grabEstimateFields{grid-template-columns:1fr}#grabFareResult .grabFareRow strong{font-size:14px}}
+
+/* AI action typography: readable labels without competing with the answer title. */
+body.cleanMap #chatDock #aiChat :is(#aiAnswerShareBtn,#aiMapClose,#aiMapSend){
+ font-size:12px!important;font-weight:600!important;line-height:1.25!important;letter-spacing:-.015em!important;
+ display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+ min-height:44px!important;height:44px!important;box-sizing:border-box;padding:0 12px!important;border-radius:9px!important;
+}
+body.cleanMap #chatDock #aiChat #aiMapClose{font-weight:500!important;min-width:0!important}
+body.cleanMap #chatDock #aiChat #aiMapSend{min-width:52px!important;flex:none}
+body.cleanMap #chatDock #aiChat #aiMapClear{
+ display:inline-grid;place-items:center;flex:0 0 44px!important;width:44px!important;height:44px!important;
+ box-sizing:border-box;min-height:44px!important;padding:0!important;border:0!important;border-radius:9px!important;
+ background:transparent!important;color:var(--vm-neutral)!important;font-size:19px!important;font-weight:400!important;line-height:1!important;
+}
+body.cleanMap #chatDock #aiChat :is(#aiAnswerShareBtn,#aiMapClose,#aiMapClear)[hidden]{display:none!important}
+@media(min-width:901px){
+ body.cleanMap #chatDock #aiChat :is(#aiAnswerShareBtn,#aiMapClose){min-height:38px!important;height:38px!important}
+}
