@@ -34,6 +34,8 @@ jobs:
           node scripts/test-ai-scroll-chat-nav.cjs
       - name: Messenger reply and dismissal regression
         run: node scripts/test-chat-messenger.cjs
+      - name: Shared adaptive chat, AI and venue panel regression
+        run: node scripts/test-adaptive-panels.cjs
       - name: Compact Michelin filter direction and scroll regression
         run: node scripts/test-michelin-scroll.cjs
       - name: Mobile photo gallery touch regression
