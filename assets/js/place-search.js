@@ -199,7 +199,12 @@
       }catch{}
     }catch{
       if(external!==entry)return;
-      entry.loading=false;entry.error=!position(entry.place);entry.version++;renderDetail();
+      entry.loading=false;entry.error=!position(entry.place);entry.version++;
+      if(!entry.error&&state.map&&!state.searchMarker&&!window.TravelQuick?.isSpecial()){
+        state.searchMarker=new google.maps.Marker({map:state.map,position:position(entry.place),title:place.name,zIndex:10000,icon:businessMarkerIcon('restaurant','베트남',true),label:selectedBusinessLabel(place),optimized:false});
+        state.searchMarker.addListener('click',()=>{if(external===entry){entry.mapOnly=false;entry.version++;renderDetail();setDetailExpanded(true);}});
+      }
+      renderDetail();
     }
   }
   function renderMichelin(entry){

@@ -25,7 +25,7 @@
   }
   official=official||window.MichelinDirectory?.officialForMember(p);
   out.push(phone(raw.international_phone_number||raw.formatted_phone_number),phone(official?.phone),classify(raw.website));
-  const unique=new Map();for(const item of out.filter(Boolean))if(!unique.has(item.url))unique.set(item.url,item);
+  const unique=new Map();for(const item of out.filter(Boolean)){const key=item.kind==='phone'?item.url:item.kind;if(!unique.has(key))unique.set(key,item);}
   return [...unique.values()].sort((a,b)=>Object.keys(labels).indexOf(a.kind)-Object.keys(labels).indexOf(b.kind));
  }
  function content(p,raw,official,done){

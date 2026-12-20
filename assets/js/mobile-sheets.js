@@ -94,9 +94,9 @@
    if(g.locked==='resize'){suppressUntil=Date.now()+450;if(event?.cancelable)event.preventDefault();
     const delta=g.y-y;if(!cancel&&Math.abs(delta)>=22)step(delta>0?1:-1);}
   }
-  panel.addEventListener('touchstart',e=>{if(e.touches.length!==1){gesture=null;clearDrag(panel);return;}const t=e.changedTouches[0];begin(e.target,t.clientX,t.clientY,t.identifier,'touch');},{passive:true});
-  panel.addEventListener('touchmove',e=>{if(e.touches.length!==1){gesture=null;clearDrag(panel);return;}const t=[...e.changedTouches].find(t=>t.identifier===gesture?.id);if(t)move(t.clientX,t.clientY,t.identifier,'touch',e);},{passive:false});
-  panel.addEventListener('touchend',e=>{const t=[...e.changedTouches].find(t=>t.identifier===gesture?.id);if(t)finish(t.clientY,t.identifier,'touch',false,e);},{passive:false});
+  panel.addEventListener('touchstart',e=>{if(e.touches?.length!==1){gesture=null;clearDrag(panel);return;}const t=e.changedTouches[0];begin(e.target,t.clientX,t.clientY,t.identifier,'touch');},{passive:true});
+  panel.addEventListener('touchmove',e=>{if(e.touches?.length!==1){gesture=null;clearDrag(panel);return;}const t=[...(e.changedTouches||[])].find(t=>t.identifier===gesture?.id);if(t)move(t.clientX,t.clientY,t.identifier,'touch',e);},{passive:false});
+  panel.addEventListener('touchend',e=>{const t=[...(e.changedTouches||[])].find(t=>t.identifier===gesture?.id);if(t)finish(t.clientY,t.identifier,'touch',false,e);},{passive:false});
   panel.addEventListener('touchcancel',()=>{if(gesture?.kind==='touch'){gesture=null;clearDrag(panel);}});
   panel.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.button===0&&e.isPrimary!==false)begin(e.target,e.clientX,e.clientY,e.pointerId,'pointer');});
   window.addEventListener('pointermove',e=>move(e.clientX,e.clientY,e.pointerId,'pointer',e));
