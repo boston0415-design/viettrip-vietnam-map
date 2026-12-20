@@ -12,8 +12,8 @@ function select(label,options){const s=make('select');s.setAttribute('aria-label
 const dialog=make('dialog');dialog.id='michelinDirectory';dialog.setAttribute('aria-labelledby','michelinTitle');dialog.setAttribute('data-no-sheet-resize','');
 const header=make('div','micHeader'),title=make('h2','','미쉐린 맛집');title.id='michelinTitle';
 const close=button('×','micClose');close.setAttribute('aria-label','미쉐린 목록 닫기');close.onclick=()=>dialog.close();
-const top=make('div','micTitle');top.append(title,close);
-const intro=make('p','micIntro','2026 미쉐린 가이드 · 베트남 주요 3개 도시 · 2026.12.19 확인');
+const top=make('div','micTitle micToolbar');const filterToggle=button('필터 보기','micFilterToggle');filterToggle.hidden=true;filterToggle.setAttribute('aria-controls','michelinFilters');filterToggle.setAttribute('aria-expanded','true');const toolbarActions=make('div','micToolbarActions');toolbarActions.append(filterToggle,close);top.append(title,toolbarActions);header.id='michelinFilters';
+const intro=make('p','micIntro','2026 미쉐린 가이드 · 12.19 확인');
 const filters=make('div','micFilters');
 const cityKeys=['all',...Object.keys(cityNames)];
 let selectedCity='all';
@@ -25,9 +25,25 @@ const tier=select('미쉐린 선정 등급',[['all','전체 등급'],...Object.e
 const cuisine=select('요리 종류',[['all','전체 요리']]);
 const query=make('input');query.type='search';query.placeholder='업소명·주소·요리 검색';query.setAttribute('aria-label','미쉐린 맛집 검색');
 filters.append(tier,cuisine,query);const status=make('div','micStatus');status.setAttribute('role','status');
-header.append(top,intro,cityTabs,filters,status);
-const grid=make('div','micGrid'),content=make('div','micContent');content.append(grid);
-const footer=make('footer','micFooter');const official=make('a','','미쉐린 공식 가이드 ↗');official.href='https://guide.michelin.com/en/vn/restaurants';official.target='_blank';official.rel='noopener noreferrer';footer.append('₫ 표시는 가이드 가격대이며 실제 메뉴 가격과 다를 수 있습니다. ',official);dialog.append(header,content,footer);document.body.append(dialog);
+header.append(intro,cityTabs,filters,status);
+const grid=make('div','micGrid'),content=make('div','micContent');content.append(header,grid);
+const footer=make('footer','micFooter');const official=make('a','','미쉐린 공식 가이드 ↗');official.href='https://guide.michelin.com/en/vn/restaurants';official.target='_blank';official.rel='noopener noreferrer';footer.append('₫ 표시는 가이드 가격대이며 실제 메뉴 가격과 다를 수 있습니다. ',official);content.append(footer);dialog.append(top,content);document.body.append(dialog);
+// Keep the title/close button accessible; the filter rows follow the list's scroll direction.
+let lastScroll=0,scrollDirection=0,scrollDistance=0;
+function measureFilters(){header.style.setProperty('--mic-filter-height',Math.ceil(header.getBoundingClientRect().height)+'px');}
+function collapseFilters(collapsed){header.dataset.collapsed=String(collapsed);filterToggle.hidden=!collapsed;filterToggle.setAttribute('aria-expanded',String(!collapsed));}
+function resetFilters(){collapseFilters(false);lastScroll=0;scrollDirection=0;scrollDistance=0;content.scrollTop=0;measureFilters();}
+filterToggle.onclick=()=>{collapseFilters(false);scrollDistance=0;scrollDirection=0;lastScroll=content.scrollTop;};
+header.addEventListener('focusin',()=>{collapseFilters(false);scrollDistance=0;});
+content.addEventListener('scroll',()=>{
+ const current=Math.max(0,content.scrollTop),delta=current-lastScroll;lastScroll=current;
+ if(current<=4){collapseFilters(false);scrollDirection=0;scrollDistance=0;return;}
+ if(Math.abs(delta)<1)return;
+ const direction=Math.sign(delta);if(direction!==scrollDirection){scrollDirection=direction;scrollDistance=0;}scrollDistance+=Math.abs(delta);
+ if(scrollDistance>=8){if(direction<0)collapseFilters(false);else if(current>12)collapseFilters(true);scrollDistance=0;}
+},{passive:true});
+if(window.ResizeObserver)new ResizeObserver(measureFilters).observe(header);
+window.addEventListener('resize',measureFilters);
 let data=null,inFlight=null;const memberIndex=new Map();
 const cityOrder=Object.keys(cityNames),tierOrder=Object.keys(tierNames);
 const cuisineGroups=[['베트남·아시아',['Vietnamese','Vietnamese Contemporary','Asian','Asian Contemporary','Chinese','Cantonese','Japanese','Sushi','Teppanyaki','Korean','Korean Contemporary','Thai','Indian']],['유럽·미주',['French','French Contemporary','Italian','Italian Contemporary','European','European Contemporary','British Contemporary','Mediterranean Cuisine','Latin American']],['메뉴·조리 방식',['Noodles','Rice Dishes','Seafood','Fish and Seafood','Steakhouse','Street Food','Small eats','Vegetarian']],['현대·세계 요리',['Innovative','International','Fusion','Contemporary','Modern Cuisine']]];
@@ -104,7 +120,7 @@ function render(){
   grid.append(citySection);
  }
  if(!filtered.length)grid.append(make('p','micEmpty','조건에 맞는 업소가 없습니다.'));
- content.scrollTop=0;
+ resetFilters();
 }
 async function getData(){
  if(data)return data;
@@ -114,6 +130,7 @@ async function getData(){
 async function open(id='all'){
  const main=byId('mapMainMenu');if(main?.open)main.close();
  if(!dialog.open)dialog.showModal();
+ resetFilters();
  status.textContent='공식 선정 목록을 불러오는 중…';grid.replaceChildren();
  try{
    await getData();
