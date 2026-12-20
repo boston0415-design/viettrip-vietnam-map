@@ -382,7 +382,14 @@ const GUIDE_EVIDENCE={
   'food-reviews':/후기|리뷰|review/i,'useful-phrases':/베트남어|vietnamese\s*(?:phrase|language)/i,
   help:/긴급|응급|분실|도난|도움|emergency|lost|help/i
 };
-export function routeIntent(query,city){
+export // Explicit airport-to-Vung Tau directions are a reviewed route, not a venue search.
+export function airportVungtauIntent(query,city){
+ const q=String(query||'');
+ if(!/(?:호치민\s*공항|떤\s*선\s*녓(?:\s*공항)?|탄손누트(?:\s*공항)?|tan\s*son\s*nhat(?:\s*airport)?|SGN)(?:\s*(?:에서|부터|출발))?[^.!?]{0,30}(?:붕따우|v[uũ]ng\s*t[aà]u)/i.test(q))return null;
+ if(!/방법|어떻게|갈\s*때|가는|가려면|교통|이동|버스|리무진|택시|그랩|배편|ferry|transport|how\s+to/i.test(q)||/맛집|식당|숙소\s*추천|호텔\s*추천|말고|제외|경유|거쳐|without|except/i.test(q))return null;
+ return {relevant:true,city:'hcmc',terms:[],unsupported:[],preferences:[],transport:{origin:'hcmc',destination:'vungtau',originExplicit:true,originAirport:true,mode:'all'},requestText:q};
+}
+function routeIntent(query,city){
   const q=query.toLowerCase();
   if(!/교통|이동|가는\s*(?:법|방법)|어떻게.{0,8}가|버스|리무진|항공|비행기|기차|철도|배편|페리|배를|flight|train|transport|ferry|\bbus\b/.test(q))return null;
   const mentions=Object.entries(ROUTE_CITIES).map(([key,names])=>({key,index:Math.min(...names.map(n=>q.indexOf(n)).filter(i=>i>=0))})).filter(x=>Number.isFinite(x.index)).sort((a,b)=>a.index-b.index);
@@ -512,7 +519,7 @@ export function recoveryIntent(query,city){
       return applyNearby(extendIntent({...target,city:explicit?.[0]||target.city},ref.searchText,city),query);
     }
   }
-  return destinationIntent(query,city)||routeIntent(query,city)||guideIntent(query,city)||contextualIntent(query,city)||
+  return airportVungtauIntent(query,city)||destinationIntent(query,city)||routeIntent(query,city)||guideIntent(query,city)||contextualIntent(query,city)||
     (()=>{const result=literalIntent(query,city);return result?extendIntent(result,query,city):null;})();
 }
 // Keep the user's subject, named destination and exclusions in an exploratory
@@ -606,6 +613,7 @@ export async function onRequest(context){
   if(query.length<2||query.length>300)return json({error:'질문을 2~300자로 입력해 주세요.'},400);
   try{if(await throttle(request,context))return json({error:'질문이 많아요. 1분 뒤 다시 시도해 주세요.'},429);}catch{return json({error:'잠시 후 다시 질문해 주세요.'},503);}
   const city=CITIES.includes(body.city)?body.city:'all';
+  const airportRoute=airportVungtauIntent(query,city);if(airportRoute)return json({intent:airportRoute});
   const literal=recoveryIntent(query,city);if(literal)return json({intent:extendIntent(literal,query,city)});
   if(!env.AI?.run)return json({intent:exploratoryIntent(query,city),recovery:true});
   const floristSearch=wantsFlorist(query)&&!/말고|제외|아닌|않|without|instead of/i.test(query);
