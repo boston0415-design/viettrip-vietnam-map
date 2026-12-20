@@ -18,7 +18,7 @@ const me={id:'33333333-3333-4333-8333-333333333333',sender_id:'44444444-4444-444
   const menu=page.locator('#chatMessageMenu'),trigger=row.locator('.chatMessageActions');
   await trigger.click();assert(await menu.isVisible());
   const a=await trigger.boundingBox(),m=await menu.boundingBox();
-  assert(m.x>=0&&m.x+m.width<=width+1&&m.y>=0&&m.y+m.height<=845,JSON.stringify(m));
+  assert(m.x>=0&&m.x+m.width<=width+1&&m.y>=0&&m.y+m.height<=845,JSON.stringify(m));const dockBounds=await page.locator('#chatDock').boundingBox();if(dockBounds.height>=m.height+16)assert(m.y>=dockBounds.y&&m.y+m.height<=dockBounds.y+dockBounds.height+1,'menu must stay inside conversation panel');
   assert(Math.min(Math.abs(m.y-(a.y+a.height)),Math.abs(m.y+m.height-a.y))<30,'menu must be adjacent to the trigger');
   assert(!await menu.evaluate(n=>n instanceof HTMLDialogElement),'message menu must not dim or block the map');
   await menu.locator('[data-close]').click();assert(!await menu.isVisible());

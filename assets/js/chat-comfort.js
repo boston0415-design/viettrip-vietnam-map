@@ -9,7 +9,7 @@
  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='×';cancel.setAttribute('aria-label','답장 취소');preview.append(previewCopy,cancel);form.prepend(preview);
  const feedback=document.createElement('p');feedback.id='chatComposeStatus';feedback.setAttribute('role','status');form.append(feedback);
  const menu=document.createElement('div');menu.id='chatMessageMenu';menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('data-no-sheet-resize','');menu.setAttribute('aria-label','메시지 메뉴');
- menu.innerHTML='<div class="chatMenuHead"><strong>메시지</strong><button type="button" data-close aria-label="메시지 메뉴 닫기">×</button></div><p class="chatMenuExcerpt"></p><button type="button" class="chatMenuAction" data-reply>↩ <span>답장</span></button><button type="button" class="chatMenuAction" data-copy>▢ <span>복사</span></button>';document.body.append(menu);
+ menu.innerHTML='<div class="chatMenuHead"><strong>메시지</strong><button type="button" data-close aria-label="메시지 메뉴 닫기">×</button></div><p class="chatMenuExcerpt"></p><button type="button" class="chatMenuAction" data-reply>↩ <span>답장</span></button><button type="button" class="chatMenuAction" data-copy>⧉ <span>복사</span></button>';document.body.append(menu);
  const excerpt=menu.querySelector('.chatMenuExcerpt');
  function save(){try{sessionStorage.setItem('viettrip_chat_draft_v1',JSON.stringify({text:input.value,reply,time:Date.now()}))}catch{}}
  function resize(){input.style.height='auto';input.style.height=Math.min(120,Math.max(42,input.scrollHeight))+'px';}
@@ -26,8 +26,11 @@
  function startReply(row){reply={target:row.sender_id,name:String(row.nickname||'회원').replace(/\s+/g,' ').slice(0,30),text:messageText(row.body).replace(/\s+/g,' ').slice(0,100)};closeMenu();paint();save();feedback.textContent='';input.focus({preventScroll:true});}
  function positionMenu(){
   if(!selected?.trigger?.isConnected){closeMenu();return;}
-  const anchor=selected.trigger.getBoundingClientRect(),v=window.visualViewport,left=v?.offsetLeft||0,top=v?.offsetTop||0,right=left+(v?.width||innerWidth),bottom=top+(v?.height||innerHeight),gap=8;
-  const w=menu.offsetWidth,h=menu.offsetHeight;let x=selected.trigger.closest('.chatMessageMine')?anchor.right-w:anchor.left;
+  const anchor=selected.trigger.getBoundingClientRect(),v=window.visualViewport,left=v?.offsetLeft||0,right=left+(v?.width||innerWidth),gap=8;
+  let top=v?.offsetTop||0,bottom=top+(v?.height||innerHeight);const w=menu.offsetWidth,h=menu.offsetHeight,dock=$('chatDock')?.getBoundingClientRect();
+  // Keep actions inside the conversation panel whenever it has room, not over the composer or navigation.
+  if(dock){const t=Math.max(top,dock.top),b=Math.min(bottom,dock.bottom);if(b-t>=h+gap*2){top=t;bottom=b;}}
+  let x=selected.trigger.closest('.chatMessageMine')?anchor.right-w:anchor.left;
   x=Math.max(left+gap,Math.min(x,right-w-gap));let y=anchor.bottom+gap;if(y+h>bottom-gap&&anchor.top-h-gap>=top+gap)y=anchor.top-h-gap;
   y=Math.max(top+gap,Math.min(y,bottom-h-gap));menu.style.left=Math.round(x)+'px';menu.style.top=Math.round(y)+'px';
  }
