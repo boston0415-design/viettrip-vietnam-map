@@ -72,6 +72,15 @@
    region.value=cityOf([place.address,place.area,place.city,place.name].filter(Boolean).join(' '));
    buildLink(place);el('grabCopyStatus').textContent='';
    if(!dialog.open)dialog.showModal();
+   // Keep the fare preview the user requested; calculate without a second tap
+   // when this browser already has location permission. Never launch a ride
+   // or prompt for location just to display the reservation menu.
+   const token=serial;
+   if(navigator.permissions?.query&&window.DeviceLocation&&window.DestinationLine?.measureTrip){
+    navigator.permissions.query({name:'geolocation'}).then(permission=>{
+     if(permission.state==='granted'&&dialog.open&&serial===token&&selected===place)void estimateFare();
+    }).catch(()=>{});
+   }
   }
   function showPickup(place){
    resetEstimate();selected=null;pickupReference={...place,point:validPoint(place)};destination='';
@@ -101,8 +110,8 @@
   address.addEventListener('input',()=>{resetEstimate();const text=address.value.trim();selected=null;el('grabPlaceName').textContent=text||'목적지';const city=cityOf(text);if(city&&!pickup.value.trim())region.value=city;buildLink({name:text,address:text});});
   pickup.addEventListener('input',()=>{resetEstimate();if(pickupReference)pickupReference.point=null;const city=cityOf(pickup.value);if(city)region.value=city;});
   region.addEventListener('change',resetEstimate);
-  el('grabFareForm').addEventListener('submit',async event=>{
-   event.preventDefault();resetEstimate();
+  async function estimateFare(){
+   resetEstimate();
    const endText=address.value.trim(),startText=pickup.value.trim();
    if(!endText){message('목적지 주소를 입력해 주세요.');return;}
    if(Date.now()>=Date.parse('2026-12-31T17:00:00Z')){message('공시 요금표 갱신이 필요합니다. 현재 요금은 Grab 앱에서 확인하세요.');return;}
@@ -131,7 +140,8 @@
     showFare(originCity,quote);
    }catch(error){if(request===serial&&dialog.open)message('도로 경로를 확인할 수 없습니다. 출발지·목적지 주소를 다시 확인하거나 Grab 앱에서 요금을 확인하세요.');}
    finally{if(request===serial){controller=null;estimateBtn.disabled=false;estimateBtn.textContent='예상 요금 다시 확인';}}
-  });
+  }
+  el('grabFareForm').addEventListener('submit',event=>{event.preventDefault();void estimateFare();});
   document.addEventListener('click',event=>{
    const button=event.target.closest('[data-grab-place],[data-grab-address]');if(!button)return;
    const place=button.hasAttribute('data-grab-place')?db().places.find(p=>p.id===button.dataset.grabPlace):{name:button.dataset.grabName,address:button.dataset.grabAddress,lat:button.dataset.grabLat,lng:button.dataset.grabLng};

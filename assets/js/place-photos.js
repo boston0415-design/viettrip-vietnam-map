@@ -120,7 +120,7 @@ function syncGooglePlacePhotos(){
   const node=document.createElement('section');node.className='googlePlacePhotos';node.setAttribute('aria-label','Google 지도 업소 사진');
   const header=document.createElement('div');header.className='googlePhotoHeader';
   const title=document.createElement('strong');title.textContent='업소 사진';
-  const maps=document.createElement('a');maps.href=googlePhotoMapsUrl(place);maps.target='_blank';maps.rel='noopener noreferrer';maps.textContent='Google 지도에서 보기 ↗';
+  const maps=document.createElement('a');maps.href=googlePhotoMapsUrl(place);maps.target='_blank';maps.rel='noopener noreferrer';maps.textContent='사진 출처에서 확인 ↗';maps.hidden=true;
   header.append(title,maps);
   const body=document.createElement('div');body.className='googlePhotoContent';
   const status=document.createElement('p');status.className='googlePhotoStatus';status.setAttribute('role','status');status.textContent='업소 사진을 확인하고 있어요…';body.append(status);
@@ -131,7 +131,7 @@ function syncGooglePlacePhotos(){
 }
 async function loadGooglePlacePhotos(entry){
   const current=()=>activeGooglePhotoPanel===entry;
-  const empty=message=>{if(current()){entry.status.textContent=message;entry.body.replaceChildren(entry.status)}};
+  const empty=message=>{if(current()){entry.status.textContent=message;entry.body.replaceChildren(entry.status);entry.maps.hidden=false;}};
   try{
     const Places=window.google?.maps?.places?.PlacesService;
     if(!Places||!state.map)throw Error('UNAVAILABLE');
@@ -162,7 +162,7 @@ async function loadGooglePlacePhotos(entry){
     entry.maps.href=googlePhotoMapsUrl(entry.place,placeId);
     const photos=(result.photos||[]).filter(photo=>typeof photo?.getUrl==='function').slice(0,3);
     if(!photos.length){empty('Google 지도에 공개된 사진이 없어요.');return;}
-    entry.body.replaceChildren();
+    entry.maps.hidden=true;entry.body.replaceChildren();
     const grid=document.createElement('div');grid.className='googlePhotoGrid';grid.setAttribute('data-no-sheet-drag','');grid.tabIndex=0;grid.setAttribute('aria-label','업소 사진 · 좌우로 이동');entry.body.append(grid);
     const attribution=document.createElement('div');attribution.className='googlePhotoProvider';
     for(const html of result.html_attributions||[]){const item=document.createElement('span');item.append(googlePhotoAttribution(html));attribution.append(item);}

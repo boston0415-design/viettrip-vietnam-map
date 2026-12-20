@@ -63,10 +63,10 @@
  function syncTravel(){
    const place=resolvedDestination(),href=routeUrl(place);
    trailActions.hidden=!href;if(href)routeLink.href=href;else routeLink.removeAttribute('href');
-   routeLink.title=searchTrail?.pickup?'Google 지도에서 참고 위치까지 도보 길찾기':'Google 지도에서 현재 위치 기준 실시간 길찾기';
+   routeLink.title=searchTrail?.pickup?'참고 위치까지 도보 길찾기':'현재 위치에서 베트남맵 길찾기';
    grabRide.title=searchTrail?.pickup?'Grab에서 정확한 승차 위치와 목적지 확인':'선택한 목적지로 Grab 예상 요금과 호출 안내';
  }
- routeLink.addEventListener('click',e=>{const href=routeUrl(resolvedDestination());if(!href){e.preventDefault();return;}routeLink.href=href;});
+ routeLink.addEventListener('click',e=>{const p=resolvedDestination(),href=routeUrl(p);if(!href){e.preventDefault();return;}routeLink.href=href;if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;if(window.DestinationLine?.openFor(p,{mode:searchTrail?.pickup?'WALKING':'DRIVING'}))e.preventDefault();});
  grabRide.onclick=()=>{const p=resolvedDestination();if(!p)return;if(searchTrail.pickup)window.GrabRide?.openPickup(p);else window.GrabRide?.openDestination(p);};
  function exitSearch(){const previous=searchTrail;if(!previous)return;searchTrail=null;trail.hidden=true;syncTravel();previous.clear?.();}
  function backToSearch(){const previous=searchTrail;if(!previous)return;exitSearch();previous.back?.();}

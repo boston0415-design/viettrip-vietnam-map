@@ -218,7 +218,7 @@
       if(photo.maps){
         if(photo.credit)credit.append(photo.credit.cloneNode(true));else credit.append('사진: Google 지도');
         if(photo.provider){const provider=photo.provider.cloneNode(true);provider.removeAttribute('id');credit.append(provider);}
-        const maps=document.createElement('a');maps.href=photo.maps;maps.target='_blank';maps.rel='noopener noreferrer';maps.textContent='Google 지도에서 보기 ↗';credit.append(maps);
+        const maps=document.createElement('a');maps.href=photo.maps;maps.target='_blank';maps.rel='noopener noreferrer';maps.textContent='사진 원본 출처 ↗';credit.append(maps);
       }
       el('memberPhotoPrev').disabled=index===0;el('memberPhotoNext').disabled=index===gallery.length-1;
     };

@@ -15,9 +15,9 @@ const src=read('assets/js/01-data-storage.js'),render=read('assets/js/03-busines
   assert.equal(new Set(ids).size,ids.length);
   for(const {expected,actual} of Object.values(mapped.subs))assert.deepEqual([...actual].sort(),[...expected].sort());
   assert.match(mapped.categoryHtml,/<optgroup label="음식·카페">/);assert.match(mapped.subHtml,/<optgroup label="동아시아">/);
+  w.eval(read('assets/js/booking-links.js'));
   w.eval(read('assets/js/michelin-directory.js'));
   await w.MichelinDirectory.open();
-  w.eval(read('assets/js/booking-links.js'));
   const banh=data.restaurants.find(p=>p.id==='hcmc-banh-xeo-46a');
   const member={id:banh.memberId,name:'Bánh Xèo 46A (반쎄오)',address:'46A Đinh Công Tráng, Tân Định, Hồ Chí Minh',category:'restaurant'};
   assert.equal(w.MichelinDirectory.officialForMember(member).id,banh.id);
@@ -30,6 +30,11 @@ const src=read('assets/js/01-data-storage.js'),render=read('assets/js/03-busines
   assert.equal(d.querySelector('#businessSide > .browseQuickFilters #michelinOpenList').textContent.includes('미쉐린'),true);
   assert.equal(d.querySelector('[data-menu-section="discover"] #michelinOpenMenu')!==null,true);
   assert.equal(d.querySelectorAll('.micCard').length,data.restaurants.length);
+  assert.equal(d.querySelectorAll('.micActions .bookingButton').length,data.restaurants.length,'all directory cards offer direct booking or contact');
+  const coco=[...d.querySelectorAll('.micCard')].find(card=>card.querySelector('.micCardName').textContent==='Coco Dining');
+  assert.equal(coco.querySelector('.bookingButton').href,'https://cocosgn.com/reservation/');assert.match(coco.querySelector('.bookingButton').textContent,/예약하기/);assert.equal(coco.querySelector('.bookingButton').target,'_blank');
+  const anan=[...d.querySelectorAll('.micCard')].find(card=>card.querySelector('.micCardName').textContent==='Ănăn Saigon');assert.equal(anan.querySelector('.bookingButton').href,'https://anansaigon.com/booking/');
+  assert(d.querySelector('.micActions [data-booking-mode="guide"]'));assert(!d.querySelector('.micActions [data-booking-mode="guide"]').parentElement.querySelector('.micOfficial'),'no duplicate guide link');
   const verified=data.restaurants.filter(p=>p.photos?.venue&&p.photos?.food);
   assert.ok(verified.length>=180,'most venues have both verified photo types');assert.ok(data.restaurants.every(p=>p.photos?.venue||p.photos?.food),'every venue has at least one verified photo');
   assert.equal(d.querySelectorAll('.micPhotoImg').length,data.restaurants.reduce((n,p)=>n+Number(!!p.photos?.venue)+Number(!!p.photos?.food),0));

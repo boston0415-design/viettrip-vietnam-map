@@ -218,10 +218,10 @@
     <div class="detailQuickActions${booking?' hasBooking':''}" role="group" aria-label="업소 주요 기능">${confirmed?businessDirectionsLinkHtml(p,true):`<a class="directionsButton" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">길찾기 ↗</a>`}<button type="button" class="grabButton" data-grab-address="${esc(p.address)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>그랩</span></button>${window.BusinessShare?.html(p)||''}${booking}<button type="button" id="detailExpandBtn" aria-expanded="false" aria-controls="detailBody">상세보기</button></div>
     ${businessAddressHtml(p)}
     <div id="detailBody" class="detailBody">${status?`<p class="externalLoad" role="status">${esc(status)}</p>`:''}${entry.error?'<button type="button" id="retryMichelin" class="btn">위치 다시 확인</button>':''}
-    ${Number.isFinite(raw.rating)?`<p class="externalMeta"><span>Google 평점 ★ ${raw.rating.toFixed(1)} · 평가 ${Number(raw.user_ratings_total||0).toLocaleString()}개</span></p>`:''}
+    ${Number.isFinite(raw.rating)?`<p class="externalMeta"><span>Google 평점 ★ ${raw.rating.toFixed(1)}</span> · <a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">후기 ${Number(raw.user_ratings_total||0).toLocaleString()}개 ↗</a></p>`:''}
     <section id="externalPhotos" class="googlePlacePhotos" aria-label="업소 사진"></section>
     <div class="externalInfo">${phone?`<div><strong>전화</strong><a href="tel:${esc(dial)}">${esc(phone)}</a></div>`:''}${website?`<div><strong>웹사이트</strong><a href="${esc(website)}" target="_blank" rel="noopener noreferrer">공식 웹사이트 ↗</a></div>`:''}</div>
-    <div class="externalFooter"><a href="${esc(p.officialUrl)}" target="_blank" rel="noopener noreferrer">미쉐린 공식 가이드 ↗</a><a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">Google 지도에서 보기 ↗</a><div id="externalAttributions"></div></div></div>`;
+    <div class="externalFooter"><a href="${esc(p.officialUrl)}" target="_blank" rel="noopener noreferrer">미쉐린 공식 가이드 ↗</a>${entry.error?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">외부 지도에서 위치 확인 ↗</a>`:''}<div id="externalAttributions"></div></div></div>`;
     photos(entry);
     for(const html of raw.html_attributions||[])byId('externalAttributions').append(googlePhotoAttribution(html));
     byId('detailCloseBtn').onclick=()=>{closeDetailPanel();entry.back?.();};
@@ -239,27 +239,39 @@
     return {name:row.name,address:row.address,placeId:row.placeId,...pos};
   }
   function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',back:()=>{input().value=original;input().focus();changed();},clear:exitSelection,destination:()=>travelDestination(row)});return row.source==='member'?openMember(row.id):openGoogle(row);}
+  // Explicit search submits can immediately open a unique result. Genuine
+  // ambiguity still needs the user to choose the correct branch.
+  function directMatch(candidates,q){
+    if(!Array.isArray(candidates)||!candidates.length)return null;
+    if(candidates.length===1)return candidates[0];
+    const keys=new Set([text(q),text(window.NameSearch?.googleQuery(q)||q)].map(v=>v.replace(/\s+(?:vietnam|viet nam)$/,'').trim()).filter(Boolean));
+    const exact=candidates.filter(row=>keys.has(text(row.name))||keys.has(text(row.name+' '+(row.address||''))));
+    return exact.length===1?exact[0]:null;
+  }
+  function openQuery(q){
+    if(!input()||!String(q||'').trim())return;
+    input().value=String(q).trim();changed();return submit();
+  }
   async function submit(){
     if(composing)return;
     const q=input().value.trim();
     if(!q){dismiss();session=null;closeDetailPanel();clearSearchMarker();resetScope();renderAll();renderHierarchyNav();return;}
-    if(!byId('placeSearchResults').hidden && active>=0)return select(rows[active]);
+    if(!byId('placeSearchResults').hidden && active>=0&&rows[active])return select(rows[active]);
     const matches=localMatches(q),exact=matches.filter(p=>text(p.name)===text(q));
     if(exact.length===1)return select(exact[0]);
     if(q!==query || byId('placeSearchResults').hidden)changed();
     clearTimeout(timer);timer=null;
     const version=revision;const found=await suggestions(q,version);
     if(version!==revision)return;
-    // Google can return a loosely related place. Always let the user confirm its name/address.
-    if(found.length===1 && found[0].source==='member' && text(found[0].name)===text(q))return select(found[0]);
-    if(found.length){show('이름과 주소를 확인한 후 업소를 선택해 주세요.');return;}
+    const direct=directMatch(found,q);if(direct)return select(direct);
+    if(found.length){show('검색 결과가 여러 곳입니다. 원하는 지점을 선택하세요.');return;}
     // Explicit submit fallback only: no text-search/nearby calls on every keystroke.
     const svc=services();if(!svc)return;
     try{
       const result=await googlePhotoRequest(svc,'findPlaceFromQuery',{query:(window.NameSearch?.googleQuery(q)||q)+' Vietnam',fields:['place_id','name','formatted_address','geometry'],...(currentCity()?.center?{locationBias:{center:currentCity().center,radius:50000}}:{})});
       if(version!==revision)return;
       rows=(result||[]).map(p=>({placeId:p.place_id,name:p.name,address:p.formatted_address,position:p.geometry?.location,source:'google'}));
-      show();
+      const direct=directMatch(rows,q);if(direct)return select(direct);show();
     }catch{if(version===revision)show('검색 연결이 지연됩니다. 잠시 후 검색 버튼을 다시 눌러주세요.');}
   }
   function photos(entry){
@@ -292,7 +304,7 @@
     panel.classList.add('show','externalDetail');document.querySelector('.mapwrap').classList.add('detailOpen');
     panel.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2>${esc(p.name)}</h2><p class="externalSource">Google 지도 장소</p></div><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
       <div class="externalMeta">${Number.isFinite(raw.rating)?`<span class="externalRating">★ ${raw.rating.toFixed(1)}</span><a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">Google 후기 ${(raw.user_ratings_total||0).toLocaleString()}개 ↗</a>`:''}${hours?`<span>${hours}</span>`:''}</div>
-      <div class="detailQuickActions externalActions"><button type="button" id="detailExpandBtn" aria-controls="detailBody">상세보기</button>${directions}<button type="button" class="grabButton" data-grab-address="${esc(p.address||p.name)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}">그랩</button>${phone?`<a class="externalCall" href="tel:${esc(dial)}">전화</a>`:`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">Google 지도 ↗</a>`}</div>
+      <div class="detailQuickActions externalActions"><button type="button" id="detailExpandBtn" aria-controls="detailBody">상세보기</button>${directions}<button type="button" class="grabButton" data-grab-address="${esc(p.address||p.name)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}">그랩</button>${phone?`<a class="externalCall" href="tel:${esc(dial)}">전화</a>`:website?`<a class="externalCall" href="${esc(website)}" target="_blank" rel="noopener noreferrer">웹사이트 ↗</a>`:''}</div>
       <div class="externalRegisterBar">${!entry.loading&&!entry.error&&position(p)?'<button type="button" id="registerSearchPlace" class="btn primary">이 업소 등록</button>':''}</div>
       <div id="detailBody" class="detailBody"><p class="externalLoad" role="status">${entry.loading?'장소 정보를 불러오는 중…':entry.error?'상세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':''}</p>
       ${entry.error?'<button type="button" id="retryPlaceDetails" class="btn">다시 불러오기</button>':''}
@@ -301,7 +313,7 @@
       ${phone?`<div><strong>전화</strong><a href="tel:${esc(dial)}">${esc(phone)}</a></div>`:''}
       ${website?`<div><strong>웹사이트</strong><a href="${esc(website)}" target="_blank" rel="noopener noreferrer">공식 웹사이트 ↗</a></div>`:''}
       ${raw.opening_hours?.weekday_text?.length?`<details><summary>영업시간</summary>${raw.opening_hours.weekday_text.map(day=>`<p>${esc(day)}</p>`).join('')}</details>`:''}</div>
-      <div class="externalFooter"><a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">Google 지도에서 전체 정보·후기 보기 ↗</a><p>Google 정보와 회원 등록 정보는 구분해 표시합니다.</p><div id="externalAttributions"></div></div></div>`;
+      <div class="externalFooter">${entry.error?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">외부 지도에서 장소 확인 ↗</a>`:''}<div id="externalAttributions"></div></div></div>`;
     photos(entry);
     for(const html of raw.html_attributions||[])byId('externalAttributions').append(googlePhotoAttribution(html));
     byId('detailCloseBtn').onclick=closeDetailPanel;byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
@@ -331,5 +343,5 @@
     const resize=()=>{const rect=field.closest('.search').getBoundingClientRect(),viewport=window.visualViewport;byId('placeSearchResults').style.maxHeight=Math.max(100,(viewport?.height||innerHeight)+(viewport?.offsetTop||0)-rect.bottom-12)+'px'};
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);field.addEventListener('focus',resize);resize();
   }
-  window.PlaceSearch={init,submit,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection,travelDestination};
+  window.PlaceSearch={init,submit,openQuery,directMatch,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection,travelDestination};
 })();

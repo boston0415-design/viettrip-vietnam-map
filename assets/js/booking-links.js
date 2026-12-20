@@ -1468,6 +1468,13 @@ function verifiedBookingFor(feature={}){
 function bookingLinkHtml(feature){
   const booking=verifiedBookingFor(feature);
   if(!booking)return michelinMemberBooking(feature);
+  if(booking.mode==='inquiry'){
+    const channels=booking.channels.filter(validBookingContact);
+    if(channels.length===1){
+      const channel=channels[0],phone=channel.kind==='phone',label=channel.kind==='booking'?'예약하기':'예약 문의';
+      return `<a class="bookingButton" href="${esc(channel.url)}" ${phone?'':'target="_blank" rel="noopener noreferrer"'} aria-label="${esc(feature.name)} ${esc(BOOKING_CONTACT_TYPES[channel.kind].label)}" title="${esc(booking.note)}"><span>${esc(label)}${phone?'':' ↗'}</span></a>`;
+    }
+  }
   if(booking.mode==='inquiry')return `<button type="button" class="bookingButton" data-booking-inquiry="${esc(booking.id)}" aria-haspopup="dialog" aria-controls="bookingInquiryDialog" aria-label="${esc(feature.name)} 예약 문의 방법 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h8M7 14h5"/></svg><span>예약 문의</span></button>`;
   const label=booking.label||'예약하기';
   return `<a class="bookingButton" href="${esc(booking.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(feature.name)} ${esc(label)} · 외부 예약 페이지, 새 창" title="${esc(booking.note)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-12 5 3 3 5-5"/></svg><span>${esc(label)} ↗</span></a>`;

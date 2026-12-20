@@ -24,7 +24,8 @@
   function link(parent,label,url){const a=element('a',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}
   function searchPlace(query){
     window.AIMapSearch?.close();const field=document.getElementById('searchInput');if(!field)return;
-    field.value=query+' Vietnam';field.dispatchEvent(new Event('input',{bubbles:true}));window.PlaceSearch?.submit();
+    if(window.PlaceSearch?.openQuery)return window.PlaceSearch.openQuery(query);
+    field.value=query;field.dispatchEvent(new Event('input',{bubbles:true}));window.PlaceSearch?.submit();
   }
   function render(list,intent){
     if(intent.travelDestination)return destination(list,intent);
@@ -92,8 +93,14 @@
     const li=element('li','','aiTravelAnswer');li.append(element('p','질문의 조건을 확인할 정보가 부족해요. 원래 질문을 유지한 채 직접 찾아볼 수 있어요.'));
     const plan=intent||window.AIQueryIntent?.recoveryIntent(query,typeof state!=='undefined'?state.city:'all');
     const search=plan&&window.AIGoogleSearch?window.AIGoogleSearch.queryFor(plan):query;
-    if(plan)li.firstChild.textContent='같은 검색 조건으로 Google 지도에서 더 많은 장소를 확인할 수 있어요.';
-    link(li,plan?'Google 지도에서 관련 장소 더 찾기':'Google 지도에서 질문 그대로 검색','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(search));
+    if(plan&&plan.relevant!==false&&search){
+      li.firstChild.textContent='같은 조건으로 베트남맵에서 관련 장소를 찾아볼 수 있어요.';
+      const button=element('button','베트남맵에서 장소 찾기','aiTravelPlace');button.type='button';button.addEventListener('click',()=>searchPlace(search));li.append(button);
+    }else{
+      // Non-location questions do not belong on a map; retain an explicit
+      // ordinary web search rather than sending irrelevant queries to Maps.
+      link(li,'관련 정보 검색','https://www.google.com/search?q='+encodeURIComponent(query));
+    }
     link(li,'여행가이드 보기','./guide/');list.append(li);
   }
   window.AITravelSearch={routeCards,render,fallback,searchPlace};

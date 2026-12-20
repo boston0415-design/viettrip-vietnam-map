@@ -285,7 +285,7 @@
     const section=byId('aiGoogleSection');if(!section||last!==entry)return;
     section.replaceChildren();
     const roomSearch=wantsRoom(entry.intent),unknownSection=byId('aiGoogleRoomUnknown');unknownSection?.replaceChildren();
-    const heading=document.createElement('h3');heading.className='aiSourceHeading';heading.textContent=entry.membershipFallback?'Google 지도 · 회원 조건 미확인':'Google 지도에서 더 찾기';section.append(heading);
+    const heading=document.createElement('h3');heading.className='aiSourceHeading';heading.textContent=entry.membershipFallback?'추가 업소 · 회원 조건 미확인':'추가 추천 업소';section.append(heading);
     const message=document.createElement('p');message.className='aiGoogleStatus';message.setAttribute('role','status');section.append(message);
     if(!entry.google){message.textContent=entry.membershipFallback?'같은 지역·업종의 일반 업소를 추가로 찾고 있어요…':'같은 지역의 평점 높은 업소를 찾고 있어요…';return;}
     const memberCount=entry.memberRows?.length||0;

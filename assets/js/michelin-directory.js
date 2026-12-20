@@ -79,14 +79,25 @@ function render(){
    const card=make('article','micCard'),badges=make('div','micBadges');
    badges.append(make('span','micBadge mic-'+p.tier,tierNames[p.tier]||p.tier));
    if(p.green)badges.append(make('span','micBadge mic-green','그린 스타'));
-   const name=make('h5','micCardName',p.name);
+   const name=make('h5','micCardName'),nameButton=button(p.name,'micNameButton');nameButton.onclick=()=>showOnMap(p);nameButton.setAttribute('aria-label',p.name+' 상세 보기');name.append(nameButton);
    const meta=make('div','micMeta',[cityNames[p.city],cuisineNames[p.cuisine]||p.cuisine,'₫'.repeat(p.cost)].filter(Boolean).join(' · '));
    const address=make('p','micAddress',p.address);
    const actions=make('div','micActions');
    const map=button('지도에서 보기','micMap');map.onclick=()=>showOnMap(p);
    const link=make('a','micOfficial','공식 가이드 ↗');link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
    const share=button('링크 복사','micShare');share.setAttribute('aria-label',p.name+' 공유 링크 복사');share.onclick=async()=>{const url=window.MapSharing?.michelinUrl(p.id);const ok=await window.MapSharing?.copyUrl(url,dialog);share.textContent=ok?'복사됨 ✓':'복사 실패';setTimeout(()=>{share.textContent='링크 복사';},2000);};
-   actions.append(map,share,link);card.append(badges,name,photoStrip(p),meta,address,actions);cards.append(card);
+   // The reservation action belongs on the directory card itself, not only
+   // in the map detail. Existing verified member links take precedence.
+   const member=p.memberId&&typeof db==='function'?db().places?.find(x=>x.id===p.memberId):null;
+   const reservation=(member&&typeof bookingLinkHtml==='function'?bookingLinkHtml(member):'')||(typeof michelinBookingLinkHtml==='function'?michelinBookingLinkHtml(p):'');
+   actions.append(map);
+   if(reservation){actions.insertAdjacentHTML('beforeend',reservation);actions.classList.add('hasBooking');}
+   actions.append(share);
+   // The guide is already the reservation-check target for unverified venues.
+   if(!actions.querySelector('[data-booking-mode="guide"]'))actions.append(link);
+   card.append(badges,name,photoStrip(p),meta,address,actions);
+   card.addEventListener('click',event=>{if(!event.target.closest('a,button,input,select,textarea,summary')&&!document.getSelection()?.toString())showOnMap(p);});
+   cards.append(card);
    }
    group.append(cards);citySection.append(group);
   }

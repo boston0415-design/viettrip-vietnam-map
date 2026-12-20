@@ -93,9 +93,9 @@
   const trip=element('p',`${active.origin?.name||'현재 위치'} → ${active.place.name||'목적지'}`);trip.className='routeTrip';trip.title=trip.textContent;trip.hidden=true;result.append(trip);
   const message=element('p',active.message);message.className='routeStatus';message.setAttribute('role','status');message.hidden=!active.expanded;result.append(message);
   const actions=element('div');actions.className='routeActions';
-  if(!active.expanded){const summary=element('div');summary.className='routeCompactSummary';const name=element('strong',active.place.name||'목적지');name.title=name.textContent;summary.append(name,element('span',fullPath.length?`차량 · ${active.message}`:active.loading?'경로 찾는 중…':'출발지 입력 후 경로 찾기'));result.append(summary);const reopen=element('button',fullPath.length?'경로 수정':'길찾기 열기');reopen.type='button';reopen.className='routeReopen';reopen.setAttribute('aria-expanded','false');reopen.setAttribute('aria-label','경로 안내 열기');reopen.onclick=()=>setExpanded(true,true);actions.append(reopen);}
+  if(!active.expanded){const summary=element('div');summary.className='routeCompactSummary';const name=element('strong',active.place.name||'목적지');name.title=name.textContent;summary.append(name,element('span',fullPath.length?`${active.mode==='WALKING'?'도보':'차량'} · ${active.message}`:active.loading?'경로 찾는 중…':'출발지 입력 후 경로 찾기'));result.append(summary);const reopen=element('button',fullPath.length?'경로 수정':'길찾기 열기');reopen.type='button';reopen.className='routeReopen';reopen.setAttribute('aria-expanded','false');reopen.setAttribute('aria-label','경로 안내 열기');reopen.onclick=()=>setExpanded(true,true);actions.append(reopen);}
   if(fullPath.length){const all=element('button','전체 경로');all.type='button';all.hidden=!active.expanded;all.onclick=()=>fit();actions.append(all);if(alleyPath.length){const near=element('button','골목 보기');near.type='button';near.hidden=!active.expanded;near.onclick=()=>fit(alleyPath);actions.append(near);}}
-  if(active.destinationReady){const fallback=element('a','Google 지도');fallback.href=externalUrl();fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.setAttribute('aria-label','Google 지도에서 길찾기 열기');fallback.className='routeGoogle';if(!active.originReady)fallback.hidden=true;actions.append(fallback);}const end=element('button','종료');end.type='button';end.className='routeEnd';end.setAttribute('aria-label','경로 종료');end.onclick=clear;actions.append(end);result.append(actions);
+  if(active.destinationReady){const fallback=element('a',fullPath.length?'실시간 내비 ↗':'외부 길찾기 ↗');fallback.href=externalUrl();fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.setAttribute('aria-label','Google 지도에서 길찾기 열기');fallback.className='routeGoogle';if(!active.originReady||active.loading)fallback.hidden=true;actions.append(fallback);}const end=element('button','종료');end.type='button';end.className='routeEnd';end.setAttribute('aria-label','경로 종료');end.onclick=clear;actions.append(end);result.append(actions);
   if(active.steps?.length){const details=element('details'),summary=element('summary','상세 경로'),list=element('ol');for(const step of active.steps)list.append(element('li',step));details.hidden=!active.expanded;details.append(summary,list);result.append(details);}
  }
  function status(message,loading=false){if(!active)return;active.message=message;active.loading=loading;active.revision++;render();}
@@ -129,10 +129,18 @@
    draw(path,result.segments);current.steps=(result.segments||[]).map(s=>s.instruction).filter(Boolean);
    const km=(result.meters/1000).toFixed(1),minutes=Math.max(1,Math.round(result.millis/60000));
    current.expanded=false;current.originSearch?.hide();current.destinationSearch?.hide();document.activeElement?.blur?.();status(`${km}km · 약 ${minutes}분`);fit();
-  }catch(error){if(request!==serial)return;erase();current.steps=[];current.expanded=true;status(error.message==='LOCATION'?(window.DeviceLocation?.describe(error.locationResult)||'현재 위치를 확인할 수 없습니다.')+' 출발지에 장소·주소를 직접 입력해 주세요.':(String(error.code||error.message).includes('ZERO_RESULTS')?'두 장소를 잇는 도로 경로가 없습니다. 출발지와 목적지를 확인하세요.':'도로 경로 연결이 지연됩니다. 경로 찾기를 다시 누르거나 Google 지도에서 열어 주세요.'));console.warn('Route unavailable',error?.code||error?.message);}
+  }catch(error){if(request!==serial)return;erase();current.steps=[];current.expanded=true;status(error.message==='LOCATION'?(window.DeviceLocation?.describe(error.locationResult)||'현재 위치를 확인할 수 없습니다.')+' 출발지에 장소·주소를 직접 입력해 주세요.':(String(error.code||error.message).includes('ZERO_RESULTS')?'두 장소를 잇는 도로 경로가 없습니다. 출발지와 목적지를 확인하세요.':'도로 경로 연결이 지연됩니다. 경로 찾기를 다시 누르거나 외부 길찾기를 이용하세요.'));console.warn('Route unavailable',error?.code||error?.message);}
  }
- function open(){window.NearbyBusinesses?.stopLocation();const p=destination();if(!p)return;if(active?.key===key(p)&&active.loading)return;clear();if(typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);window.ChatDock?.close();// Route drawing must not hide map markers or disable normal map controls.
- active={place:p,origin:null,useLocation:true,originReady:true,destinationReady:true,key:key(p),mode:'DRIVING',message:'차량 경로 · 출발지를 선택하거나 내 위치에서 출발하세요.',loading:false,expanded:true,revision:0,steps:[]};render();}
- document.addEventListener('click',e=>{if(active&&e.target.closest?.('#chatLauncher'))clear();const link=e.target.closest?.('#detail [data-map-route]');if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open();});
- window.DestinationLine={sync,clear,fit,open,minimize,stepInfo,measureTrip:(origin,end)=>route(origin,end,'DRIVING')};
+ function openFor(p,options={}){
+  if(!p||!endpoint(p)||!state.map)return false;
+  const mode=options.mode==='WALKING'?'WALKING':'DRIVING';
+  if(active?.key===key(p)&&active.mode===mode&&active.loading)return true;
+  window.NearbyBusinesses?.stopLocation();clear();
+  if(typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);window.ChatDock?.close();
+  active={place:p,origin:null,useLocation:true,originReady:true,destinationReady:true,key:key(p),mode,message:'현재 위치에서 경로를 확인합니다.',loading:false,expanded:true,revision:0,steps:[]};
+  render();if(options.auto!==false)void calculate();return true;
+ }
+ function open(){return openFor(destination());}
+ document.addEventListener('click',e=>{if(active&&e.target.closest?.('#chatLauncher'))clear();const link=e.target.closest?.('#detail [data-map-route]');if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;if(open())e.preventDefault();});
+ window.DestinationLine={sync,clear,fit,open,openFor,minimize,stepInfo,measureTrip:(origin,end)=>route(origin,end,'DRIVING')};
 })();
