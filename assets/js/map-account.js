@@ -1,29 +1,43 @@
 /* Account login is separate from the existing operator password and from guest device activity. */
 (()=>{
 'use strict';
-const KEY='viettrip_account_session_v1',by=id=>document.getElementById(id),validDevice=v=>/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v||'');
-const readSession=()=>{try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');return s&&/^VS-[a-f0-9]{64}$/.test(s.token)&&validDevice(s.device)&&Date.parse(s.expires_at)>Date.now()?s:null;}catch{return null}};
+const KEY='viettrip_account_session_v1',NEXT=KEY+'_next',by=id=>document.getElementById(id),validDevice=v=>/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v||'');
+const validSession=s=>s&&/^VS-[a-f0-9]{64}$/.test(s.token)&&validDevice(s.device)&&Date.parse(s.expires_at)>Date.now();
+const read=(kind,key)=>{try{return window[kind].getItem(key)}catch{return null}};
+const write=(kind,key,value)=>{try{window[kind].setItem(key,value);return true}catch{return false}};
+const remove=(kind,key)=>{try{window[kind].removeItem(key)}catch{}};
+function readSession(){for(const kind of ['localStorage','sessionStorage']){try{const s=JSON.parse(read(kind,KEY)||'null');if(validSession(s))return s;if(s)remove(kind,KEY)}catch{remove(kind,KEY)}}return null;}
 let session=readSession(),profile=null,request=null,queue=Promise.resolve(),busy=false,tab='favorites',mode='login',pendingCode=null,choiceRevision=0;
 const dialog=by('accountDialog');
 if(!dialog)return;
-function storeSession(s){
- const clean={token:s.token,device:s.device,expires_at:s.expires_at};
- sessionStorage.setItem(KEY,JSON.stringify(clean));session=clean;
+function canStore(remember){let ok=write('sessionStorage',KEY+'_check','1');remove('sessionStorage',KEY+'_check');if(remember){const local=write('localStorage',KEY+'_check','1');remove('localStorage',KEY+'_check');ok=ok||local;}return ok;}
+function storeSession(s,remember=false){
+ const clean={token:s?.token,device:s?.device,expires_at:s?.expires_at};
+ if(!validSession(clean))throw Error('로그인 응답을 확인하지 못했습니다. 다시 시도해 주세요.');
+ const raw=JSON.stringify(clean);
+ const persisted=remember&&write('localStorage',KEY,raw);const inTab=write('sessionStorage',KEY,raw);
+ if(!persisted&&!inTab)throw Error('이 브라우저는 로그인 상태를 저장할 수 없습니다. 브라우저 저장 권한을 확인해 주세요.');
+ if(!persisted)remove('localStorage',KEY);
+ session=clean;if(s.profile)profile=s.profile;
 }
 function clear(){
  session=null;profile=null;pendingCode=null;
- try{sessionStorage.removeItem(KEY);sessionStorage.removeItem('viettrip_account_nickname_v1')}catch{}
+ for(const kind of ['sessionStorage','localStorage'])remove(kind,KEY);
+ remove('sessionStorage','viettrip_account_nickname_v1');
 }
+function reopen(text){write('sessionStorage',NEXT,text);location.reload();}
+function normalizeCode(value){return String(value||'').normalize('NFKC').replace(/[\s\u200B-\u200D\uFEFF]/g,'').replace(/[‐‑‒–—−]/g,'-').toUpperCase();}
+function showCodeVisibility(input,button,visible){if(!input||!button)return;input.type=visible?'text':'password';button.setAttribute('aria-pressed',String(visible));button.textContent=visible?'숨기기':'보기';}
 function message(t,error=false){by('accountStatus').textContent=t||'';by('accountStatus').classList.toggle('isError',error);}
 async function rpc(action,payload={}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
  try{
  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/map_account',{method:'POST',headers:SUPABASE_HEADERS,body:JSON.stringify({p_action:action,p_token:session?.token||null,p_payload:payload}),signal:controller.signal});
  const data=await r.json().catch(()=>null);
- if(!r.ok){const e=new Error(data?.message||'서버에 연결하지 못했습니다.');e.code=data?.code;throw e;}return data;
- }finally{clearTimeout(timer)}
+ if(!r.ok){const reason=r.status===429?'요청이 많습니다. 잠시 후 다시 시도해 주세요.':r.status>=500||!data?.message?'서버 연결이 불안정합니다. 잠시 후 다시 시도해 주세요.':data.message;const e=new Error(reason);e.code=data?.code;throw e;}if(!data)throw Error('서버 응답을 확인하지 못했습니다. 다시 시도해 주세요.');return data;
+ }catch(e){if(e instanceof TypeError)throw Error('인터넷 연결을 확인한 후 다시 시도해 주세요.');throw e;}finally{clearTimeout(timer)}
 }
-function expired(e){if(e?.code!=='28000')return false;clear();location.reload();return true;}
+function expired(e){if(e?.code!=='28000'||!session)return false;clear();reopen('회원 로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');return true;}
 function entryLabel(){
  const b=by('memberLoginEntry');if(b)b.textContent= session?'내 정보 · 저장 목록':'회원 로그인';
 }
@@ -45,6 +59,7 @@ function actionButton(text,handler,cls){const b=node('button',text,cls);b.type='
 function openPlace(id){dialog.close();if(typeof db==='function'&&db().places.some(p=>p.id===id))window.PlaceSearch?.openMember(id);else{dialog.showModal();message('업소 정보를 먼저 불러온 후 다시 확인해 주세요.',true);}}
 function paint(){
  entryLabel();
+ if(pendingCode)return;
  by('accountAuth').hidden=!!session;by('accountHome').hidden=!session;
  by('accountTitle').textContent=session?'내 계정':'회원 로그인';
  if(session){
@@ -79,10 +94,10 @@ function setMode(v){mode=v;message('');paint();}
 async function perform(button,fn){if(busy)return;busy=true;button.disabled=true;message('');try{await fn()}catch(e){if(!expired(e))message(e.name==='AbortError'?'연결이 지연되었습니다. 다시 시도해 주세요.':e.message,true)}finally{busy=false;button.disabled=false}}
 function showCode(code){
  pendingCode=code;by('accountCode').value=code;by('accountCodePanel').hidden=false;
- by('accountCodeContinue').textContent=profile?'닫기':'코드를 보관했어요 · 내 계정 열기';
+ by('accountCodeContinue').textContent='코드를 보관했어요 · 내 계정 열기';
  by('accountAuth').hidden=true;by('accountHome').hidden=true;by('accountTitle').textContent='회원 로그인 코드';
 }
-function completeCode(){by('accountCode').value='';pendingCode=null;by('accountCodePanel').hidden=true;location.reload();}
+function completeCode(){by('accountCode').value='';pendingCode=null;by('accountCodePanel').hidden=true;reopen('회원 로그인 완료');}
 function setChoice(id,kind,active){
  // Serialize changes so an older response cannot replace a newer member list.
  choiceRevision++;
@@ -90,16 +105,19 @@ function setChoice(id,kind,active){
  queue=job.catch(()=>{});return job;
 }
 by('accountLoginForm').onsubmit=e=>{e.preventDefault();perform(by('accountLoginSubmit'),async()=>{
- const data=await rpc('login',{code:by('accountLoginCode').value.trim()});storeSession(data);by('accountLoginCode').value='';location.reload();
+ const code=normalizeCode(by('accountLoginCode').value),remember=!!by('accountRemember')?.checked;
+ if(!/^VT-[A-F0-9]{48}$/.test(code)){by('accountLoginCode').focus();throw Error('VT-로 시작하는 회원 로그인 코드 전체를 입력해 주세요.');}
+ if(!canStore(remember))throw Error('이 브라우저에서는 로그인 상태를 유지할 수 없습니다. 저장 권한을 허용해 주세요.');
+ const data=await rpc('login',{code});storeSession(data,remember);by('accountLoginCode').value='';reopen('회원 로그인 완료');
 });};
 by('accountRegisterForm').onsubmit=e=>{e.preventDefault();perform(by('accountRegisterSubmit'),async()=>{
  // Fail before creating an account if this browser cannot retain a session.
- try{sessionStorage.setItem(KEY+'_check','1');sessionStorage.removeItem(KEY+'_check')}catch{throw Error('이 브라우저는 로그인을 유지할 수 없습니다. 브라우저 저장을 허용해 주세요.')}
+ const remember=!!by('accountRegisterRemember')?.checked;if(!canStore(remember))throw Error('이 브라우저는 로그인 상태를 유지할 수 없습니다. 저장 권한을 허용해 주세요.');
  const snapshot=window.PersonalPlaces?.snapshot?.()||{favorites:[],hidden:[]};
  const guest=getDeviceId();
  const data=await rpc('register',{device:guest,nickname:by('accountNickname').value.trim(),...snapshot});
  if(!data?.code)throw Error('회원 가입 결과를 확인하지 못했습니다.');
- storeSession(data);
+ storeSession(data,remember);
  // The old guest identity belongs to the newly enrolled account. A later logout starts a new guest identity.
  safeStorageSet('viettrip_device_id_v1',crypto.randomUUID());
  safeStorageSet('viettrip_member_nickname_v1','');
@@ -118,11 +136,14 @@ by('accountGuestActivity').onclick=()=>{dialog.close();window.MapMembership?.ope
 by('accountRotate').onclick=()=>{if(!confirm('새 로그인 코드를 발급하면 이전 코드는 로그인에 사용할 수 없습니다. 발급할까요?'))return;perform(by('accountRotate'),async()=>{const d=await rpc('rotate');showCode(d.code)})};
 dialog.querySelectorAll('[data-auth-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.authMode));
 dialog.querySelectorAll('[data-account-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.accountTab;paint()});
-dialog.addEventListener('close',()=>{by('accountLoginCode').value='';message('');});
+const visibility=by('accountCodeVisibility');if(visibility)visibility.onclick=()=>showCodeVisibility(by('accountLoginCode'),visibility,by('accountLoginCode').type==='password');
+dialog.addEventListener('close',()=>{by('accountLoginCode').value='';showCodeVisibility(by('accountLoginCode'),visibility,false);message('');});
 window.MapAccount={hasSession:()=>Boolean(session),deviceKey:()=>session?.device||null,open,refresh,setChoice};
 by('memberLoginEntry').onclick=open;
 entryLabel();
+const next=read('sessionStorage',NEXT);if(next){remove('sessionStorage',NEXT);const ready=()=>{open();message(next,!session);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();}
 if(session)refresh().catch(()=>{});
+window.addEventListener('storage',e=>{if(e.key!==KEY)return;const before=session?.token;const incoming=(()=>{try{return JSON.parse(e.newValue||'null')}catch{return null}})();if(validSession(incoming)&&incoming.token!==before){remove('sessionStorage',KEY);location.reload();}else if(!incoming&&before&&e.oldValue){try{if(JSON.parse(e.oldValue).token===before){remove('sessionStorage',KEY);location.reload();}}catch{}}});
 document.addEventListener('map-data-saved',()=>{if(session)refresh().catch(()=>{})});
 window.addEventListener('map-membership-ready',()=>{if(session&&dialog.open&&!pendingCode)paint()});
 document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&!pendingCode)refresh().catch(()=>{})});

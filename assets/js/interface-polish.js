@@ -42,13 +42,21 @@
   dialog.className='travellerDialog';dialog.id='grabDestinationDialog';
   dialog.setAttribute('aria-labelledby','grabDestinationTitle');
   dialog.innerHTML=`<div class="travellerDialogHead"><div><h2 id="grabDestinationTitle">그랩 부르기</h2></div><button type="button" aria-label="그랩 안내 닫기">×</button></div>
-   <div class="grabDestination"><strong id="grabPlaceName"></strong><label for="grabPlaceAddress">목적지 주소</label><input id="grabPlaceAddress" type="text" maxlength="500" aria-label="그랩 목적지 주소" placeholder="주소 입력"><p id="grabPickupNote" class="grabHelp" hidden></p></div>
-   <form id="grabFareForm"><div class="grabEstimateFields"><label for="grabPickup">출발지<input id="grabPickup" autocomplete="off" type="text" maxlength="250" placeholder="현재 위치 또는 주소"></label><label for="grabFareRegion">출발 지역<select id="grabFareRegion"><option value="">자동 확인</option></select></label></div><button type="submit" id="grabEstimateBtn">예상 요금 확인</button></form><div id="grabFareResult" role="status" aria-live="polite" hidden></div>
-   <div class="grabActions"><a id="openGrabApp" class="btn grabButton" href="grab://open?screenType=BOOKING">그랩 열기</a><button type="button" id="copyGrabAddress" class="btn">주소 복사</button></div><p id="grabCopyStatus" role="status"></p><p class="grabHelp">실제 요금·승차 위치는 Grab 앱에서 확인 후 호출하세요.</p><details class="grabHelp"><summary>앱 열기 도움말</summary><p>앱이 열리지 않으면 Chrome·Safari에서 다시 시도하거나 주소를 복사해 붙여넣으세요.</p><a href="https://www.grab.com/vn/download/" target="_blank" rel="noopener noreferrer">그랩 설치</a></details>`;
+   <p id="grabCurrentSummary" class="grabHelp">출발지 · 현재 위치</p>
+   <div class="grabActions grabModeActions"><a id="openGrabApp" class="btn grabButton" href="grab://open?screenType=BOOKING">현재 위치에서 부르기 ↗</a><button type="button" id="grabEnterAddress" class="btn" aria-controls="grabAddressPanel" aria-expanded="false">주소 입력하기</button></div>
+   <section id="grabAddressPanel" hidden><div class="grabDestination"><strong id="grabPlaceName"></strong><form id="grabAddressForm"><label for="grabPlaceAddress">목적지 주소</label><input id="grabPlaceAddress" type="text" maxlength="500" aria-label="그랩 목적지 주소" placeholder="업소명 또는 목적지 주소" autocomplete="street-address" required><button type="submit" id="grabAddressGo" class="btn grabButton">그랩으로 이동 ↗</button></form><p id="grabPickupNote" class="grabHelp" hidden></p></div><button type="button" id="copyGrabAddress" class="btn grabCopyButton">주소 복사</button><p id="grabCopyStatus" role="status"></p></section>
+   <details id="grabFareOptions"><summary>예상 요금 확인 (선택)</summary><form id="grabFareForm"><div class="grabEstimateFields"><label for="grabPickup">다른 출발지 (선택)<input id="grabPickup" autocomplete="off" type="text" maxlength="250" placeholder="현재 위치 (기본)"></label><label for="grabFareRegion">출발 지역<select id="grabFareRegion"><option value="">자동 확인</option></select></label></div><button type="submit" id="grabEstimateBtn">예상 요금 확인</button></form><div id="grabFareResult" role="status" aria-live="polite" hidden></div></details>
+   <p class="grabHelp">Grab 앱에서 출발지·목적지와 실제 요금을 확인한 뒤 호출하세요.</p><details class="grabHelp"><summary>앱 열기 도움말</summary><p>앱이 열리지 않으면 Chrome·Safari에서 다시 시도해 주세요.</p><a href="https://www.grab.com/vn/download/" target="_blank" rel="noopener noreferrer">그랩 설치</a></details>`;
   document.body.append(dialog);
   const el=id=>document.getElementById(id),address=el('grabPlaceAddress'),pickup=el('grabPickup'),region=el('grabFareRegion'),result=el('grabFareResult'),estimateBtn=el('grabEstimateBtn');
   for(const [id,t] of Object.entries(tariffs)){const option=document.createElement('option');option.value=id;option.textContent=t.name;region.append(option);}
   let destination='',selected=null,pickupReference=null,currentPickup=null,currentMode=false,serial=0,controller=null,locationRevision=0;
+  const panel=el('grabAddressPanel'),fareOptions=el('grabFareOptions'),enter=el('grabEnterAddress');
+  function showAddress(focus=false){panel.hidden=false;enter.setAttribute('aria-expanded','true');enter.textContent='주소 입력하기';if(focus)address.focus();}
+  function setQuickView(expanded){panel.hidden=!expanded;enter.setAttribute('aria-expanded',String(expanded));enter.textContent='주소 입력하기';fareOptions.open=false;el('grabCurrentSummary').textContent='출발지 · 현재 위치';el('openGrabApp').textContent='현재 위치에서 부르기 ↗';}
+  enter.onclick=()=>showAddress(true);
+  fareOptions.addEventListener('toggle',()=>{if(fareOptions.open&&panel.hidden)showAddress(false)});
+  el('grabAddressForm').addEventListener('submit',event=>{event.preventDefault();const text=address.value.trim();if(!text){address.focus();return;}buildLink(selected||{name:text,address:text});location.assign(el('openGrabApp').href);});
   function resetEstimate(){serial++;controller?.abort();controller=null;result.hidden=true;result.replaceChildren();estimateBtn.disabled=false;estimateBtn.textContent='예상 요금 확인';}
   function message(text){result.hidden=false;result.textContent=text;}
   function validPoint(place){
@@ -66,7 +74,7 @@
    anchor.href=link.href;
   }
   function showDestination(place){
-   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;pickup.placeholder='현재 위치 또는 주소';selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
+   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;setQuickView(true);pickup.placeholder='현재 위치 (기본)';selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
    destination=place.address||place.name||'';
    el('grabPlaceName').textContent=place.name||destination;address.value=destination;pickup.value='';
    region.value=cityOf([place.address,place.area,place.city,place.name].filter(Boolean).join(' '));
@@ -78,29 +86,24 @@
    const token=serial;
    if(navigator.permissions?.query&&window.DeviceLocation&&window.DestinationLine?.measureTrip){
     navigator.permissions.query({name:'geolocation'}).then(permission=>{
-     if(permission.state==='granted'&&dialog.open&&serial===token&&selected===place)void estimateFare();
+     if(permission.state==='granted'&&dialog.open&&serial===token&&selected===place){fareOptions.open=true;void estimateFare();}
     }).catch(()=>{});
    }
   }
   function showPickup(place){
-   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;pickup.placeholder='현재 위치 또는 주소';selected=null;pickupReference={...place,point:validPoint(place)};destination='';
+   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;setQuickView(true);pickup.placeholder='현재 위치';selected=null;pickupReference={...place,point:validPoint(place)};destination='';
    el('grabPlaceName').textContent='공항 승차 위치 · '+place.name;
+   el('grabCurrentSummary').textContent='승차 위치 · Grab에서 확인';el('openGrabApp').textContent='그랩 열기 ↗';
    address.value='';pickup.value=place.name||'공항 승차구역';
    region.value=tariffs[place.city]?place.city:cityOf([place.address,place.area,place.name].join(' '));
    const note=el('grabPickupNote');note.hidden=false;note.textContent='지도 핀은 승차구역 참고 위치입니다. 목적지를 입력해 예상 요금을 보거나 Grab 앱에서 정확한 승차지·목적지를 선택하세요.';
    buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
   }
-  async function openFromCurrent(){
-   resetEstimate();const token=++locationRevision;selected=null;pickupReference=null;currentMode=true;currentPickup=null;destination='';
-   el('grabPlaceName').textContent='현재 위치에서 출발';address.value='';pickup.value='';pickup.placeholder='현재 위치 확인 중…';region.value='';
-   const note=el('grabPickupNote');note.hidden=false;note.textContent='현재 위치를 확인합니다. 목적지를 입력하거나 Grab 앱에서 선택하세요.';
+  function openFromCurrent(){
+   resetEstimate();locationRevision++;selected=null;pickupReference=null;currentMode=true;currentPickup=null;destination='';
+   setQuickView(false);el('grabPlaceName').textContent='';address.value='';pickup.value='';pickup.placeholder='현재 위치 (기본)';region.value='';el('grabPickupNote').hidden=true;
+   // Grab itself can obtain the pickup GPS. Do not wait for browser permission or a fix before opening the app.
    buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
-   try{
-    const fix=await window.DeviceLocation?.acquire();
-    if(token!==locationRevision||!dialog.open||!currentMode||pickup.value.trim())return;
-    if(fix?.kind==='precise'){currentPickup={lat:fix.fix.lat,lng:fix.fix.lng};pickup.placeholder='현재 위치 (GPS 확인됨)';note.textContent='현재 위치가 확인되었습니다. 목적지를 입력하면 예상 요금을 확인할 수 있습니다.';return;}
-   }catch{}
-   if(token===locationRevision&&dialog.open&&!pickup.value.trim()){pickup.placeholder='현재 위치 또는 주소';note.textContent='현재 위치를 확인할 수 없습니다. 출발지를 직접 입력하거나 Grab 앱의 위치 권한을 확인하세요.';}
   }
   window.GrabRide={openDestination:showDestination,openPickup:showPickup,openFromCurrent};
   function fmt(value){return value.toLocaleString('ko-KR');}
@@ -119,13 +122,13 @@
    if(!destination)return;const ok=await copyTextToClipboard(destination);
    el('grabCopyStatus').textContent=ok?'복사 완료 · 그랩에 붙여넣으세요.':'주소를 길게 눌러 복사하세요.';
   };
-  address.addEventListener('input',()=>{resetEstimate();const text=address.value.trim();selected=null;el('grabPlaceName').textContent=text||'목적지';const city=cityOf(text);if(city&&!pickup.value.trim())region.value=city;buildLink({name:text,address:text});});
+  address.addEventListener('input',()=>{resetEstimate();const text=address.value.trim();selected=null;el('grabPlaceName').textContent='';const city=cityOf(text);if(city&&!pickup.value.trim())region.value=city;buildLink({name:text,address:text});});
   pickup.addEventListener('input',()=>{resetEstimate();if(pickupReference)pickupReference.point=null;currentPickup=null;locationRevision++;const city=cityOf(pickup.value);if(city)region.value=city;});
   region.addEventListener('change',resetEstimate);
   async function estimateFare(){
    resetEstimate();
    const endText=address.value.trim(),startText=pickup.value.trim();
-   if(!endText){message('목적지 주소를 입력해 주세요.');return;}
+   if(!endText){showAddress(true);message('목적지 주소를 입력해 주세요.');return;}
    if(Date.now()>=Date.parse('2026-12-31T17:00:00Z')){message('공시 요금표 갱신이 필요합니다. 현재 요금은 Grab 앱에서 확인하세요.');return;}
    const request=serial;controller=new AbortController();
    estimateBtn.disabled=true;estimateBtn.textContent='거리·요금 확인 중…';message(startText?'도로 거리를 확인하고 있습니다…':'현재 위치를 확인하고 있습니다…');

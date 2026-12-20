@@ -63,3 +63,11 @@ body.cleanMap #mapMainMenu [data-menu-section="admin"] .operatorOptions [hidden]
 @media(max-width:650px){#accountDialog{margin:auto;width:calc(100vw - 18px);max-height:calc(100dvh - 28px)}#accountDialog .accountBody{padding:12px 14px}#operatorDialog{width:calc(100vw - 16px)!important;padding:12px!important}#operatorDialog .accountStats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.operatorStatSection{padding:9px}.accountFooter{grid-template-columns:1fr}}
 
 body.cleanMap #mapMainMenu #memberLoginEntry[hidden]{display:none!important}
+
+/* Shared accessible credential controls */
+.authInputRow{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
+.authInputRow input{flex:1;min-width:0;width:auto!important}
+.authInputRow .authReveal{flex:0 0 auto;min-width:55px;min-height:44px;border:1px solid #ccd7e2;border-radius:9px;color:#43536a;background:#f5f7fa;font-size:12px;font-weight:600;padding:0 9px;cursor:pointer}
+#accountDialog form .accountRemember{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:#536478;margin:10px 0}
+#accountDialog .accountRemember input{width:18px!important;height:18px!important;min-height:18px!important;flex:none;accent-color:#2454b8;padding:0!important;margin:0}
+#adminLoginModal .authInputRow{margin:0 0 7px}

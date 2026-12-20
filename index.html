@@ -48,7 +48,7 @@
 <link rel="stylesheet" href="./assets/css/nearby-businesses.css?v=20260920-interaction3">
 <link rel="stylesheet" href="./assets/css/place-search.css?v=20261220-direct2">
 <link rel="stylesheet" href="./assets/css/map-membership.css?v=20260924-operator1">
-<link rel="stylesheet" href="./assets/css/account-dashboard.css?v=20261219-account2">
+<link rel="stylesheet" href="./assets/css/account-dashboard.css?v=20261220-flow5">
 <link rel="stylesheet" href="./assets/css/map-ux.css?v=20261219-photo-swipe1">
 <link rel="stylesheet" href="./assets/css/panel-comfort.css?v=20260921-sticky-header1">
 <link rel="stylesheet" href="./assets/css/browse-experience.css?v=20261005-detail-drag1">
@@ -65,10 +65,10 @@
 <link rel="stylesheet" href="./assets/css/interface-v2.css?v=20261220-aifont1">
 <link rel="stylesheet" href="./assets/css/menu-compact-v3.css?v=20261219-share6">
 <link rel="stylesheet" href="./assets/css/mobile-sheets.css?v=20261220-scrollchat1">
-<link rel="stylesheet" href="./assets/css/michelin-directory.css?v=20261220-mic-scroll1">
+<link rel="stylesheet" href="./assets/css/michelin-directory.css?v=20261220-flow5">
 <link rel="stylesheet" href="./assets/css/venue-list-v4.css?v=20261220-scrollchat1">
 <link rel="stylesheet" href="./assets/css/adaptive-panels.css?v=20261220-panel1">
-<link rel="stylesheet" href="./assets/css/travel-quick.css?v=20261220-navicons1">
+<link rel="stylesheet" href="./assets/css/travel-quick.css?v=20261220-flow5">
 </head>
 <body>
 <div class="app">
@@ -237,15 +237,15 @@
 <div id="adminLoginModal" class="modalback">
   <div class="modal" style="max-width:360px">
     <h3>관리자 로그인</h3>
-    <form id="adminCredentialsForm" autocomplete="off">
+    <form id="adminCredentialsForm">
     <div class="field">
       <label for="adminPassword">비밀번호</label>
-      <input id="adminPassword" name="admin-password" disabled type="password" autocomplete="current-password" placeholder="관리자 비밀번호">
-      <div id="adminLoginStatus" class="inlineHelp">로그아웃하기 전까지 이 브라우저에서 로그인을 유지합니다.</div>
+      <div class="authInputRow"><input id="adminPassword" name="admin-password" disabled type="password" autocomplete="current-password" placeholder="관리자 비밀번호"><button id="adminPasswordVisibility" type="button" class="authReveal" aria-pressed="false">보기</button></div>
+      <div id="adminLoginStatus" class="inlineHelp" role="status" aria-live="polite">로그아웃하기 전까지 이 브라우저에서 로그인을 유지합니다.</div>
     </div>
     <div class="modalactions">
       <button class="btn" data-close="adminLoginModal" type="button">취소</button>
-      <button id="adminLoginSubmit" class="btn primary" type="submit">확인</button>
+      <button id="adminLoginSubmit" class="btn primary" type="submit">관리자 로그인</button>
     </div>
     </form>
   </div>
@@ -403,8 +403,8 @@
   <div class="accountBody">
     <div id="accountAuth">
       <div class="accountTabs" role="group" aria-label="회원 인증"><button type="button" data-auth-mode="login" aria-pressed="true">로그인</button><button type="button" data-auth-mode="register" aria-pressed="false">회원 등록</button></div>
-      <form id="accountLoginForm"><label for="accountLoginCode">회원 로그인 코드</label><input id="accountLoginCode" type="password" autocomplete="off" spellcheck="false" maxlength="60" required placeholder="VT-로 시작하는 코드"><button id="accountLoginSubmit" type="submit" class="accountPrimary">로그인</button><p class="accountMuted">회원 등록 시 발급받은 코드로 PC·휴대폰에서 동일한 저장 목록과 후기를 이용할 수 있습니다.</p></form>
-      <form id="accountRegisterForm" hidden><label for="accountNickname">닉네임</label><input id="accountNickname" type="text" autocomplete="nickname" maxlength="30" placeholder="사용할 닉네임" required><p class="accountMuted">현재 기기의 기존 활동과 저장·숨김 목록을 회원 계정에 연결합니다. 복구할 수 있도록 발급되는 로그인 코드를 보관해 주세요.</p><button id="accountRegisterSubmit" type="submit" class="accountPrimary">회원 등록 및 코드 발급</button></form>
+      <form id="accountLoginForm"><label for="accountLoginCode">회원 로그인 코드</label><div class="authInputRow"><input id="accountLoginCode" name="member-login-code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="120" required placeholder="VT-로 시작하는 코드"><button id="accountCodeVisibility" type="button" class="authReveal" aria-pressed="false">보기</button></div><label class="accountRemember"><input id="accountRemember" type="checkbox" checked>이 기기에서 로그인 유지</label><button id="accountLoginSubmit" type="submit" class="accountPrimary">로그인</button><p class="accountMuted">회원 등록 때 발급받은 VT- 로그인 코드를 입력하세요. 공용 기기에서는 로그인 유지를 해제하세요.</p></form>
+      <form id="accountRegisterForm" hidden><label for="accountNickname">닉네임</label><input id="accountNickname" type="text" autocomplete="nickname" maxlength="30" placeholder="사용할 닉네임" required><p class="accountMuted">현재 기기의 기존 활동과 저장·숨김 목록을 회원 계정에 연결합니다. 복구할 수 있도록 발급되는 로그인 코드를 보관해 주세요.</p><button id="accountRegisterSubmit" type="submit" class="accountPrimary">회원 등록 및 코드 발급</button><label class="accountRemember"><input id="accountRegisterRemember" type="checkbox" checked>이 기기에서 로그인 유지</label></form>
       <button id="accountGuestActivity" class="accountSecondary" type="button">기존 기기 활동·계급 확인</button>
     </div>
     <section id="accountCodePanel" hidden><p class="accountMuted">이 코드를 다른 사람에게 공개하지 마세요. 다음 로그인에 필요합니다.</p><input id="accountCode" type="text" readonly autocomplete="off" spellcheck="false" aria-label="회원 로그인 코드"><div class="accountCodeActions"><button id="accountCopyCode" type="button" class="accountSecondary">코드 복사</button><button id="accountCodeContinue" type="button" class="accountPrimary">코드를 보관했어요 · 내 계정 열기</button></div></section>
@@ -519,7 +519,7 @@
 <script src="./assets/js/hospital-directory.js?v=20260918-hospital-registration1"></script>
 <script src="./assets/js/pharmacy-directory.js?v=20260918-icons-pharmacy1"></script>
 <script src="./assets/js/02-services-media.js?v=20261219-account2"></script>
-<script src="./assets/js/map-account.js?v=20261219-account2"></script>
+<script src="./assets/js/map-account.js?v=20261220-flow5"></script>
 <script src="./assets/js/map-telemetry.js?v=20261219-account2"></script>
 <script src="./assets/js/review-vault.js?v=20260923-ux1"></script>
 <script src="./assets/js/personal-places.js?v=20261219-account2"></script>
@@ -534,7 +534,7 @@
 <script src="./assets/js/route-place-search.js?v=20261220-direct2"></script>
 <script src="./assets/js/device-location.js?v=20261217-location1"></script>
 <script src="./assets/js/destination-line.js?v=20261220-direct2"></script>
-<script src="./assets/js/04-rendering.js?v=20261220-travel3"></script>
+<script src="./assets/js/04-rendering.js?v=20261220-flow5"></script>
 <script src="./assets/js/mobile-sheets.js?v=20261220-travel4"></script>
 <script src="./assets/js/body-sheet-drag.js?v=20261219-photo-swipe1"></script>
 <script src="./assets/js/detail-resize.js?v=20261217-snap1"></script>
@@ -555,13 +555,13 @@
 <script src="./assets/js/operator-analytics.js?v=20261219-account2"></script>
 <script src="./assets/js/transport-guide.js?v=20261220-direct2"></script>
 <script src="./assets/js/admin-regions.js?v=20260917-tools1"></script>
-<script src="./assets/js/interface-polish.js?v=20261220-travel3"></script>
+<script src="./assets/js/interface-polish.js?v=20261220-flow5"></script>
 <script src="./assets/js/app-share.js?v=20261217-quickactions1"></script>
 <script src="./assets/js/home-screen.js?v=20261219-install1"></script>
 <script src="./assets/js/guide-map-link.js?v=20260919-share1"></script>
 <script src="./assets/js/nearby-businesses.js?v=20261217-location1"></script>
 <script src="./assets/js/map-ux.js?v=20261220-direct2"></script>
-<script src="./assets/js/browse-experience.js?v=20261220-travel3"></script>
+<script src="./assets/js/browse-experience.js?v=20261220-flow5"></script>
 <script src="./assets/js/map-weather.js?v=20261006-1"></script>
 <script src="./assets/js/road-condition-data.js?v=20261002-road1"></script>
 <script src="./assets/js/road-conditions.js?v=20261002-road1"></script>
@@ -583,10 +583,10 @@
 <script src="./assets/js/chat-dock.js?v=20261220-chatui1"></script>
 <script src="./assets/js/chat-push.js?v=20261006-push"></script>
 <script src="./assets/js/clean-map-layout.js?v=20261220-travel3"></script>
-<script src="./assets/js/michelin-directory.js?v=20261220-travel3"></script>
+<script src="./assets/js/michelin-directory.js?v=20261220-flow5"></script>
 <script src="./assets/js/venue-list-v4.js?v=20261219-save1"></script>
 <script src="./assets/js/ai-answer-share.js?v=20261220-share4"></script>
 <script src="./assets/js/adaptive-panels.js?v=20261220-panel1"></script>
-<script src="./assets/js/travel-quick.js?v=20261220-travel3"></script>
+<script src="./assets/js/travel-quick.js?v=20261220-flow5"></script>
 </body>
 </html>

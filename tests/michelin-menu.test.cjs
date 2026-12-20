@@ -56,6 +56,7 @@ const src=read('assets/js/01-data-storage.js'),render=read('assets/js/03-busines
   assert.equal(d.querySelectorAll('.micCard').length,data.restaurants.filter(p=>p.city==='hcmc'&&p.tier==='star').length);
   change('요리 종류','Vietnamese Contemporary');
   assert.equal(d.querySelectorAll('.micCard').length,data.restaurants.filter(p=>p.city==='hcmc'&&p.tier==='star'&&p.cuisine==='Vietnamese Contemporary').length);
+  let scope;w.TravelQuick={selectMichelinMap:x=>{scope=x}};d.querySelector('.micViewMap').click();assert.equal(scope.city,'hcmc');assert.equal(scope.ids.length,data.restaurants.filter(p=>p.city==='hcmc'&&p.tier==='star'&&p.cuisine==='Vietnamese Contemporary').length);assert(!d.querySelector('#michelinDirectory').open);
   assert.match(w.MichelinDirectory.badgeHtml(matching.memberId),/micMemberBadge/);assert.equal(w.MichelinDirectory.badgeHtml('not-present'),'');
   console.log('PASS Michelin entries, 189 grouped directory cards, verified member badges, region/tier/cuisine filters and lossless category groups');
  }finally{dom.window.close()}

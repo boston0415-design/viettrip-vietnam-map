@@ -91,8 +91,10 @@
     const rows=items().filter(validMapLocation);
     if(!window.TravelQuick?.isSpecial()&&state.map&&window.google?.maps?.LatLngBounds&&rows.length){
       const bounds=new google.maps.LatLngBounds();rows.forEach(p=>bounds.extend({lat:Number(p.lat),lng:Number(p.lng)}));
-      state.map.fitBounds(bounds,{top:100,bottom:showResults&&isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:65,left:showResults&&!isMobileMapLayout()?420:30,right:60});
-      if(rows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);
+      const map=state.map,exchange=d.cat==='exchange'&&!showResults,maxZoom=exchange?13:rows.length===1?16:null;
+      if(maxZoom!=null&&google.maps.event?.addListenerOnce)google.maps.event.addListenerOnce(map,'idle',()=>{if(state.map===map&&state.cat===d.cat&&state.city===d.city&&map.getZoom()>maxZoom)map.setZoom(maxZoom);});
+      map.fitBounds(bounds,{top:100,bottom:showResults&&isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:65,left:showResults&&!isMobileMapLayout()?420:30,right:60});
+      if(maxZoom!=null&&!google.maps.event?.addListenerOnce&&map.getZoom()>maxZoom)map.setZoom(maxZoom);
     }
   }
   function resetForm(){subOptions();for(const id of ['browseRating','browseTag'])el(id).value='all';el('browseSort').value=state.nearby?'distance':'newest';preview();}
@@ -156,5 +158,5 @@
   const observer=new MutationObserver(mirrorNear);for(const id of ['nearbyMessage','nearbyApproximate','nearbyCurrent','nearbySelection'])observer.observe(el(id),{attributes:true,childList:true,subtree:true,characterData:true});
   document.addEventListener('click',e=>{if(!mapMenu.hidden&&!mapFilters.contains(e.target))openMapNearby(false);});
   document.addEventListener('map-data-saved',sync);
-  window.BrowseExperience={open,sync,matching,selectCategory(cat='all',sub='all'){apply({...current(),cat,sub,ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'},{showResults:false,keepSpecial:true});}};sync();
+  window.BrowseExperience={open,sync,matching,selectCategory(cat='all',sub='all',options={}){apply({...current(),city:options.city||state.city,cat,sub,ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'},{showResults:false,keepSpecial:true});}};sync();
 })();

@@ -89,13 +89,13 @@ let adminSessionRevision=0;
 function syncAdminButton(){
   const button=$('#adminBtn');
   if(!button)return;
-  button.textContent=state.isAdmin||adminKey()?'관리자 로그아웃':'관리자 로그인';
+  button.textContent=state.isAdmin?'관리자 로그아웃':'관리자 로그인';
   button.classList.toggle('adminOn',state.isAdmin);
   const adminMenu=document.querySelector('.operatorOptions');if(adminMenu)adminMenu.hidden=false;
   const adminStatus=$('#adminSessionLabel');
   if(adminStatus){adminStatus.hidden=!state.isAdmin&&!adminKey();adminStatus.textContent=state.isAdmin?'관리자 접속 중':'관리자 인증 재확인 중';}
-  const accountEntry=$('#memberLoginEntry');if(accountEntry)accountEntry.hidden=Boolean(state.isAdmin||adminKey());
-  const memberEntry=$('#openMapMembership');if(memberEntry)memberEntry.hidden=Boolean(state.isAdmin||adminKey());
+  const accountEntry=$('#memberLoginEntry');if(accountEntry)accountEntry.hidden=false;
+  const memberEntry=$('#openMapMembership');if(memberEntry)memberEntry.hidden=false;
   document.querySelectorAll('.communityStats>span').forEach(node=>{node.hidden=!state.isAdmin;});
   const tools=$('#openOperatorTools');if(tools)tools.hidden=!state.isAdmin;
   window.CommunityStats?.syncRole();
@@ -111,14 +111,17 @@ function clearAdminSession(){
 }
 
 async function toggleAdminMode(){
-  if(state.isAdmin||adminKey()){
-    clearAdminSession();
-    return;
-  }
+  if(state.isAdmin){clearAdminSession();return;}
+  // Unverified saved passwords never block the login form or the separate member account.
+  adminSessionRevision++;
+  if(adminKey())saveAdminKey('');
+  if($('#mapMainMenu')?.open)$('#mapMainMenu').close();
+  resetAdminPasswordVisibility();
 
   $('#adminPassword').disabled=false;
+  $('#adminLoginSubmit').disabled=false;
   $('#adminPassword').value='';
-  $('#adminLoginStatus').textContent='로그아웃하기 전까지 이 브라우저에서 로그인을 유지합니다.';
+  $('#adminLoginStatus').textContent='관리자 비밀번호를 입력해 주세요.';
   $('#adminLoginStatus').style.color='#64748b';
   $('#adminLoginModal').classList.add('open');
   setTimeout(()=>$('#adminPassword')?.focus(),60);
@@ -158,6 +161,7 @@ async function submitAdminPassword(){
   }
 
   saveAdminKey(key);
+  resetAdminPasswordVisibility();
   input.value='';
   input.disabled=true;
   state.isAdmin=true;
@@ -187,10 +191,15 @@ async function restoreAdminSession(){
     renderDetail();
   }else if(ok===false){
     clearAdminSession();
+  }else{
+    state.isAdmin=false;syncAdminButton();
+    const status=$('#adminSessionLabel');if(status){status.hidden=false;status.textContent='관리자 인증 재확인 필요 · 다시 로그인';}
   }
 }
 
+function resetAdminPasswordVisibility(){const input=$('#adminPassword'),button=$('#adminPasswordVisibility');if(input)input.type='password';if(button){button.textContent='보기';button.setAttribute('aria-pressed','false');}}
 function bindAdminSessionEvents(){
+  const visibility=$('#adminPasswordVisibility');if(visibility)visibility.onclick=()=>{const input=$('#adminPassword');if(!input||input.disabled)return;const show=input.type==='password';input.type=show?'text':'password';visibility.textContent=show?'숨기기':'보기';visibility.setAttribute('aria-pressed',String(show));};
   window.addEventListener('storage',event=>{
     if(event.key!==ADMIN_KEY_STORAGE_KEY&&event.key!==null)return;
     memoryStorage.delete(ADMIN_KEY_STORAGE_KEY);
@@ -756,6 +765,7 @@ function closeModalById(id){
   }else if(id==='adminLoginModal'){
     // Closing a pending login cancels its authority to establish a session.
     adminSessionRevision++;
+    resetAdminPasswordVisibility();
     if($('#adminLoginSubmit'))$('#adminLoginSubmit').disabled=false;
     if($('#adminPassword')){
       $('#adminPassword').value='';

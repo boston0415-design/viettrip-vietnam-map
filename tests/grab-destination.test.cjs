@@ -11,4 +11,13 @@ const input=w.document.querySelector('#grabPlaceAddress');input.value='456 Lê L
 w.GrabRide.openPickup({name:'공항 T2 승차구역 참고',lat:10.81,lng:106.66,city:'hcmc'});
 dest=new URL(new URL(w.document.querySelector('#openGrabApp').href).searchParams.get('af_dp'));assert(!dest.searchParams.has('dropOffLatitude'));assert(!dest.searchParams.has('dropOffAddress'));assert.equal(w.document.querySelector('#grabPickup').value,'공항 T2 승차구역 참고');assert.equal(input.value,'');assert(!w.document.querySelector('#grabPickupNote').hidden);
 w.GrabRide.openDestination({name:'식당',address:'Hồ Chí Minh',lat:10.77,lng:106.69});assert(w.document.querySelector('#grabPickupNote').hidden);assert.equal(w.document.querySelector('#grabPickup').value,'');
+let geoCalls=0;w.DeviceLocation={acquire:()=>{geoCalls++;return Promise.resolve({kind:'denied'})}};w.GrabRide.openFromCurrent();
+assert.equal(geoCalls,0,'native Grab booking must not wait for browser location permission');
+assert.equal(w.document.querySelector('#grabAddressPanel').hidden,true);
+assert.equal(w.document.querySelector('#grabFareOptions').open,false);
+assert.match(w.document.querySelector('#openGrabApp').textContent,/현재 위치에서 부르기/);
+assert.equal(new URL(new URL(w.document.querySelector('#openGrabApp').href).searchParams.get('af_dp')).searchParams.get('screenType'),'BOOKING');
+w.document.querySelector('#grabEnterAddress').click();assert.equal(w.document.querySelector('#grabAddressPanel').hidden,false);
+input.value='123 Nguyễn Huệ';input.dispatchEvent(new w.Event('input'));
+assert.equal(new URL(new URL(w.document.querySelector('#openGrabApp').href).searchParams.get('af_dp')).searchParams.get('dropOffAddress'),'123 Nguyễn Huệ');
 dom.window.close();console.log('PASS Grab destination encoding, coordinates, no invented pickup and missing coordinate fallback');

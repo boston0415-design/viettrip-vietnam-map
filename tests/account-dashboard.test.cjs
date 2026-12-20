@@ -5,11 +5,11 @@ const tick=()=>new Promise(r=>setTimeout(r,10));
 const fakeSession={token:'VS-'+'a'.repeat(64),device:'12345678-1234-4234-8234-123456789abc',expires_at:'2099-01-01T00:00:00Z'};
 const fakeLogin='VT-'+'b'.repeat(48);
 const own={id:'m1',nickname:'테스트 회원',created_at:'2026-12-19T00:00:00Z',favorites:['p1'],hidden:['p2'],reviews:[{id:'r1',place_id:'p1',name:'Test venue',rating:5,body:'내 후기',created_at:'2026-12-19T00:00:00Z'}],review_count:1};
-function fixture(session=null){
+function fixture(session=null,persistent=false){
  const w=new JSDOM(html,{url:'https://viettrip-vietnam-map.pages.dev/',runScripts:'outside-only'}).window;
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
- if(session)w.sessionStorage.setItem('viettrip_account_session_v1',JSON.stringify(session));
+ if(session)w[persistent?'localStorage':'sessionStorage'].setItem('viettrip_account_session_v1',JSON.stringify(session));
  w.SUPABASE_URL='https://fixture.test';w.SUPABASE_HEADERS={};w.getDeviceId=()=>fakeSession.device;w.safeStorageSet=()=>{};w.confirm=()=>true;
  w.db=()=>({places:[{id:'p1',name:'Test venue'},{id:'p2',name:'Hidden venue'}]});
  const calls=[];let replaced=null,guestCleared=false;
@@ -26,6 +26,12 @@ function fixture(session=null){
  q('#accountNickname').value='테스트 회원';
  q('#accountRegisterForm').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));await tick();
  assert.equal(calls[0].p_action,'register');assert.deepEqual(calls[0].p_payload.favorites,['p1']);assert(f.guestCleared());assert.equal(q('#accountCode').value,fakeLogin);assert(!q('#accountCodePanel').hidden);assert(w.MapAccount.hasSession());assert.equal(w.sessionStorage.getItem('viettrip_account_session_v1').includes(fakeLogin),false);w.close();
+ f=fixture();w=f.w;d=f.d;calls=f.calls;q=s=>d.querySelector(s);
+ q('#memberLoginEntry').click();q('#accountCodeVisibility').click();assert.equal(q('#accountLoginCode').type,'text');q('#accountCodeVisibility').click();assert.equal(q('#accountLoginCode').type,'password');
+ q('#accountLoginCode').value=' vt- '+ 'b'.repeat(24)+' '+ 'b'.repeat(24)+' ';
+ q('#accountLoginForm').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));await tick();
+ assert.equal(calls[0].p_payload.code,fakeLogin.toUpperCase());assert(w.MapAccount.hasSession());assert.equal(JSON.parse(w.localStorage.getItem('viettrip_account_session_v1')).token,fakeSession.token);w.close();
+ f=fixture(fakeSession,true);w=f.w;d=f.d;calls=f.calls;q=s=>d.querySelector(s);await tick();assert(w.MapAccount.hasSession(),'persistent login survives opening a new tab');assert.equal(q('#memberLoginEntry').textContent,'내 정보 · 저장 목록');w.close();
  f=fixture(fakeSession);w=f.w;d=f.d;calls=f.calls;q=s=>d.querySelector(s);await tick();
  assert.equal(q('#memberLoginEntry').textContent,'내 정보 · 저장 목록');
  q('#memberLoginEntry').click();await tick();

@@ -159,3 +159,7 @@ body.cleanMap #detail.michelinDetail .micDetailGreen{color:#167246}
  #michelinDirectory .micCityButton{font-size:11.5px!important}
 }
 @media(prefers-reduced-motion:reduce){#michelinDirectory .micHeader{transition:none}}
+
+#michelinDirectory .micViewMap{min-height:36px;padding:0 9px;border:1px solid #c4d4f4;border-radius:8px;background:#edf4ff;color:#2553ac;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+#michelinDirectory .micViewMap:disabled{opacity:.45;cursor:default}
+@media(max-width:390px){#michelinDirectory .micToolbarActions{gap:4px}#michelinDirectory .micViewMap,#michelinDirectory .micFilterToggle{padding-inline:7px;font-size:11px!important}#michelinDirectory .micToolbar h2{font-size:15px!important}}
