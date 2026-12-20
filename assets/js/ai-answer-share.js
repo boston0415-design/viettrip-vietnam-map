@@ -72,6 +72,7 @@
  const form=field.closest('form');if(form)new MutationObserver(refresh).observe(form,{attributes:true,attributeFilter:['aria-busy']});
  field.addEventListener('input',refresh);
  window.AIAnswerShare={reset,renderNodes,snapshot};
+ function openShared(){
  const data=el('sharedAIData');
  if(data)try{
   const share=JSON.parse(data.textContent);
@@ -83,4 +84,8 @@
   stamp.hidden=false;
  }catch{status('공유 답변을 열지 못했습니다. 링크를 다시 확인해 주세요.');}
  refresh();
+ }
+ // Default mobile/desktop layout initialization completes at DOMContentLoaded.
+ // Restore after it, so a shared answer is visible without a second click.
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openShared,{once:true});else openShared();
 })();

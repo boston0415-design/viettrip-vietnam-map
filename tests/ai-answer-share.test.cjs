@@ -37,6 +37,7 @@ const {JSDOM}=require('jsdom');
  w.AITravelSearch={searchPlace(v){place=v}};w.MapSharing={copyUrl:async url=>{copied=url;return true}};
  w.fetch=()=>{throw Error('shared answer must not invoke AI or create another snapshot');};
  w.eval(fs.readFileSync('assets/js/ai-answer-share.js','utf8'));
+ if(w.document.readyState==='loading')await new Promise(r=>w.document.addEventListener('DOMContentLoaded',r,{once:true}));
  assert.equal(asks,0);assert.equal(w.document.getElementById('aiMapQuestion').value,question);
  assert.match(w.document.getElementById('aiMapResults').textContent,/리무진 버스 안내 & 예약/);
  assert.equal(w.document.getElementById('aiMapResults').querySelector('a').href,'https://example.com/booking');
