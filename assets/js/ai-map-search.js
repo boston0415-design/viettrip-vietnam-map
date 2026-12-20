@@ -536,7 +536,7 @@
   async function askQuestion(value=input.value){
     const query=String(value||'').trim();if(query.length<2||query.length>300)return;
     if(controller&&query===input.value.trim())return;
-    window.AIAnswerShare?.reset();input.value=query;last=null;cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;const airportRoute=window.AIQueryIntent?.airportVungtauIntent(query,state.city);if(airportRoute){last={query,intent:airportRoute,hours:new Map(),checkedAt:Date.now()};render(airportRoute);show();input.blur();fitPanel();return;}if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
+    window.AIAnswerShare?.reset();input.value=query;last=null;cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;const airportRoute=window.AIQueryIntent?.airportVungtauIntent?.(query,state.city);if(airportRoute){last={query,intent:airportRoute,hours:new Map(),checkedAt:Date.now()};render(airportRoute);show();input.blur();fitPanel();return;}if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
     send.disabled=true;form.setAttribute('aria-busy','true');examples.hidden=true;list.replaceChildren();title.textContent='질문을 이해하고 있어요';status.textContent='필요한 정보와 추천 근거를 확인할게요…';show();input.blur();
     const pending=controller;const timeout=setTimeout(()=>pending.abort(),30000);
     try{
