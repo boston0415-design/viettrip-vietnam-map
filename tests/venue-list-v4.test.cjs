@@ -9,7 +9,7 @@ assert(ui.includes('badgeHtml(p.id)')&&ui.includes('benefitInlineBadgeHtml(p)'))
 assert(layout.includes('cleanMichelin')&&layout.includes('nav.insertBefore(mic,materials)')&&layout.includes('nav.append(button)'));
 assert(layout.includes('community.append(node)')&&layout.includes('menuFavorites'));
 assert(browse.includes("businessStage('full')"));
-assert(css.includes('repeat(6,minmax(0,1fr))')&&css.includes('min-height:44px'));
+assert(css.includes('repeat(7,minmax(0,1fr))')&&css.includes('min-height:44px'));
 const dom=new JSDOM('<div id="list"><article class="venueListCard" data-id="abc"><button class="name">Test place</button><button data-card-more="abc">more</button><button data-personal-action="favorite">favorite</button><button data-personal-action="recommend">recommend</button><button data-personal-action="hide">hide</button></article></div>',{runScripts:'outside-only'});
 const w=dom.window;let hidden=false,saved=false;
 w.PersonalPlaces={isHidden:()=>hidden,isFavorite:()=>saved};

@@ -12,6 +12,7 @@ const me={id:'33333333-3333-4333-8333-333333333333',sender_id:'44444444-4444-444
   await page.evaluate(({other,me})=>{window.SUPABASE_URL='https://mock.test';window.SUPABASE_HEADERS={apikey:'test'};window.getDeviceId=()=>'test-device';window.rememberedMemberNickname=()=>me.nickname;window.MapMembership={memberId:me.sender_id,refresh:async()=>{}};window.copyTextToClipboard=async t=>{window.copied=t;return true};window.sentBodies=[];window.fetch=async (url,opt)=>({ok:true,json:async()=>{if(url.includes('map_chat_grades'))return [];if(url.includes('send_map_chat')){const body=JSON.parse(opt.body).p_body;window.sentBodies.push(body);return {...me,id:'55555555-5555-4555-8555-555555555555',body,created_at:new Date().toISOString()};}return [other,me]}});window.ViettripRealtime={RealtimeClient:class{channel(){return {on(){return this},subscribe(cb){queueMicrotask(()=>cb('SUBSCRIBED'));return this}}}removeAllChannels(){}disconnect(){}}};}, {other,me});
   await page.addScriptTag({content:fs.readFileSync('assets/js/chat-comfort.js','utf8')});
   await page.addScriptTag({content:fs.readFileSync('assets/js/chat-dock.js','utf8')});
+  await page.addScriptTag({content:fs.readFileSync('assets/js/adaptive-panels.js','utf8')});
   await page.evaluate(()=>window.ChatDock.open());
   const row=page.locator('[data-message-id="'+other.id+'"].chatMessage');
   await row.waitFor({state:'visible'});
