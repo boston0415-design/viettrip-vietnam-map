@@ -123,3 +123,7 @@ body.cleanMap .busBoardingGuide p{margin:4px 0;line-height:1.55}
 body.cleanMap .busBoardingGuide small{display:block;color:#687789;font-size:10px}
 body.cleanMap .busBoardingGuide a{display:block;margin-top:4px;color:#315b94;font-size:11px}
 @media(max-width:900px){body.cleanMap #travelQuickStatus[data-mode="bus"] button{min-height:33px}body.cleanMap #travelQuickStatus[data-mode="bus"] button.busQuickNumber{min-width:42px}}
+
+/* Selecting a route is a map-only view on all screen sizes; only explicit list actions reopen it. */
+body.cleanMap .content[data-bus-view="map"] #businessSide{display:none!important;pointer-events:none!important}
+body.cleanMap .content[data-bus-view="map"] #travelQuickStatus:not([hidden]){display:flex!important}

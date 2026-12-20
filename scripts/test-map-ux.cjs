@@ -83,6 +83,15 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('[data-bus-route="hcmc-152"]').getAttribute('aria-pressed'),'true');
    assert.equal(await page.locator('[data-bus-route="hcmc-109"]').getAttribute('aria-pressed'),'false','previous bus route is deselected');
    assert.equal(await page.locator('#list .busRouteStop').count(),15,'only the selected route stops remain');
+   assert.equal(await page.locator('#businessSide').isVisible(),false,'selecting a bus route closes the entire panel at any width');
+   assert.equal(await page.locator('.content').getAttribute('data-bus-view'),'map');
+   await page.locator('#travelQuickStatus [data-bus-quick-route="hcmc-109"]').click();
+   assert.equal(await page.locator('#businessSide').isVisible(),false,'switching numbers does not reopen the panel');
+   assert.equal(await page.locator('[data-bus-route="hcmc-109"]').getAttribute('aria-pressed'),'true');
+   await page.locator('#travelQuickStatus').getByRole('button',{name:'목록',exact:true}).click();
+   assert.equal(await page.locator('#businessSide').isVisible(),true,'explicit bus list button restores the list');
+   await page.locator('[data-bus-route="hcmc-152"]').click();
+   assert.equal(await page.locator('#businessSide').isVisible(),false,'selecting from reopened bus list again reveals map');
    assert.equal(await page.locator('#list .quickBusActions button').count(),0,'bus does not create a driving route');
    assert.equal(await page.locator('#destinationLineHint').count(),0,'bus does not open navigation');
    assert.equal(await page.locator('#list .venueListCard').count(),0,'bus mode does not show unrelated businesses');
