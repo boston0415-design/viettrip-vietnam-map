@@ -58,9 +58,8 @@ body.cleanMap #mapBottomNav #browseShowList .navCount{display:none!important}
 body.cleanMap :is(#michelinOpenList,#michelinOpenMap){display:none!important}
 body.cleanMap #mapMainMenu .cleanMenuQuickAction,body.cleanMap #mapMainMenu #menuFavorites{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;padding:8px 12px;box-sizing:border-box;border:1px solid #dce3eb;border-radius:9px;background:#f7f9fc;color:#35465b;font:550 13px/1.4 var(--vm-font,system-ui,sans-serif);cursor:pointer}
 body.cleanMap #mapMainMenu .cleanMenuQuickAction[hidden]{display:none!important}
-body.cleanMap #mapMainMenu #chatQuickPeople::before{content:none!important}
 @media(max-width:900px){
- body.cleanMap #mapBottomNav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px!important;padding-inline:5px!important}
+ body.cleanMap #mapBottomNav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px!important;padding-inline:5px!important}
  body.cleanMap #mapBottomNav button{width:100%!important;min-width:0!important;max-width:none!important;min-height:51px!important;height:51px!important;padding:3px 1px!important;font-size:11px!important;letter-spacing:-.035em!important}
  body.cleanMap #mapBottomNav #mapMenuButton{flex-direction:column!important;gap:3px!important}
  body.cleanMap #mapBottomNav #cleanMichelin{flex-direction:column!important;gap:3px!important}

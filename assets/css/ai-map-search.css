@@ -13,10 +13,11 @@
 .top .search>#searchBtn,.top .aiComposer>#aiMapSend{flex:0 0 50px;align-self:center;width:50px;min-width:50px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:12px;background:#e5f0ea;color:#246f61;font:600 13px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer}
 .top .search>#searchBtn:hover,.top .aiComposer>#aiMapSend:not(:disabled):hover{background:#d8e9df}
 .top .aiComposer>#aiMapSend:disabled{color:#91a399;background:#edf3ef;cursor:default}
-.aiPanel{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:1;max-height:min(560px,var(--ai-panel-space,65dvh));overflow:auto;overscroll-behavior:contain;border:1px solid #dbe5e1;border-radius:15px;background:white;box-shadow:0 12px 36px #19382c26;color:#29413c;scrollbar-width:thin}
+.aiPanel{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:1;max-height:min(560px,var(--ai-panel-space,65dvh));display:flex;flex-direction:column;overflow:hidden;border:1px solid #dbe5e1;border-radius:15px;background:white;box-shadow:0 12px 36px #19382c26;color:#29413c;scrollbar-width:thin}
 .aiPanel[hidden],.aiExamples[hidden]{display:none!important}
-.aiPanelHead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 6px 16px;background:#fff;border-bottom:1px solid #edf1ef;z-index:1}
-.aiPanelHead strong{font-size:14px}.aiPanelHead button{width:40px;height:40px;border:0;border-radius:50%;background:#f3f6f4;color:#4e615b;font-size:25px;cursor:pointer}
+.aiPanelScroll{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+.aiPanelHead{position:static;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 6px 16px;background:#fff;border-bottom:1px solid #edf1ef;z-index:1}
+.aiPanelHead strong{font-size:14px;min-width:0;overflow-wrap:anywhere}.aiPanelHead button{width:40px;height:40px;border:0;border-radius:50%;background:#f3f6f4;color:#4e615b;font-size:25px;cursor:pointer}
 .aiExamples{display:grid;gap:6px;padding:10px 12px}.aiExamples button{border:1px solid #e5ece8;border-radius:12px;text-align:left;background:#f8faf9;color:#36544c;padding:11px 12px;min-height:44px;font:400 13px/1.5 system-ui,sans-serif;cursor:pointer}
 .aiPanel p{margin:0;padding:10px 16px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
 .aiPanel .aiNote{font-size:12px;color:#6d7d76;padding-top:4px}.aiResults{list-style:none;padding:0 10px 10px;margin:0}
@@ -46,7 +47,7 @@
 .aiResult .aiBenefitCopy{padding:6px 8px;margin-top:7px;border-radius:8px;background:#f3f9f5;color:#2b765c}
 .aiResult .aiEvidence{padding-top:5px;margin-top:6px;border-top:1px solid #f0f3f1;line-height:1.6}
 .aiResult .aiAlternativeNote{font-size:11px;color:#829087;margin-top:7px}
-.aiResult{scroll-margin-top:60px;touch-action:pan-y}
+.aiResult{scroll-margin-top:8px;touch-action:pan-y}
 
 .top .search>.searchClear,.top .aiComposer>.searchClear{flex:0 0 32px;width:32px;height:30px;min-height:30px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;color:#7b9187;font:400 22px/1 system-ui;cursor:pointer}
 .top .searchClear:hover{background:#e8f0eb;color:#285d4d}

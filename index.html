@@ -53,10 +53,10 @@
 <link rel="stylesheet" href="./assets/css/panel-comfort.css?v=20260921-sticky-header1">
 <link rel="stylesheet" href="./assets/css/browse-experience.css?v=20261005-detail-drag1">
 <link rel="stylesheet" href="./assets/css/road-conditions.css?v=20261002-road1">
-<link rel="stylesheet" href="./assets/css/ai-map-search.css?v=20261220-share2">
+<link rel="stylesheet" href="./assets/css/ai-map-search.css?v=20261220-scrollchat1">
 <link rel="stylesheet" href="./assets/css/business-share.css?v=20261219-preview4">
 <link rel="stylesheet" href="./assets/css/bright-interface.css?v=20261006-2">
-<link rel="stylesheet" href="./assets/css/chat-dock.css?v=20261006-rankicons">
+<link rel="stylesheet" href="./assets/css/chat-dock.css?v=20261220-scrollchat1">
 <link rel="stylesheet" href="./assets/css/refined-layout.css?v=20261008-pinned-actions">
 <link rel="stylesheet" href="./assets/css/chat-messages.css?v=20261006-ownsync">
 <link rel="stylesheet" href="./assets/css/destination-line.css?v=20261028-route-map-free3">
@@ -64,9 +64,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..700&display=swap">
 <link rel="stylesheet" href="./assets/css/interface-v2.css?v=20261217-farefont1">
 <link rel="stylesheet" href="./assets/css/menu-compact-v3.css?v=20261219-share6">
-<link rel="stylesheet" href="./assets/css/mobile-sheets.css?v=20261219-photo-swipe1">
+<link rel="stylesheet" href="./assets/css/mobile-sheets.css?v=20261220-scrollchat1">
 <link rel="stylesheet" href="./assets/css/michelin-directory.css?v=20261220-direct3">
-<link rel="stylesheet" href="./assets/css/venue-list-v4.css?v=20261219-list4b">
+<link rel="stylesheet" href="./assets/css/venue-list-v4.css?v=20261220-scrollchat1">
 </head>
 <body>
 <div class="app">
@@ -487,7 +487,9 @@
         <button id="aiMapSend" type="submit" aria-label="AI에게 질문 보내기" disabled>질문</button>
       </form>
       <section id="aiMapPanel" class="aiPanel" aria-label="AI 업소 검색" hidden>
-        <div class="aiPanelHead"><strong id="aiMapTitle">무엇이 궁금하세요?</strong><div class="aiHeaderActions"><button id="aiAnswerShareBtn" type="button" title="공유 링크를 가진 사람은 질문과 답변을 볼 수 있습니다" hidden>답변 공유</button><button id="aiMapClose" type="button" aria-label="새 질문" hidden>새 질문</button></div></div><p id="aiAnswerSharedStamp" class="aiSharedStamp" hidden></p><div id="aiAnswerShareFeedback" class="aiShareFeedback" role="status" hidden></div><input id="aiAnswerShareLink" aria-label="AI 답변 공유 링크" readonly hidden>
+        <div class="aiPanelHead"><strong id="aiMapTitle">무엇이 궁금하세요?</strong><div class="aiHeaderActions"><button id="aiAnswerShareBtn" type="button" title="공유 링크를 가진 사람은 질문과 답변을 볼 수 있습니다" hidden>답변 공유</button><button id="aiMapClose" type="button" aria-label="새 질문" hidden>새 질문</button></div></div>
+        <div id="aiMapScroll" class="aiPanelScroll" tabindex="0" aria-label="AI 답변 내용">
+        <p id="aiAnswerSharedStamp" class="aiSharedStamp" hidden></p><div id="aiAnswerShareFeedback" class="aiShareFeedback" role="status" hidden></div><input id="aiAnswerShareLink" aria-label="AI 답변 공유 링크" readonly hidden>
         <div id="aiMapExamples" class="aiExamples">
           <button type="button" data-question="공항에서 그랩 타고 싶어" aria-label="공항에서 그랩 타고 싶어">공항 Grab 승차장 선택</button>
           <button type="button" data-question="떤선녓 국제선에서 그랩 타는 곳 보여줘" aria-label="떤선녓 국제선에서 그랩 타는 곳 보여줘">떤선녓 T2 Grab 승차장</button>
@@ -505,6 +507,7 @@
         <p id="aiMapStatus" role="status" aria-live="polite"></p>
         <ul id="aiMapResults" class="aiResults" aria-label="회원 등록 업소와 Google 검색 결과"></ul>
         <p id="aiMapNote" class="aiNote">회원 등록 업소와 Google 검색 결과를 함께 확인합니다.</p>
+        </div>
       </section>
     </section>
     </section>
@@ -570,13 +573,13 @@
 <script src="./assets/js/ai-map-answer.js?v=20261220-share2"></script>
 <script src="./assets/js/ai-query-intent.js?v=20261220-share3"></script>
 <script src="./assets/js/ai-nearby-search.js?v=20261217-location1"></script>
-<script src="./assets/js/ai-airport-pickup.js?v=20261220-share2"></script>
-<script src="./assets/js/ai-map-search.js?v=20261220-share3"></script>
+<script src="./assets/js/ai-airport-pickup.js?v=20261220-scrollchat1"></script>
+<script src="./assets/js/ai-map-search.js?v=20261220-scrollchat1"></script>
 
 <script src="./assets/js/chat-comfort.js?v=20261006-badge"></script>
-<script src="./assets/js/chat-dock.js?v=20261217-snap1"></script>
+<script src="./assets/js/chat-dock.js?v=20261220-scrollchat1"></script>
 <script src="./assets/js/chat-push.js?v=20261006-push"></script>
-<script src="./assets/js/clean-map-layout.js?v=20261220-share4"></script>
+<script src="./assets/js/clean-map-layout.js?v=20261220-scrollchat1"></script>
 <script src="./assets/js/michelin-directory.js?v=20261220-direct2"></script>
 <script src="./assets/js/venue-list-v4.js?v=20261219-save1"></script>
 <script src="./assets/js/ai-answer-share.js?v=20261220-share4"></script>

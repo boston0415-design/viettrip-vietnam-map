@@ -219,6 +219,7 @@
   }
   const form=byId('aiMapForm'),input=byId('aiMapQuestion'),panel=byId('aiMapPanel'),send=byId('aiMapSend');
   if(!form)return;
+  const panelScroll=byId('aiMapScroll')||panel;
   let controller=null,hoursController=null,googleController=null,revision=0,last=null;
   const clear=byId('aiMapClear');
   const status=byId('aiMapStatus'),list=byId('aiMapResults'),examples=byId('aiMapExamples'),title=byId('aiMapTitle');
@@ -235,7 +236,7 @@
   function reopen(){show();}
   function newQuestion(){window.MapSearchTrail?.exit();window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();show();input.focus();}
   function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection(),destination:()=>window.PlaceSearch?.travelDestination(row,member)||row});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
-  function reset(){window.AIAnswerShare?.reset();list.replaceChildren();examples.hidden=false;status.textContent='';title.textContent='추천 질문';byId('aiMapClose').hidden=true;panel.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
+  function reset(){window.AIAnswerShare?.reset();list.replaceChildren();examples.hidden=false;status.textContent='';title.textContent='추천 질문';byId('aiMapClose').hidden=true;panelScroll.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
   function waitForPlaces(signal){
     if(!state.sharedDbLoading)return Promise.resolve();
     status.textContent='등록 업소를 불러오고 있어요. 준비되면 결과를 바로 보여드릴게요.';
@@ -536,7 +537,7 @@
   async function askQuestion(value=input.value){
     const query=String(value||'').trim();if(query.length<2||query.length>300)return;
     if(controller&&query===input.value.trim())return;
-    window.AIAnswerShare?.reset();input.value=query;last=null;cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panel.scrollTop=0;const airportRoute=window.AIQueryIntent?.airportVungtauIntent?.(query,state.city);if(airportRoute){last={query,intent:airportRoute,hours:new Map(),checkedAt:Date.now()};render(airportRoute);show();input.blur();fitPanel();return;}if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
+    window.AIAnswerShare?.reset();input.value=query;last=null;cancel();window.MapSearchTrail?.exit();byId('aiMapClose').hidden=false;panelScroll.scrollTop=0;const airportRoute=window.AIQueryIntent?.airportVungtauIntent?.(query,state.city);if(airportRoute){last={query,intent:airportRoute,hours:new Map(),checkedAt:Date.now()};render(airportRoute);show();input.blur();fitPanel();return;}if(window.AIAirportPickup?.matches(query)){last=null;show();window.AIAirportPickup.render(list);input.blur();fitPanel();return;}const token=revision;controller=new AbortController();const signal=controller.signal;
     send.disabled=true;form.setAttribute('aria-busy','true');examples.hidden=true;list.replaceChildren();title.textContent='질문을 이해하고 있어요';status.textContent='필요한 정보와 추천 근거를 확인할게요…';show();input.blur();
     const pending=controller;const timeout=setTimeout(()=>pending.abort(),30000);
     try{
@@ -551,7 +552,7 @@
       payload.intent=await prepareIntent(payload.intent,query,signal);
       if(token!==revision)return;
       if(payload.model&&payload.intent.mode==='advice')payload.intent.answerModel=payload.model;
-      last={query,intent:payload.intent,hours:new Map(),checkedAt:Date.now()};render(payload.intent);panel.scrollTop=0;fitPanel();
+      last={query,intent:payload.intent,hours:new Map(),checkedAt:Date.now()};render(payload.intent);panelScroll.scrollTop=0;fitPanel();
     }catch(error){
       if(token!==revision)return;
       let recovered=window.AIQueryIntent?.recoveryIntent(query,state.city)||window.AIQueryIntent?.exploratoryIntent(query,state.city);
@@ -566,6 +567,6 @@
   }
   form.addEventListener('submit',event=>{event.preventDefault();askQuestion(input.value);});
   reset();syncInput();
-  function restoreShared(snapshot){cancel();last=null;input.value=snapshot.query;examples.hidden=true;byId('aiMapClose').hidden=false;title.textContent=snapshot.title;status.textContent=snapshot.status;byId('aiMapNote').textContent=snapshot.note;list.replaceChildren(...window.AIAnswerShare.renderNodes(snapshot.nodes));syncInput();byId('chatQuickAi')?.click();show();panel.scrollTop=0;}
+  function restoreShared(snapshot){cancel();last=null;input.value=snapshot.query;examples.hidden=true;byId('aiMapClose').hidden=false;title.textContent=snapshot.title;status.textContent=snapshot.status;byId('aiMapNote').textContent=snapshot.note;list.replaceChildren(...window.AIAnswerShare.renderNodes(snapshot.nodes));syncInput();byId('chatQuickAi')?.click();show();panelScroll.scrollTop=0;}
   window.AIMapSearch={restoreShared,ask:askQuestion,findMatches,buildResults,membershipAlternatives,districtMatches,areaMatches,inGeometry,wantsRoom,roomInfo,menuKeyword,evidenceFor,cuisineEvidence,flowerPurposeMatches,close,reopen,openResult};
 })();

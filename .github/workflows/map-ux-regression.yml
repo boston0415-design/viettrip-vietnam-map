@@ -28,6 +28,10 @@ jobs:
           npx playwright install chromium # runner already has browser libraries; avoid external apt repository failures
       - name: Exact AI answer sharing regression
         run: node tests/ai-answer-share.test.cjs
+      - name: AI answer scrolling and chat navigation regression
+        run: |
+          node tests/clean-map-layout.test.cjs
+          node scripts/test-ai-scroll-chat-nav.cjs
       - name: Mobile photo gallery touch regression
         run: node scripts/test-photo-gallery-touch.cjs
       - name: Mobile header touch regression

@@ -36,8 +36,8 @@
 #aiChat .aiMapSearch{display:flex!important;flex-direction:column;flex:1;min-height:0;position:static!important;width:100%!important;padding:0 12px 12px;box-sizing:border-box}
 #aiChat .aiComposer{order:2;flex:none;display:flex!important;margin-top:8px;background:#f6f9ff;border:1px solid #ccd9ee;border-radius:12px;min-height:46px;padding:4px 8px;gap:6px}
 #aiChat .aiComposer input{flex:1;min-width:0;border:0;background:none;font-size:14px}#aiChat .aiComposer label{color:#2463eb}#aiChat #aiMapSend{border:0;border-radius:9px;background:#2463eb;color:#fff;padding:8px 12px}
-#aiChat .aiPanel{position:static!important;inset:auto!important;transform:none!important;flex:1;min-height:0;width:100%!important;max-height:none!important;overflow:auto!important;box-shadow:none!important;border:0!important;padding:8px 0!important;background:#fff}
-#aiChat .aiPanelHead{position:sticky;top:0;background:#fff;z-index:1}#aiChat .aiExamples{flex-wrap:wrap}#aiChat .aiNote{font-size:11px}
+#aiChat .aiPanel{position:static!important;inset:auto!important;transform:none!important;flex:1;min-height:0;width:100%!important;max-height:none!important;display:flex;flex-direction:column;overflow:hidden!important;box-shadow:none!important;border:0!important;padding:0!important;background:#fff}
+#aiChat .aiPanelHead{position:static;flex:none;background:#fff;z-index:1}#aiChat .aiExamples{flex-wrap:wrap}#aiChat .aiNote{font-size:11px}
 .chatDock :focus-visible{outline:3px solid #86b0ff;outline-offset:2px}
 @media(max-width:900px){
  .top{grid-template-areas:"brand actions" "search search"!important;grid-template-rows:auto auto!important}

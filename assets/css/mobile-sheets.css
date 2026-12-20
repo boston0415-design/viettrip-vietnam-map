@@ -121,7 +121,7 @@
  body.cleanMap #chatDock[data-mobile-sheet-stage]>.chatHead{height:48px!important;min-height:48px!important;flex-basis:48px!important;gap:6px!important}
  body.cleanMap #chatDock[data-mobile-sheet-stage="compact"]>#chatContent{display:none!important}
  body.cleanMap #chatDock[data-mobile-sheet-stage] #chatContent{flex:1!important;min-height:0!important;overflow:hidden!important}
- body.cleanMap #chatDock[data-mobile-sheet-stage] :is(#chatMessages,#aiMapPanel){overflow-y:auto!important;overscroll-behavior-y:contain}
+ body.cleanMap #chatDock[data-mobile-sheet-stage] :is(#chatMessages,#aiMapScroll){overflow-y:auto!important;overscroll-behavior-y:contain}
  body.cleanMap.chatExpanded:not(.routeNavigating):has(#chatDock[data-mobile-sheet-stage]:not([data-mobile-sheet-stage="full"])) #mapQuickControls{display:grid!important;top:62px!important}
  body.cleanMap.chatExpanded:not(.routeNavigating):has(#chatDock[data-mobile-sheet-stage]:not([data-mobile-sheet-stage="full"])):not(:has(.content.searchActive)) #mapQuickFilters{display:flex!important}
  /* Nearby search keeps its own result state and uses the same discrete handle. */
