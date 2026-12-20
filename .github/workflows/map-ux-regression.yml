@@ -32,6 +32,8 @@ jobs:
         run: |
           node tests/clean-map-layout.test.cjs
           node scripts/test-ai-scroll-chat-nav.cjs
+      - name: Messenger reply and dismissal regression
+        run: node scripts/test-chat-messenger.cjs
       - name: Mobile photo gallery touch regression
         run: node scripts/test-photo-gallery-touch.cjs
       - name: Mobile header touch regression
@@ -108,7 +110,7 @@ jobs:
           paths.push('assets/js/place-search.js','assets/js/map-sharing.js','assets/css/menu-compact-v3.css','assets/js/home-screen.js','assets/css/home-screen.css');
           paths.push('assets/js/ai-map-search.js','assets/js/ai-map-answer.js','assets/js/ai-travel-search.js','assets/js/ai-airport-pickup.js','assets/js/interface-polish.js','assets/css/clean-map-layout.css');
           paths.push('assets/js/place-photos.js','assets/css/place-photos.css','assets/js/booking-links.js','assets/js/route-place-search.js','assets/js/transport-guide.js');
-          paths.push('assets/js/ai-answer-share.js');
+          paths.push('assets/js/ai-answer-share.js','assets/js/chat-comfort.js','assets/css/chat-messages.css');
           const expected=new Map(await Promise.all(paths.map(async p=>[p,digest(await fs.readFile(p))])));
           let verified=false;
           await fs.mkdir('test-results',{recursive:true});

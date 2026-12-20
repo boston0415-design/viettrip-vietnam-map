@@ -1,0 +1,40 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),{JSDOM}=require('jsdom'),{chromium}=require('playwright');
+const doc=new JSDOM(fs.readFileSync('index.html','utf8')).window.document;
+const dock=doc.querySelector('#chatDock').outerHTML;
+const css=[...doc.querySelectorAll('link[rel="stylesheet"]')].map(a=>a.getAttribute('href')).filter(a=>a?.startsWith('./assets/css/')).map(a=>fs.readFileSync(a.split('?')[0],'utf8')).join('\n');
+const other={id:'11111111-1111-4111-8111-111111111111',sender_id:'22222222-2222-4222-8222-222222222222',nickname:'여행 친구',body:'안녕하세요! https://example.com',created_at:new Date().toISOString()};
+const me={id:'33333333-3333-4333-8333-333333333333',sender_id:'44444444-4444-4444-8444-444444444444',nickname:'테스트 회원',body:'반갑습니다.',created_at:new Date().toISOString()};
+(async()=>{const browser=await chromium.launch({headless:true});try{
+ for(const width of [390,1280]){
+  const page=await browser.newPage({viewport:{width,height:844},hasTouch:width<900,isMobile:width<900});
+  await page.route('https://chat.test/',r=>r.fulfill({status:200,contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><body class="cleanMap"><div class="top" style="height:60px!important"></div><div class="mapwrap" id="mapTestBackground"></div><aside id="businessSide"><div id="detail"></div></aside>'+dock+'</body>'}));
+  await page.goto('https://chat.test/');
+  await page.evaluate(({other,me})=>{window.SUPABASE_URL='https://mock.test';window.SUPABASE_HEADERS={apikey:'test'};window.getDeviceId=()=>'test-device';window.rememberedMemberNickname=()=>me.nickname;window.MapMembership={memberId:me.sender_id,refresh:async()=>{}};window.copyTextToClipboard=async t=>{window.copied=t;return true};window.sentBodies=[];window.fetch=async (url,opt)=>({ok:true,json:async()=>{if(url.includes('map_chat_grades'))return [];if(url.includes('send_map_chat')){const body=JSON.parse(opt.body).p_body;window.sentBodies.push(body);return {...me,id:'55555555-5555-4555-8555-555555555555',body,created_at:new Date().toISOString()};}return [other,me]}});window.ViettripRealtime={RealtimeClient:class{channel(){return {on(){return this},subscribe(cb){queueMicrotask(()=>cb('SUBSCRIBED'));return this}}}removeAllChannels(){}disconnect(){}}};}, {other,me});
+  await page.addScriptTag({content:fs.readFileSync('assets/js/chat-comfort.js','utf8')});
+  await page.addScriptTag({content:fs.readFileSync('assets/js/chat-dock.js','utf8')});
+  await page.evaluate(()=>window.ChatDock.open());
+  const row=page.locator('[data-message-id="'+other.id+'"].chatMessage');
+  await row.waitFor({state:'visible'});
+  const menu=page.locator('#chatMessageMenu'),trigger=row.locator('.chatMessageActions');
+  await trigger.click();assert(await menu.isVisible());
+  const a=await trigger.boundingBox(),m=await menu.boundingBox();
+  assert(m.x>=0&&m.x+m.width<=width+1&&m.y>=0&&m.y+m.height<=845,JSON.stringify(m));
+  assert(Math.min(Math.abs(m.y-(a.y+a.height)),Math.abs(m.y+m.height-a.y))<30,'menu must be adjacent to the trigger');
+  assert(!await menu.evaluate(n=>n instanceof HTMLDialogElement),'message menu must not dim or block the map');
+  await menu.locator('[data-close]').click();assert(!await menu.isVisible());
+  await trigger.click();await page.keyboard.press('Escape');assert(!await menu.isVisible());
+  await trigger.click();await page.locator('#peopleChat .chatNotice').click();assert(!await menu.isVisible());
+  await trigger.click();await menu.locator('[data-copy]').click();assert.equal(await page.evaluate(()=>window.copied),other.body);
+  await row.locator('.chatMessageReply').click();assert(await page.locator('#chatReplyPreview').isVisible());assert.match(await page.locator('#chatReplyPreview').innerText(),/여행 친구에게 답장/);
+  await page.locator('#chatReplyPreview button').click();assert(!await page.locator('#chatReplyPreview').isVisible());
+  await trigger.click();await menu.locator('[data-reply]').click();assert(await page.locator('#chatReplyPreview').isVisible());assert(!await menu.isVisible());
+  await page.locator('#chatMessage').fill('테스트 답장');await page.locator('#chatSend').click();
+  await page.waitForFunction(()=>window.sentBodies.length===1);
+  assert.equal(await page.evaluate(()=>window.sentBodies[0]),'↪ [to:'+other.sender_id+'] '+other.nickname+': '+other.body+'\n\n테스트 답장');
+  await page.locator('#chatMessages .chatQuote').waitFor({state:'visible'});assert(!await page.locator('#chatReplyPreview').isVisible());
+  await page.locator('#chatFold').click();assert(!await page.locator('#chatContent').isVisible());
+  await page.evaluate(()=>window.ChatDock.open());await page.locator('#mapTestBackground').dispatchEvent('click');assert(!await page.locator('#chatContent').isVisible());
+  await page.close();
+ }
+ console.log('PASS desktop/mobile anchored message menu, outside and Escape dismissal, copy, direct/quoted reply, mock delivery and panel close');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
