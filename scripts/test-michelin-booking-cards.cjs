@@ -19,7 +19,7 @@ const {chromium}=require('playwright');
    await book.scrollIntoViewIfNeeded();assert.equal(await book.getAttribute('href'),'https://cocosgn.com/reservation/');
    assert(await book.isVisible());assert(await map.isVisible());
    const [b,m]=await Promise.all([book.boundingBox(),map.boundingBox()]);
-   assert(b&&m&&b.width>=95&&b.height>=44&&m.height>=44,'booking and map controls have adequate touch area');
+   assert(b&&m&&b.width>=95&&b.height>=44&&m.height>=44,`booking and map controls have adequate touch area at ${width}: ${JSON.stringify({b,m})}`);
    assert(Math.abs(b.y-m.y)<2&&Math.abs(b.width-m.width)<2,'primary actions must share one aligned row');
    assert(b.x+b.width<=width+1&&m.x>=0,'no mobile clipping');
    await page.close();

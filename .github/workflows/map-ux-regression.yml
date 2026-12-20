@@ -46,13 +46,13 @@ jobs:
       - name: Home screen addition regression
         run: node tests/home-screen.test.cjs
       - name: Search result travel shortcuts, immediate routes and AI questions
+        if: success() || failure()
         run: |
-          node tests/destination-line.test.cjs
-          node tests/route-place-search.test.cjs
-          node tests/direct-menu-search.test.cjs
-          node tests/search-travel-actions.test.cjs
-          node tests/grab-destination.test.cjs
-          node tests/ai-airport-pickup.test.cjs
+          failed=0
+          for test in destination-line route-place-search direct-menu-search search-travel-actions grab-destination ai-airport-pickup; do
+            node "tests/$test.test.cjs" || failed=1
+          done
+          exit "$failed"
       - name: Existing regression suite
         run: |
           mkdir -p test-results
