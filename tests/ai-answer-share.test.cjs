@@ -5,6 +5,8 @@ const {JSDOM}=require('jsdom');
  const {cleanSnapshot,preview,createShare,readShare}=await import('../functions/_lib/ai-share.js');
  const {withPreview}=await import('../functions/share/ai/[id].js');
  const question='호치민공항에서 붕따우 갈때 방법';
+ const {airportVungtauIntent,routeIntent}=await import('../functions/api/ask-map.js');
+ assert.equal(airportVungtauIntent(question,'hcmc').transport.originAirport,true);assert.equal(typeof routeIntent,'function');
  const intentDom=new JSDOM('',{runScripts:'outside-only'});
  intentDom.window.eval(fs.readFileSync('assets/js/ai-query-intent.js','utf8'));
  intentDom.window.eval(fs.readFileSync('assets/js/ai-travel-search.js','utf8'));
