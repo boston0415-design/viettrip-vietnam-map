@@ -7,6 +7,11 @@
   const URLS={air:'https://www.vietnamairlines.com/',dalatAir:'https://www.vietnamairlines.com/en-vn/flights-from-ho-chi-minh-city-to-da-lat',bus:'https://futabus.vn/',train:'https://dsvn.vn/',railTime:'https://giotaugiave.dsvn.vn/',dalat:'https://vietnam.travel/places-to-go/central-vietnam/dalat',ferry:'https://online.phuquocexpress.com/',superdong:'https://superdong.com.vn/'};
   function routeCards(t){
     const {origin:o,destination:d,mode='all'}=t;if(!cities[o]||!cities[d]||o===d)return [];
+    if(t.originAirport&&o==='hcmc'&&d==='vungtau')return [
+      {key:'bus',title:'1. 공항 직행 리무진 · 1~2인 추천',description:'입국 후 공항에서 붕따우행 리무진을 이용하세요. Hoa Mai 공식 안내: 약 110km, 2시간, 230,000동/인. Toàn Thắng도 공항 노선을 운영합니다. 예약 시 도착 터미널 및 픽업 위치, 숙소 앞 하차 가능 여부를 확인하세요.',links:[['Hoa Mai 노선·예약 안내','https://hoamaicar.com/tuyen-xe'],['Toàn Thắng 예약하기','https://www.toanthangcar.com/']],places:[['떤선녓 공항','Tan Son Nhat International Airport']]},
+      {key:'car',title:'2. 전용 차량·택시 · 짐 많거나 3인 이상',description:'공항에서 숙소까지 환승 없이 이동할 수 있습니다. 차량 전체 요금과 고속도로 통행료, 심야 할증, 짐 수량을 출발 전에 확인하세요. Grab 앱에서 목적지를 입력해 실제 호출 가능 여부와 금액을 확인할 수 있습니다.',links:[['Grab 공식 공항 승차 안내','https://www.grab.com/global/airport-rides/tan-son-nhat-international-airport/']],places:[['붕따우 시내','Vũng Tàu']]},
+      {key:'ferry',title:'3. 고속선 · 관광 겸 이동',description:'공항에서 사이공강 4번 선착장(함응이 거리 맞은편)까지 차량으로 이동한 뒤 GreenlinesDP 고속선을 이용하세요. 성인 편도 공식 요금: 평일 320,000동, 주말 350,000동(2026년 7월 1일 적용). 공항에서 선착장·붕따우에서 숙소까지 차량비는 별도입니다.',links:[['GreenlinesDP 운항 확인','https://greenlines-dp.com/schedules/'],['공식 요금 안내','https://greenlines-dp.com/vi/greenlinesdp-announces-ticket-fare-reduction-for-the-saigon-vung-tau-route-effective-july-1-2026/']],places:[['사이공 승선 위치','Cầu tàu số 4 Tôn Đức Thắng Bạch Đằng Hồ Chí Minh']]}
+    ];
     const cards=[],pair=[o,d],dalat=pair.includes('dalat'),island=pair.includes('phuquoc');
     const add=(key,card)=>{if(mode==='all'||mode===key)cards.push({key,...card});};
     const oa=airports[o],da=airports[d],or=rail[o],dr=rail[d];
@@ -43,6 +48,7 @@
         for(const [label,url] of card.links)link(li,label,url);
         list.append(li);
       }
+      if(t.originAirport)return {title:'호치민 공항 → 붕따우',status:'공항 직행 리무진 · 전용 차량 · 고속선 비교',note:'공식 운송사 안내를 2026.12.20 확인했습니다. 표시 요금은 공시 참고가이며, 실제 출발일·승차 위치·좌석은 예약처에서 확인하세요.'};
       return {title:cities[t.origin][0]+' → '+cities[t.destination][0],status:(t.originExplicit?'질문에 지정한 출발지':'선택한 지도 지역을 출발지로 사용 · 실제 위치 아님')+' · 이동 수단별 안내',note:'실시간 시간표·잔여 좌석·최저가를 조회한 결과는 아닙니다. 날짜·인원·승차장을 공식 예매처에서 확인하세요. 지도 버튼은 공항·역·예약처 검색으로 연결됩니다. 안내 확인: 2026-09-24.'};
     }
     const guide=window.VietGuideData?.articles?.find(a=>a.id===intent.guideTopic&&(!a.cities||a.cities.includes(intent.city)));

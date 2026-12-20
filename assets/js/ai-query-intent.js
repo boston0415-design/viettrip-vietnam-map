@@ -338,6 +338,13 @@ const GUIDE_EVIDENCE={
   'food-reviews':/후기|리뷰|review/i,'useful-phrases':/베트남어|vietnamese\s*(?:phrase|language)/i,
   help:/긴급|응급|분실|도난|도움|emergency|lost|help/i
 };
+// Explicit airport-to-Vung Tau directions are a reviewed route, not a venue search.
+function airportVungtauIntent(query,city){
+ const q=String(query||'');
+ if(!/(?:호치민\s*공항|떤\s*선\s*녓(?:\s*공항)?|탄손누트(?:\s*공항)?|tan\s*son\s*nhat(?:\s*airport)?|SGN)(?:\s*(?:에서|부터|출발))?[^.!?]{0,30}(?:붕따우|v[uũ]ng\s*t[aà]u)/i.test(q))return null;
+ if(!/방법|어떻게|갈\s*때|가는|가려면|교통|이동|버스|리무진|택시|그랩|배편|ferry|transport|how\s+to/i.test(q)||/맛집|식당|숙소\s*추천|호텔\s*추천|말고|제외|경유|거쳐|without|except/i.test(q))return null;
+ return {relevant:true,city:'hcmc',terms:[],unsupported:[],preferences:[],transport:{origin:'hcmc',destination:'vungtau',originExplicit:true,originAirport:true,mode:'all'},requestText:q};
+}
 function routeIntent(query,city){
   const q=query.toLowerCase();
   if(!/교통|이동|가는\s*(?:법|방법)|어떻게.{0,8}가|버스|리무진|항공|비행기|기차|철도|배편|페리|배를|flight|train|transport|ferry|\bbus\b/.test(q))return null;
@@ -468,7 +475,7 @@ function recoveryIntent(query,city){
       return applyNearby(extendIntent({...target,city:explicit?.[0]||target.city},ref.searchText,city),query);
     }
   }
-  return destinationIntent(query,city)||routeIntent(query,city)||guideIntent(query,city)||contextualIntent(query,city)||
+  return airportVungtauIntent(query,city)||destinationIntent(query,city)||routeIntent(query,city)||guideIntent(query,city)||contextualIntent(query,city)||
     (()=>{const result=literalIntent(query,city);return result?extendIntent(result,query,city):null;})();
 }
 // Keep the user's subject, named destination and exclusions in an exploratory
@@ -510,5 +517,5 @@ function literalIntent(query,city){
   return remaining?null:intent;
 }
 
-window.AIQueryIntent={contextualIntent,recoveryIntent,exploratoryIntent,nearbyRequest,applyNearby,dishFor,dishMentions,dishMatch,searchItemFor,searchMentions,searchItemMatch,searchGoogleQuery};
+window.AIQueryIntent={airportVungtauIntent,contextualIntent,recoveryIntent,exploratoryIntent,nearbyRequest,applyNearby,dishFor,dishMentions,dishMatch,searchItemFor,searchMentions,searchItemMatch,searchGoogleQuery};
 })();
