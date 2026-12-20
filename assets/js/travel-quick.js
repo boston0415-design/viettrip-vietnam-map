@@ -8,9 +8,9 @@
  const bar=document.createElement('div');bar.id='travelQuickStatus';bar.hidden=true;
  const title=document.createElement('strong'),list=document.createElement('button'),clear=document.createElement('button');list.type=clear.type='button';clear.textContent='전체 지도';clear.onclick=()=>clearMode();bar.append(title,list,clear);wrap.append(bar);
  for(const [key,id,label] of [['exchange','quickExchange','환전'],['restaurant','quickRestaurant','식당'],['hotel','quickHotel','호텔'],['grab','quickGrab','그랩'],['bus','quickBus','버스']]){
-  const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=()=>key==='grab'?window.GrabRide?.openFromCurrent():select(key);row.append(b);
+  const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=()=>key==='grab'?window.GrabRide?.launchFromCurrent():select(key);row.append(b);
  }
- nav.prepend(row);
+ nav.insertBefore(row,byId('mapMenuButton'));
  function signal(){document.dispatchEvent(new Event('travel-quick-change'));}
  function clearPins(){for(const pin of pins)pin.setMap(null);pins=[];}
  function resetMode(){if(mode&&state.map?.setOptions)state.map.setOptions({styles:null});mode='';fitNext=false;renderedCity='';michelinIds=null;clearPins();bar.hidden=true;signal();}
@@ -23,12 +23,12 @@
  function select(key,{city,ids}={}){
   if(!def[key])return;window.MapSearchTrail?.exit();window.MapUX?.dismissSearch();window.ChatDock?.close();window.DestinationLine?.clear();window.NearbyBusinesses?.clear({refresh:false});
   resetMode();if(typeof clearFocusedMapPlace==='function')clearFocusedMapPlace();mode=key;fitNext=true;bar.hidden=false;if(key==='michelin'&&Array.isArray(ids))michelinIds=new Set(ids);
-  title.textContent=def[key][1];list.textContent=key==='bus'?'이용 안내':'목록';list.onclick=()=>openSpecialList()||byId('browseShowList')?.click();
+  title.textContent=def[key][1];list.textContent=key==='bus'?'이용 안내':'목록';list.onclick=()=>openSpecialList()||window.BrowseExperience?.openCurrentList();
   if(key==='michelin'){
    if(!data&&!loading)loading=Promise.resolve(window.MichelinDirectory.getData()).then(result=>{data=result.restaurants;loading=null;if(mode==='michelin'){fitNext=true;renderMarkers();}}).catch(()=>{loading=null;if(mode==='michelin'){title.textContent='미쉐린 불러오기 실패';list.textContent='다시 시도';list.onclick=()=>select('michelin');}});
    title.textContent=data?'미쉐린':'미쉐린 불러오는 중…';
   }
-  window.BrowseExperience?.selectCategory(def[key][2]||'all',def[key][3]||'all',city?{city}:undefined);signal();
+  window.BrowseExperience?.selectCategory(def[key][2]||'all',def[key][3]||'all',{city,showResults:key==='restaurant'||key==='hotel'});signal();
  }
  function showBus(p){
   const d=document.createElement('dialog');d.className='travellerDialog quickBusDialog';const head=document.createElement('div');head.className='travellerDialogHead';const h=document.createElement('h2');h.textContent=p.name;const c=document.createElement('button');c.type='button';c.textContent='×';c.setAttribute('aria-label','닫기');c.onclick=()=>d.close();head.append(h,c);d.append(head);

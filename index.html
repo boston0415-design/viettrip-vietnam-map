@@ -68,7 +68,7 @@
 <link rel="stylesheet" href="./assets/css/michelin-directory.css?v=20261220-flow5">
 <link rel="stylesheet" href="./assets/css/venue-list-v4.css?v=20261220-scrollchat1">
 <link rel="stylesheet" href="./assets/css/adaptive-panels.css?v=20261220-panel1">
-<link rel="stylesheet" href="./assets/css/travel-quick.css?v=20261220-flow5">
+<link rel="stylesheet" href="./assets/css/travel-quick.css?v=20261220-navstate1">
 </head>
 <body>
 <div class="app">
@@ -78,7 +78,7 @@
       <small>베트남 여행 정보와 현지 후기를 한눈에</small>
       <div class="brandLinks"><a class="cafeLink" href="https://cafe.naver.com/talkvietnam" target="_blank" rel="noopener"><span>일상탈출 카페 <span aria-hidden="true">↗</span></span><span class="cafeAddress">cafe.naver.com/talkvietnam</span></a><a id="mapGuideLink" class="mapGuideLink" href="./guide/">여행가이드 ↗</a><a class="mapGuideLink" href="./guide/materials/">여행자료 62개 ↗</a></div>
     </div>
-    <div class="search" role="search"><svg class="searchGlyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="searchInput" type="search" autocomplete="off" spellcheck="false" maxlength="200" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeSearchList" aria-label="업소명 또는 주소 검색" placeholder="업소명·지역·주소 검색"><button id="searchClear" class="searchClear" type="button" aria-label="검색어 지우기" hidden>×</button><button id="searchBtn" type="button">검색</button><div id="placeSearchResults" class="placeSearchResults" hidden><div id="placeSearchList" role="listbox" aria-label="추천 장소"></div><p id="placeSearchStatus" role="status" aria-live="polite"></p><div id="placeSearchCredit" translate="no" hidden>Google Maps</div></div></div>
+    <div class="search" role="search"><svg class="searchGlyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="searchInput" name="vietmap-site-query" type="search" autocomplete="off" spellcheck="false" maxlength="200" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeSearchList" aria-label="장소 검색" placeholder="업소명·지역·주소 검색"><button id="searchClear" class="searchClear" type="button" aria-label="검색어 지우기" hidden>×</button><button id="searchBtn" type="button">검색</button><div id="placeSearchResults" class="placeSearchResults" hidden><div id="placeSearchList" role="listbox" aria-label="추천 장소"></div><p id="placeSearchStatus" role="status" aria-live="polite"></p><div id="placeSearchCredit" translate="no" hidden>Google Maps</div></div></div>
     <div class="actions">
   <div class="communityStats" aria-label="전체 지도 이용 통계">
     <span class="onlineStat" hidden data-status="connecting" title="현재 연결된 브라우저 수입니다. 같은 브라우저의 여러 탭은 1명으로 집계합니다. 연결 종료 반영에는 잠시 지연이 있을 수 있으며, 브라우저 저장을 차단하면 중복 집계될 수 있습니다."><i class="onlineDot" aria-hidden="true"></i><span class="statLabelFull">실시간 접속</span><span class="statLabelShort" aria-hidden="true">접속</span> <b id="onlineUsers">—</b><small>명</small></span>
@@ -543,7 +543,7 @@
 <script src="./assets/js/06-save-motion.js?v=20260923-ux1"></script>
 <script src="./assets/js/07-ranges-categories.js?v=20261217-nearbyflow1"></script>
 <script src="./assets/js/08-search-audit.js?v=20261217-snap1"></script>
-<script src="./assets/js/place-search.js?v=20261220-travel4"></script>
+<script src="./assets/js/place-search.js?v=20261220-navstate1"></script>
 <script src="./assets/js/09-init-events.js?v=20261219-account2"></script>
 <script src="./assets/js/10-runtime-guard.js?v=20260918-all-cities1"></script>
 <script src="./assets/js/community-stats.js?v=20261219-account2"></script>
@@ -555,13 +555,13 @@
 <script src="./assets/js/operator-analytics.js?v=20261219-account2"></script>
 <script src="./assets/js/transport-guide.js?v=20261220-direct2"></script>
 <script src="./assets/js/admin-regions.js?v=20260917-tools1"></script>
-<script src="./assets/js/interface-polish.js?v=20261220-flow5"></script>
+<script src="./assets/js/interface-polish.js?v=20261220-navstate1"></script>
 <script src="./assets/js/app-share.js?v=20261217-quickactions1"></script>
 <script src="./assets/js/home-screen.js?v=20261219-install1"></script>
 <script src="./assets/js/guide-map-link.js?v=20260919-share1"></script>
 <script src="./assets/js/nearby-businesses.js?v=20261217-location1"></script>
-<script src="./assets/js/map-ux.js?v=20261220-direct2"></script>
-<script src="./assets/js/browse-experience.js?v=20261220-flow5"></script>
+<script src="./assets/js/map-ux.js?v=20261220-navstate1"></script>
+<script src="./assets/js/browse-experience.js?v=20261220-navstate1"></script>
 <script src="./assets/js/map-weather.js?v=20261006-1"></script>
 <script src="./assets/js/road-condition-data.js?v=20261002-road1"></script>
 <script src="./assets/js/road-conditions.js?v=20261002-road1"></script>
@@ -577,16 +577,16 @@
 <script src="./assets/js/ai-query-intent.js?v=20261220-share3"></script>
 <script src="./assets/js/ai-nearby-search.js?v=20261217-location1"></script>
 <script src="./assets/js/ai-airport-pickup.js?v=20261220-scrollchat1"></script>
-<script src="./assets/js/ai-map-search.js?v=20261220-scrollchat1"></script>
+<script src="./assets/js/ai-map-search.js?v=20261220-navstate1"></script>
 
 <script src="./assets/js/chat-comfort.js?v=20261220-chatui2"></script>
 <script src="./assets/js/chat-dock.js?v=20261220-chatui1"></script>
 <script src="./assets/js/chat-push.js?v=20261006-push"></script>
-<script src="./assets/js/clean-map-layout.js?v=20261220-travel3"></script>
+<script src="./assets/js/clean-map-layout.js?v=20261220-navstate1"></script>
 <script src="./assets/js/michelin-directory.js?v=20261220-flow5"></script>
 <script src="./assets/js/venue-list-v4.js?v=20261219-save1"></script>
 <script src="./assets/js/ai-answer-share.js?v=20261220-share4"></script>
 <script src="./assets/js/adaptive-panels.js?v=20261220-panel1"></script>
-<script src="./assets/js/travel-quick.js?v=20261220-flow5"></script>
+<script src="./assets/js/travel-quick.js?v=20261220-navstate1"></script>
 </body>
 </html>

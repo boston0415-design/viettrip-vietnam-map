@@ -235,7 +235,7 @@
   function close(options={}){if(options.cancelPending&&controller){cancel();last=null;reset();status.textContent='다른 검색으로 이동하여 질문이 중단됐어요. 다시 질문할 수 있어요.';}panel.hidden=true;input.setAttribute('aria-expanded','false');window.MapUX?.endSearch('ai');if(document.body.classList.contains('chatExpanded')&&byId('aiTab')?.getAttribute('aria-selected')==='true')window.ChatDock?.close();}
   function reopen(){show();}
   function newQuestion(){window.MapSearchTrail?.exit();window.AIAirportPickup?.reset();input.value='';cancel();last=null;reset();show();input.focus();}
-  function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection(),destination:()=>window.PlaceSearch?.travelDestination(row,member)||row});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
+  function openResult(row,member=false){close();input.blur();window.MapSearchTrail?.show(row.name,{label:'AI 결과',detail:true,back:()=>byId('chatQuickAi')?.click(),clear:()=>window.PlaceSearch?.exitSelection(),destination:()=>window.PlaceSearch?.travelDestination(row,member)||row});if(member)window.PlaceSearch?.openMember(row.id);else window.PlaceSearch?.openGoogle(row);}
   function reset(){window.AIAnswerShare?.reset();list.replaceChildren();examples.hidden=false;status.textContent='';title.textContent='추천 질문';byId('aiMapClose').hidden=true;panelScroll.scrollTop=0;byId('aiMapNote').textContent='회원 등록 업소를 먼저, Google 지도 업소를 함께 찾아요.';}
   function waitForPlaces(signal){
     if(!state.sharedDbLoading)return Promise.resolve();

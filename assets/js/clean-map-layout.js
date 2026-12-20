@@ -39,18 +39,18 @@
  const focused=document.createElement('div');focused.id='focusedMapPlace';focused.hidden=true;focused.setAttribute('role','group');focused.setAttribute('aria-label','지도에서 선택한 업소');
  focused.innerHTML='<button type="button" class="mapFocusedDetail"><small>선택한 업소</small><strong></strong><span>상세 보기 ›</span></button><button type="button" class="mapFocusedClear" aria-label="선택 업소 표시 해제">×</button>';
  focused.querySelector('.mapFocusedDetail').onclick=()=>{const id=focusedBusinessId();if(id)selectPlace(id,true,false);};
- focused.querySelector('.mapFocusedClear').onclick=()=>{clearFocusedMapPlace();renderMarkers();};
+ focused.querySelector('.mapFocusedClear').onclick=()=>{window.MapSearchTrail?.exit();window.PlaceSearch?.clearQuery?.();clearFocusedMapPlace();renderMarkers();};
  wrap.append(focused);
  // Search handoff stays visible on the map; returning does not rerun the query.
  const trail=document.createElement('section');trail.id='mapSearchTrail';trail.hidden=true;trail.setAttribute('aria-label','선택한 검색 결과');
- const trailTitle=document.createElement('strong'),trailReturn=document.createElement('button'),trailExit=document.createElement('button');
+ const trailTitle=document.createElement('strong'),trailReturn=document.createElement('button'),trailExit=document.createElement('button'),trailToggle=document.createElement('button');
  const trailHead=document.createElement('div');trailHead.className='searchTrailHead';
- trailReturn.type=trailExit.type='button';trailExit.textContent='×';trailExit.setAttribute('aria-label','검색 종료');trailExit.title='검색 종료';trailHead.append(trailTitle,trailReturn,trailExit);
+ trailReturn.type=trailExit.type='button';trailExit.textContent='×';trailExit.setAttribute('aria-label','검색 종료');trailExit.title='검색 종료';trailToggle.type='button';trailToggle.id='searchTrailToggle';trailToggle.textContent='이동';trailToggle.setAttribute('aria-label','길찾기·그랩 표시');trailToggle.setAttribute('aria-expanded','false');trailHead.append(trailTitle,trailToggle,trailReturn,trailExit);
  const trailActions=document.createElement('div');trailActions.className='searchTrailActions';trailActions.hidden=true;
  const routeLink=document.createElement('a');routeLink.id='searchTrailDirections';routeLink.textContent='실시간 길찾기';routeLink.target='_blank';routeLink.rel='noopener noreferrer';
  const grabRide=document.createElement('button');grabRide.id='searchTrailGrab';grabRide.type='button';grabRide.textContent='그랩 부르기';
  trailActions.append(routeLink,grabRide);trail.append(trailHead,trailActions);wrap.append(trail);
- let searchTrail=null;
+ let searchTrail=null,travelExpanded=false;
  function resolvedDestination(){try{return typeof searchTrail?.destination==='function'?searchTrail.destination():searchTrail?.destination||null;}catch{return null;}}
  function routeUrl(place){
    if(!place||typeof businessDirectionsUrl!=='function')return '';
@@ -62,30 +62,31 @@
  }
  function syncTravel(){
    const place=resolvedDestination(),href=routeUrl(place);
-   trailActions.hidden=!href;if(href)routeLink.href=href;else routeLink.removeAttribute('href');
+   trail.hidden=!searchTrail||Boolean(searchTrail.detail);trailToggle.hidden=!href;trailActions.hidden=!href||!travelExpanded||trail.hidden;trailToggle.setAttribute('aria-expanded',String(travelExpanded&&!trailActions.hidden));if(href)routeLink.href=href;else routeLink.removeAttribute('href');
    routeLink.title=searchTrail?.pickup?'참고 위치까지 도보 길찾기':'현재 위치에서 베트남맵 길찾기';
    grabRide.title=searchTrail?.pickup?'Grab에서 정확한 승차 위치와 목적지 확인':'선택한 목적지로 Grab 예상 요금과 호출 안내';
  }
  routeLink.addEventListener('click',e=>{const p=resolvedDestination(),href=routeUrl(p);if(!href){e.preventDefault();return;}routeLink.href=href;if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;if(window.DestinationLine?.openFor(p,{mode:searchTrail?.pickup?'WALKING':'DRIVING'}))e.preventDefault();});
  grabRide.onclick=()=>{const p=resolvedDestination();if(!p)return;if(searchTrail.pickup)window.GrabRide?.openPickup(p);else window.GrabRide?.openDestination(p);};
- function exitSearch(){const previous=searchTrail;if(!previous)return;searchTrail=null;trail.hidden=true;syncTravel();previous.clear?.();}
+ function forgetSearch(){const previous=searchTrail;searchTrail=null;travelExpanded=false;syncTravel();return previous;}
+  function exitSearch(){const previous=forgetSearch();if(!previous)return false;previous.clear?.();return true;}
  function backToSearch(){const previous=searchTrail;if(!previous)return;exitSearch();previous.back?.();}
- trailReturn.onclick=backToSearch;trailExit.onclick=exitSearch;
- window.MapSearchTrail={show(name,actions){exitSearch();searchTrail=actions;trailTitle.textContent=name||'선택한 위치';trailTitle.title=trailTitle.textContent;trailReturn.textContent=actions.label;trail.hidden=false;syncTravel();},syncTravel,exit:exitSearch,back:backToSearch};
+ trailReturn.onclick=backToSearch;trailExit.onclick=exitSearch;trailToggle.onclick=()=>{travelExpanded=!travelExpanded;syncTravel();};
+ window.MapSearchTrail={show(name,actions){exitSearch();searchTrail=actions;trailTitle.textContent=name||'선택한 위치';trailTitle.title=trailTitle.textContent;trailReturn.textContent=actions.label;travelExpanded=false;syncTravel();},syncTravel,exit:exitSearch,forget:forgetSearch,back:backToSearch};
  // Use one navigation everywhere. Keep the original controls and their event handlers.
  const nav=document.createElement('nav');nav.id='mapBottomNav';nav.setAttribute('aria-label','주요 메뉴');
  const brand=document.createElement('a');brand.className='vietBrand';brand.href='./';brand.setAttribute('aria-label','일상탈출 베트남맵 지도');brand.innerHTML='<img src="./assets/icons/vietmap.svg?v=20261216-v2" alt=""><span><small>일상탈출</small>베트남맵</span>';top.prepend(brand);
  const explore=document.createElement('button');explore.type='button';explore.id='cleanExplore';explore.textContent='지도';
  function showMap(){
-   if(window.MobileSheets?.collapseActive()){updateNav();return;}
-   window.ChatDock?.close();
-   if(byId('detail')?.classList.contains('show')&&typeof showFocusedPlaceOnMap==='function'&&showFocusedPlaceOnMap()){updateNav();return;}
-   if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();
+   window.ChatDock?.close();exitSearch();window.MapUX?.dismissSearch();window.PlaceSearch?.clearQuery?.();
+   if(typeof closeDetailPanel==='function')closeDetailPanel();
+   if(typeof clearFocusedMapPlace==='function')clearFocusedMapPlace();
+   if(typeof clearSearchMarker==='function')clearSearchMarker();
    if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();
    window.ListLayout?.setCollapsed(true);if(window.TravelQuick?.hasMode())window.TravelQuick.clearMode();updateNav();
  }
  explore.onclick=showMap;brand.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();showMap();}});nav.append(explore);
- const browse=byId('browseShowList');if(browse){browse.addEventListener('click',e=>{exitSearch();window.ChatDock?.close();if(window.TravelQuick?.openSpecialList()){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});nav.append(browse);}
+ const browse=byId('browseShowList');if(browse){browse.addEventListener('click',e=>{window.ChatDock?.close();if(window.BrowseExperience?.openAll){e.preventDefault();e.stopImmediatePropagation();window.BrowseExperience.openAll();}else exitSearch();},{capture:true});nav.prepend(browse);}
  const materials=document.createElement('button');materials.type='button';materials.id='cleanTravelMaterials';materials.textContent='여행자료';materials.setAttribute('aria-label','여행자료 62개 보기');materials.onclick=()=>window.location.assign('./guide/materials/');nav.append(materials);
  const mic=document.createElement('button');mic.type='button';mic.id='cleanMichelin';mic.textContent='미쉐린';mic.setAttribute('aria-label','미쉐린 맛집 189곳');mic.onclick=()=>window.TravelQuick?window.TravelQuick.selectMichelin():window.MichelinDirectory?.open();nav.insertBefore(mic,materials);
  const favorite=document.createElement('button');favorite.type='button';favorite.id='menuFavorites';favorite.textContent='즐겨찾기';favorite.onclick=()=>{menu.close();browse?.click();const scope=byId('compactScope');if(scope){scope.value='favorites';scope.dispatchEvent(new Event('change',{bubbles:true}));}};discover.append(favorite);
@@ -107,7 +108,7 @@
    const chat=document.body.classList.contains('chatExpanded');
    const mobile=window.matchMedia?.('(max-width:900px)')?.matches??(window.innerWidth<=900);
    const list=side&&(mobile?side.classList.contains('mobileOpen')||side.dataset.detail==='true':!contentArea?.classList.contains('desktopListCollapsed')||side.dataset.detail==='true');
-   const active=mobile&&window.MobileSheets?.mapView()?'cleanExplore':chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(list?'browseShowList':window.TravelQuick?.activeNavId()||'cleanExplore');
+   const active=mobile&&window.MobileSheets?.mapView()?'cleanExplore':chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(window.TravelQuick?.activeNavId()||(list?'browseShowList':'cleanExplore'));
    nav.querySelectorAll('button').forEach(n=>{if(n.id===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
    const titleNode=[...byId('chatToggle')?.childNodes||[]].find(n=>n.nodeType===3);
    if(titleNode)titleNode.textContent=byId('aiTab')?.getAttribute('aria-selected')==='true'?'AI 질문':'회원 채팅';

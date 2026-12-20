@@ -20,4 +20,5 @@ assert.equal(new URL(new URL(w.document.querySelector('#openGrabApp').href).sear
 w.document.querySelector('#grabEnterAddress').click();assert.equal(w.document.querySelector('#grabAddressPanel').hidden,false);
 input.value='123 Nguyễn Huệ';input.dispatchEvent(new w.Event('input'));
 assert.equal(new URL(new URL(w.document.querySelector('#openGrabApp').href).searchParams.get('af_dp')).searchParams.get('dropOffAddress'),'123 Nguyễn Huệ');
+const direct=new URL(new URL(w.GrabRide.bookingUrl()).searchParams.get('af_dp'));assert.equal(direct.searchParams.get('screenType'),'BOOKING');assert(!direct.searchParams.has('dropOffAddress'));assert(!direct.searchParams.has('pickUpLatitude'));
 dom.window.close();console.log('PASS Grab destination encoding, coordinates, no invented pickup and missing coordinate fallback');

@@ -77,6 +77,7 @@
   }
   function current(){return {city:state.city,cat:state.cat,sub:state.sub,ratingFilter:state.ratingFilter,benefitFilter:state.benefitFilter,sort:state.sort,query:state.query,restaurantTag:state.restaurantTag};}
   function apply(d,{personalView='all',showResults=true,keepSpecial=false}={}){
+    window.MapSearchTrail?.exit();window.PlaceSearch?.clearQuery?.();
     if(!keepSpecial)window.TravelQuick?.resetMode();else if(window.TravelQuick?.isSpecial())window.TravelQuick.clearPins();
     if(d.city!==state.city)switchCity(d.city);
     cancelPendingMapWork();clearSelectionRanges();clearAreaLabels();clearSelectedSystemIcons();clearSearchMarker();closeSystemInfo();closeDetailPanel();
@@ -91,7 +92,7 @@
     const rows=items().filter(validMapLocation);
     if(!window.TravelQuick?.isSpecial()&&state.map&&window.google?.maps?.LatLngBounds&&rows.length){
       const bounds=new google.maps.LatLngBounds();rows.forEach(p=>bounds.extend({lat:Number(p.lat),lng:Number(p.lng)}));
-      const map=state.map,exchange=d.cat==='exchange'&&!showResults,maxZoom=exchange?13:rows.length===1?16:null;
+      const map=state.map,exchange=d.cat==='exchange',maxZoom=exchange?13:rows.length===1?16:null;
       if(maxZoom!=null&&google.maps.event?.addListenerOnce)google.maps.event.addListenerOnce(map,'idle',()=>{if(state.map===map&&state.cat===d.cat&&state.city===d.city&&map.getZoom()>maxZoom)map.setZoom(maxZoom);});
       map.fitBounds(bounds,{top:100,bottom:showResults&&isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:65,left:showResults&&!isMobileMapLayout()?420:30,right:60});
       if(maxZoom!=null&&!google.maps.event?.addListenerOnce&&map.getZoom()>maxZoom)map.setZoom(maxZoom);
@@ -115,7 +116,7 @@
     el('browseClear').hidden=state.sub==='all'&&state.ratingFilter==='all'&&(!state.restaurantTag||state.restaurantTag==='all')&&!state.query&&!state.navCategory&&!state.nearby&&state.sort==='newest';
     if(el('browseListCount'))el('browseListCount').textContent=`${count}곳`;
   }
-  el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=()=>{showList();if(isMobileMapLayout())window.MobileSheets?.businessStage('full');};
+  el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=()=>openAll();
   el('browseClear').onclick=()=>{window.NearbyBusinesses?.clear({refresh:false});apply({city:state.city,cat:'all',sub:'all',ratingFilter:'all',benefitFilter:'all',query:'',restaurantTag:'all',sort:'newest'});};
   el('browseCategory').onchange=()=>{subOptions();preview();};dialog.addEventListener('input',preview);dialog.addEventListener('change',preview);
   el('browseFilterForm').onsubmit=e=>{e.preventDefault();apply(draft(),{personalView:window.PersonalPlaces?.getView()||'all'});};
@@ -158,5 +159,7 @@
   const observer=new MutationObserver(mirrorNear);for(const id of ['nearbyMessage','nearbyApproximate','nearbyCurrent','nearbySelection'])observer.observe(el(id),{attributes:true,childList:true,subtree:true,characterData:true});
   document.addEventListener('click',e=>{if(!mapMenu.hidden&&!mapFilters.contains(e.target))openMapNearby(false);});
   document.addEventListener('map-data-saved',sync);
-  window.BrowseExperience={open,sync,matching,selectCategory(cat='all',sub='all',options={}){apply({...current(),city:options.city||state.city,cat,sub,ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'},{showResults:false,keepSpecial:true});}};sync();
+  function openCurrentList(){showList();if(isMobileMapLayout())window.MobileSheets?.businessStage('middle');}
+   function openAll(){window.MapSearchTrail?.exit();window.NearbyBusinesses?.clear({refresh:false});window.DestinationLine?.clear();window.MapUX?.dismissSearch();apply({city:state.city,cat:'all',sub:'all',ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'});if(isMobileMapLayout())window.MobileSheets?.businessStage('middle');}
+   window.BrowseExperience={open,sync,matching,openAll,openCurrentList,selectCategory(cat='all',sub='all',options={}){const showResults=Boolean(options.showResults);apply({...current(),city:options.city||state.city,cat,sub,ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'},{showResults,keepSpecial:true});if(showResults&&isMobileMapLayout())window.MobileSheets?.businessStage('middle');}};sync();
 })();

@@ -72,8 +72,14 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('.communityStats').isVisible(),false,'all statistics are operator-only');
   assert.equal(await page.locator('.top #adminBtn').count(),0,'operator login does not clutter the header');
   assert.equal(await page.locator('.mapwrap [data-browse-filter]').count(),0,'no permanent filter boxes over the map');
-  await page.locator('#browseShowList').click();
-  // Native wheel scrolls only the list, even at its compact height.
+  await page.locator('#quickRestaurant').click();
+   assert.equal(await page.locator('#compactCategory').inputValue(),'restaurant');
+   assert(await page.locator('#businessSide').isVisible(),'category entry opens list alongside map');
+   await page.locator('#quickHotel').click();assert.equal(await page.locator('#compactCategory').inputValue(),'stay');
+   await page.locator('#browseShowList').click();assert.equal(await page.locator('#compactCategory').inputValue(),'all','main list clears the previous quick category');
+   assert.equal(await page.locator('#list article').count(),24,'main list restores all city businesses');
+   assert.equal(await page.locator('#mapBottomNav>button').first().getAttribute('id'),'browseShowList');
+   // Native wheel scrolls only the list, even at its compact height.
   const wheelSide=page.locator('#businessSide');
   const wheelStart=await wheelSide.evaluate(n=>{const r=n.getBoundingClientRect(),card=n.querySelector('#list article').getBoundingClientRect();return {top:n.scrollTop,height:r.height,title:n.querySelector('.mobileSideHead').getBoundingClientRect().top,x:r.left+r.width/2,y:Math.min(r.bottom-10,Math.max(card.top+15,r.top+72)),overflow:getComputedStyle(n).overflowY};});
   assert.equal(wheelStart.overflow,'auto','outer list remains the native scrolling surface');

@@ -26,6 +26,7 @@
     activeSearch=kind;
     document.querySelector('.content')?.classList.add('searchActive');
     if(kind==='ai')window.PlaceSearch?.dismiss();else{window.AIMapSearch?.close({cancelPending:true});window.ChatDock?.close();}
+    const oldTrail=window.MapSearchTrail?.forget?.();if(oldTrail&&!oldTrail.detail)oldTrail.clear?.();
     // Close the old view without resetting its filters, places or reviews.
     window.BodySheetDrag?.cancel(el('businessSide'));
     closeMobileBusinessList();window.ListLayout?.setCollapsed(true);
@@ -57,7 +58,7 @@
   }
   function closeDetail({restore=true}={}){
     const previous=validBrowse()?browse:null;
-    closing=true;try{closeDetailPanel()}finally{closing=false;browse=null}
+    closing=true;try{if(!window.MapSearchTrail?.exit())closeDetailPanel();window.PlaceSearch?.clearQuery?.();if(typeof clearFocusedMapPlace==='function')clearFocusedMapPlace();if(typeof clearSearchMarker==='function')clearSearchMarker();}finally{closing=false;browse=null}
     if(restore&&previous?.source==='list'&&mobile())openMobileBusinessList();
     if(restore&&previous){
       if(el('list'))el('list').scrollTop=previous.scroll;

@@ -95,7 +95,7 @@
   async function openMember(id){
     const p=db().places.find(p=>p.id===id);if(!p)return;
     dismiss();session=null;input().blur();clearSearchMarker();resetScope();
-    state.city=placeCityKey(p)||'all';input().value=p.name;syncClear();
+    state.city=placeCityKey(p)||'all';clearQuery();
     renderCityControls();renderAreaList();renderPopularAreas();renderAll();renderHierarchyNav();
     const selection=selectPlace(p.id,true,false);setDetailExpanded(true);await selection;
   }
@@ -115,7 +115,7 @@
   async function openGoogle(row){
     window.MapUX?.dismissSearch();
     if(external?.place.placeId===row.placeId){dismiss();input().blur();setDetailExpanded(true);return true;}
-    const searchSession=session;session=null;dismiss();input().blur();
+    const searchSession=session;clearQuery();
     closeDetailPanel();clearSearchMarker();resetScope();state.selected=null;
     const entry={place:resultPlace(null,row),loading:true,raw:null,error:false,version:0,rendered:-1};external=entry;
     detailPlaceId='google:'+row.placeId;detailExpanded=true;
@@ -132,7 +132,7 @@
       entry.raw=raw;entry.place=resultPlace(raw,row);entry.loading=false;entry.version++;window.MapSearchTrail?.syncTravel();
       const p=entry.place,registered=findRegisteredMatchForSearch(p);
       if(registered){await openMember(registered.id);return true;}
-      input().value=p.name;syncClear();state.searchCandidate=p;
+      clearQuery();state.searchCandidate=p;
       if(position(p)){
         state.searchMarker=new google.maps.Marker({map:state.map,position:position(p),title:p.name,zIndex:9998});
         state.searchMarker.addListener('click',()=>{if(external===entry){renderDetail();setDetailExpanded(true)}});
@@ -236,7 +236,8 @@
     if(byId('retryMichelin'))byId('retryMichelin').onclick=()=>openMichelin(entry.michelin,entry.back);
     syncDetailPanelLayout();return true;
   }
-  function exitSelection(){dismiss();closeDetailPanel();clearSearchMarker();resetScope();input().value='';syncClear();renderCityControls();renderAll();renderHierarchyNav();if(state.map&&typeof fitSelectedCityView==='function')fitSelectedCityView(state.city);}
+  function clearQuery(){dismiss();session=null;if(input()){input().value='';input().blur();syncClear();}}
+   function exitSelection(){clearQuery();closeDetailPanel();clearSearchMarker();resetScope();renderCityControls();renderAll();renderHierarchyNav();if(state.map&&typeof fitSelectedCityView==='function')fitSelectedCityView(state.city);}
   function travelDestination(row,member=false){
     if(!row)return null;
     if(member||row.source==='member')return db().places.find(p=>p.id===row.id)||null;
@@ -244,7 +245,7 @@
     const pos=position(row)||position(row.position)||{};
     return {name:row.name,address:row.address,placeId:row.placeId,...pos};
   }
-  function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',back:()=>{input().value=original;input().focus();changed();},clear:exitSelection,destination:()=>travelDestination(row)});return row.source==='member'?openMember(row.id):openGoogle(row);}
+  function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',detail:true,back:()=>{input().value=original;input().focus();changed();},clear:exitSelection,destination:()=>travelDestination(row)});return row.source==='member'?openMember(row.id):openGoogle(row);}
   // Explicit search submits can immediately open a unique result. Genuine
   // ambiguity still needs the user to choose the correct branch.
   function directMatch(candidates,q){
@@ -261,7 +262,7 @@
   async function submit(){
     if(composing)return;
     const q=input().value.trim();
-    if(!q){dismiss();session=null;closeDetailPanel();clearSearchMarker();resetScope();renderAll();renderHierarchyNav();return;}
+    if(!q){window.MapSearchTrail?.forget?.();exitSelection();return;}
     if(!byId('placeSearchResults').hidden && active>=0&&rows[active])return select(rows[active]);
     const matches=localMatches(q),exact=matches.filter(p=>text(p.name)===text(q));
     if(exact.length===1)return select(exact[0]);
@@ -320,7 +321,7 @@
       <div class="externalFooter">${entry.error?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">외부 지도에서 장소 확인 ↗</a>`:''}<div id="externalAttributions"></div></div></div>`;
     photos(entry);
     for(const html of raw.html_attributions||[])byId('externalAttributions').append(googlePhotoAttribution(html));
-    byId('detailCloseBtn').onclick=closeDetailPanel;byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
+    byId('detailCloseBtn').onclick=()=>window.MapUX?window.MapUX.closeDetail():exitSelection();byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
     if(byId('registerSearchPlace'))byId('registerSearchPlace').onclick=openSearchResultRegistration;
     if(byId('retryPlaceDetails'))byId('retryPlaceDetails').onclick=()=>{const retry={...p};clearExternal();openGoogle(retry)};
     syncDetailPanelLayout();return true;
@@ -330,7 +331,7 @@
     field.addEventListener('compositionstart',()=>{composing=true;revision++;clearTimeout(timer)});
     field.addEventListener('compositionend',()=>{composing=false;changed()});
     field.addEventListener('input',changed);
-    byId('searchClear')?.addEventListener('click',()=>{field.value='';changed();field.focus();});
+    byId('searchClear')?.addEventListener('click',()=>{window.MapSearchTrail?.exit();clearQuery();changed();field.focus();});
     syncClear();
     field.addEventListener('focus',()=>{window.MapUX?.beginSearch('place');if(field.value.trim())changed()});
     field.addEventListener('keydown',event=>{
@@ -347,5 +348,5 @@
     const resize=()=>{const rect=field.closest('.search').getBoundingClientRect(),viewport=window.visualViewport;byId('placeSearchResults').style.maxHeight=Math.max(100,(viewport?.height||innerHeight)+(viewport?.offsetTop||0)-rect.bottom-12)+'px'};
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);field.addEventListener('focus',resize);resize();
   }
-  window.PlaceSearch={init,submit,openQuery,directMatch,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,exitSelection,travelDestination};
+  window.PlaceSearch={init,submit,openQuery,directMatch,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,clearQuery,exitSelection,travelDestination};
 })();

@@ -63,16 +63,17 @@
    const lat=Number(place?.lat),lng=Number(place?.lng);
    return place?.lat!=null&&place?.lng!=null&&String(place.lat).trim()!==''&&String(place.lng).trim()!==''&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null;
   }
-  function buildLink(place){
-   const addressText=place?.address||place?.name||'';destination=addressText;
-   const anchor=el('openGrabApp');if(!addressText&&!pickupReference&&!currentMode){anchor.removeAttribute('href');return;}
+  function bookingUrl(place={}){
+   const addressText=place?.address||place?.name||'';
    const params=new URLSearchParams({screenType:'BOOKING'}),p=validPoint(place);
    if(p){params.set('dropOffLatitude',String(p.lat));params.set('dropOffLongitude',String(p.lng));}
    if(addressText){params.set('dropOffAddress',addressText);params.set('dropOffKeywords',place.name||addressText);}
    const link=new URL('https://grab.onelink.me/2695613898');
    link.search=new URLSearchParams({pid:'organic_web',af_force_deeplink:'true',af_dp:'grab://open?'+params.toString().replace(/\+/g,'%20')}).toString();
-   anchor.href=link.href;
+   return link.href;
   }
+   function buildLink(place){destination=place?.address||place?.name||'';const anchor=el('openGrabApp');if(!destination&&!pickupReference&&!currentMode){anchor.removeAttribute('href');return;}anchor.href=bookingUrl(place);}
+   function launchFromCurrent(){window.location.assign(bookingUrl());}
   function showDestination(place){
    resetEstimate();locationRevision++;currentMode=false;currentPickup=null;setQuickView(true);pickup.placeholder='현재 위치 (기본)';selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
    destination=place.address||place.name||'';
@@ -105,7 +106,7 @@
    // Grab itself can obtain the pickup GPS. Do not wait for browser permission or a fix before opening the app.
    buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
   }
-  window.GrabRide={openDestination:showDestination,openPickup:showPickup,openFromCurrent};
+  window.GrabRide={openDestination:showDestination,openPickup:showPickup,openFromCurrent,launchFromCurrent,bookingUrl};
   function fmt(value){return value.toLocaleString('ko-KR');}
   function showFare(city,quote){
    result.replaceChildren();result.hidden=false;

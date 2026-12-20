@@ -55,3 +55,9 @@ body.cleanMap .quickBusRow{display:block;width:100%;text-align:left;border:0;bor
 #grabDestinationDialog #grabFareOptions>summary{min-height:36px;display:list-item;cursor:pointer;font-size:13px;font-weight:600;color:#31588a;align-content:center}
 #grabDestinationDialog #grabFareForm{margin-top:8px}
 @media(max-width:360px){#grabDestinationDialog .grabModeActions{grid-template-columns:1fr}}
+
+/* Primary navigation stays left; travel actions are grouped before More. */
+@media(min-width:901px){body.cleanMap #mapBottomNav{justify-content:flex-start!important}body.cleanMap #travelQuickNav{border-left:1px solid #e4e9ef;padding-left:7px}body.cleanMap #mapBottomNav #browseShowList{order:-1}body.cleanMap .content:not(.desktopListCollapsed) #travelQuickStatus{display:none!important}}
+@media(max-width:900px){body.cleanMap #mapBottomNav #browseShowList{grid-column:1;order:-1}body.cleanMap #mapBottomNav #cleanExplore{grid-column:2}}
+body.cleanMap #mapSearchTrail .searchTrailHead #searchTrailToggle{color:#315b94;background:#edf3fc}
+body.cleanMap #mapSearchTrail button[hidden],body.cleanMap #mapSearchTrail .searchTrailActions[hidden]{display:none!important}
