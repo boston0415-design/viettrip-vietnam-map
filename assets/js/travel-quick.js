@@ -80,7 +80,7 @@
   if(mode!=='bus'||!route?.points[index])return;
   window.DestinationLine?.clear();
   if(activeBusRoute!==route.id){activeBusRoute=route.id;activeBus='';renderMarkers();}
-  if(!scroll)revealRouteMap();
+  if(!scroll){cancelAnimationFrame(routeFitFrame);routeFitFrame=0;revealRouteMap();}
   activeBusStop=index;const p=route.points[index],map=state.map;
   if(map){cancelPendingMapWork();map.setCenter({lat:p.lat,lng:p.lng});map.setZoom(16);const rect=byId('businessSide')?.getBoundingClientRect(),mobile=window.innerWidth<=900;if(busView==='list'&&rect?.width&&rect?.height&&(!mobile||byId('businessSide')?.classList.contains('mobileOpen')))map.panBy?.(mobile?0:-Math.round(rect.width/2),mobile?Math.round(rect.height/2):0);}
   renderBusList();updateBusBar();if(scroll)byId('list')?.querySelector('.busRouteStop.is-active')?.scrollIntoView({block:'nearest'});
@@ -196,7 +196,7 @@
    const pin=new google.maps.Marker({map:state.map,position:loc,title:p.name,zIndex:180,optimized:false,icon:{path:google.maps.SymbolPath.CIRCLE,scale:mic?12:11,fillColor:mic?'#b32145':'#356eaa',fillOpacity:1,strokeColor:'#fff',strokeWeight:2},label:{text:mic?'✦':'B',color:'#fff',fontSize:mic?'16px':'12px',fontWeight:'700'}});
    pin.addListener('click',()=>mic?window.MichelinDirectory.showOnMap(p):(openBusList(),focusBus(p,{scroll:true})));pins.push(pin);bounds.extend(loc);
   }
-  if(fit&&(visibleRows.length||routes.length)){cancelPendingMapWork();const bus=mode==='bus',mobile=window.innerWidth<=900,side=byId('businessSide'),rect=side?.getBoundingClientRect();state.map.fitBounds(bounds,{top:bus?125:100,bottom:bus&&busView==='list'&&mobile&&side?.classList.contains('mobileOpen')?Math.round(wrap.clientHeight*.52)+35:65,left:bus&&busView==='list'&&!mobile&&!document.querySelector('.content')?.classList.contains('desktopListCollapsed')?Math.min(420,Math.max(35,(rect?.width||385)+30)):35,right:35});if(!routes.length&&visibleRows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);}
+  if(fit&&(visibleRows.length||routes.length)){cancelPendingMapWork();const bus=mode==='bus',mobile=window.innerWidth<=900,side=byId('businessSide'),rect=side?.getBoundingClientRect();const top=bus?Math.max(125,Math.ceil(bar.getBoundingClientRect().bottom-wrap.getBoundingClientRect().top+28)):100;state.map.fitBounds(bounds,{top,bottom:bus&&busView==='list'&&mobile&&side?.classList.contains('mobileOpen')?Math.round(wrap.clientHeight*.52)+35:65,left:bus&&busView==='list'&&!mobile&&!document.querySelector('.content')?.classList.contains('desktopListCollapsed')?Math.min(420,Math.max(35,(rect?.width||385)+30)):35,right:35});if(!routes.length&&visibleRows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);}
   return true;
  }
  window.TravelQuick={selectMichelin:()=>window.MichelinDirectory?.open(['hcmc','hanoi','danang'].includes(state.city)?state.city:'all'),selectMichelinMap:options=>select('michelin',options),clearMode,resetMode,clearPins,renderSpecial,isSpecial,hasMode:()=>!!mode,isBusMode:()=>mode==='bus',busCount:()=>unnumberedBusRows().length,openBusPlace,routeCount:()=>busRoutes().length,renderBusList,changeCity:city=>{if(!mode||mode==='michelin')return false;select(mode,{city});return true;},activeNavId:()=>def[mode]?.[0],openSpecialList};
