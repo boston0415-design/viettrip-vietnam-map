@@ -650,6 +650,7 @@ function placeRegionLabel(place){
   return area.includes(city)&&city?area:[city,area].filter(Boolean).join(' · ')||'지역 미등록';
 }
 function renderList(){
+  if(window.TravelQuick?.renderBusList?.())return;
   const arr=items({forList:true});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;
   $('#list').innerHTML=arr.length
     ? arr.map(p=>{

@@ -61,3 +61,21 @@ body.cleanMap .quickBusRow{display:block;width:100%;text-align:left;border:0;bor
 @media(max-width:900px){body.cleanMap #mapBottomNav #browseShowList{grid-column:1;order:-1}body.cleanMap #mapBottomNav #cleanExplore{grid-column:2}}
 body.cleanMap #mapSearchTrail .searchTrailHead #searchTrailToggle{color:#315b94;background:#edf3fc}
 body.cleanMap #mapSearchTrail button[hidden],body.cleanMap #mapSearchTrail .searchTrailActions[hidden]{display:none!important}
+
+/* Bus locations use the same docked list and map as venue categories. */
+body.cleanMap #businessSide[data-travel-mode="bus"] :is(.browseListTabs,#compactNearby,#compactFilter,#mobileFilterToggle,#listOptions,.listResetBar,#hiddenPlacesHelp){display:none!important}
+body.cleanMap #businessSide[data-travel-mode="bus"] .browseQuickFilters{grid-template-columns:minmax(0,1fr)!important}
+body.cleanMap #businessSide[data-travel-mode="bus"] .browseQuickFilters label:has(:is([data-browse-filter="category"],[data-browse-filter="rating"],#compactScope)){display:none!important}
+body.cleanMap #businessSide[data-travel-mode="bus"] #list{background:#fff}
+body.cleanMap .quickBusItem{border-bottom:1px solid #e4e9ef;margin:0;padding:0}
+body.cleanMap .quickBusItem.is-active{background:#f0f6fc}
+body.cleanMap .quickBusRow{display:grid!important;grid-template-columns:34px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-height:61px;padding:10px 12px!important;border:0;background:transparent;text-align:left;line-height:1.38}
+body.cleanMap .quickBusRow strong{display:block;font-size:13px;color:#23384b;overflow-wrap:anywhere}
+body.cleanMap .quickBusRow small{display:block;margin-top:4px;font-size:11px;color:#64748b;overflow-wrap:anywhere}
+body.cleanMap .quickBusIcon{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#e6f0fa;color:#28649b;font-weight:700;font-size:15px}
+body.cleanMap .quickBusDetails{padding:0 12px 12px 56px;font-size:12px;color:#334155;line-height:1.6}
+body.cleanMap .quickBusDetails p{margin:0 0 10px}
+body.cleanMap .quickBusActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+body.cleanMap .quickBusActions .btn{min-height:36px;font-size:12px}
+body.cleanMap .quickBusActions a,body.cleanMap .quickBusGuide{font-size:12px;color:#315b94;text-decoration:none}
+body.cleanMap .quickBusGuide{display:block;padding:14px;text-align:center}

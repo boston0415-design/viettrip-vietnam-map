@@ -114,7 +114,8 @@
     const count=items({forList:true}).length;el('browseShowList').innerHTML=`<span class="navLabel">업소<span class="navLongLabel"> 목록 </span></span><span class="navCount">${count}곳</span>`;el('browseShowList').setAttribute('aria-label',`업소 목록 ${count}곳`);
     el('browseConditions').textContent=[state.sub!=='all'?state.sub:'',state.query?`“${state.query}”`:'',state.nearby?'주변 검색':''].filter(Boolean).join(' · ');
     el('browseClear').hidden=state.sub==='all'&&state.ratingFilter==='all'&&(!state.restaurantTag||state.restaurantTag==='all')&&!state.query&&!state.navCategory&&!state.nearby&&state.sort==='newest';
-    if(el('browseListCount'))el('browseListCount').textContent=`${count}곳`;
+    const bus=window.TravelQuick?.isBusMode?.(),sideTitle=side.querySelector('.mobileSideHead strong');if(sideTitle?.firstChild?.nodeType===3)sideTitle.firstChild.nodeValue=bus?'버스·터미널':'업소 목록';
+    if(el('browseListCount'))el('browseListCount').textContent=`${bus?window.TravelQuick.busCount():count}곳`;
   }
   el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=()=>openAll();
   el('browseClear').onclick=()=>{window.NearbyBusinesses?.clear({refresh:false});apply({city:state.city,cat:'all',sub:'all',ratingFilter:'all',benefitFilter:'all',query:'',restaurantTag:'all',sort:'newest'});};
@@ -123,6 +124,7 @@
   quick.addEventListener('change',e=>{
     if(e.target.id==='compactScope'){const value=e.target.value;const personal=['favorites','hidden'].includes(value)?value:'all';apply({...current(),benefitFilter:personal==='all'?value:'all'},{personalView:personal});return;}
     const key=e.target.dataset.browseFilter;if(!key)return;
+    if(key==='city'&&window.TravelQuick?.changeCity?.(e.target.value))return;
     const d=current();if(key==='city')d.city=e.target.value;
     if(key==='category'){d.cat=e.target.value;d.sub='all';d.restaurantTag='all';}
     if(key==='rating')d.ratingFilter=e.target.value;apply(d,{personalView:window.PersonalPlaces?.getView()||'all'});
@@ -144,7 +146,7 @@
   mapFilters.innerHTML='<select id="mapQuickCity" aria-label="지도 지역"></select><select id="mapQuickCategory" aria-label="지도 업종"></select><button type="button" id="mapNearbyButton" aria-controls="mapNearbyMenu" aria-expanded="false">주변</button><div id="mapNearbyMenu" hidden><button type="button" data-nearby-action="nearbyCurrent">내 주변</button><button type="button" data-nearby-action="nearbyStay">숙소 주변</button><button type="button" data-nearby-action="nearbyPick">지도 선택</button><p id="mapNearbyMessage" role="status" hidden></p><button type="button" id="mapNearbyApproximate" hidden></button></div>';
   wrap.append(mapFilters);
   el('mapQuickCity').innerHTML=el('browseCity').innerHTML;el('mapQuickCategory').innerHTML=el('browseCategory').innerHTML;
-  el('mapQuickCity').onchange=()=>apply({...current(),city:el('mapQuickCity').value},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false,keepSpecial:true});
+  el('mapQuickCity').onchange=()=>window.TravelQuick?.changeCity?.(el('mapQuickCity').value)||apply({...current(),city:el('mapQuickCity').value},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false,keepSpecial:true});
   el('mapQuickCategory').onchange=()=>apply({...current(),cat:el('mapQuickCategory').value,sub:'all',restaurantTag:'all'},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false});
   const mapNear=el('mapNearbyButton'),mapMenu=el('mapNearbyMenu');
   function openMapNearby(open){mapMenu.hidden=!open;mapNear.setAttribute('aria-expanded',String(open));}
