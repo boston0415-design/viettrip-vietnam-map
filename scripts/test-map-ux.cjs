@@ -73,10 +73,10 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('.top #adminBtn').count(),0,'operator login does not clutter the header');
   assert.equal(await page.locator('.mapwrap [data-browse-filter]').count(),0,'no permanent filter boxes over the map');
   await page.locator('#quickRestaurant').click();
-   assert.equal(await page.locator('#compactCategory').inputValue(),'restaurant');
+   assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'restaurant');
    assert(await page.locator('#businessSide').isVisible(),'category entry opens list alongside map');
-   await page.locator('#quickHotel').click();assert.equal(await page.locator('#compactCategory').inputValue(),'stay');
-   await page.locator('#browseShowList').click();assert.equal(await page.locator('#compactCategory').inputValue(),'all','main list clears the previous quick category');
+   await page.locator('#quickHotel').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'stay');
+   await page.locator('#browseShowList').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'all','main list clears the previous quick category');
    assert.equal(await page.locator('#list article').count(),24,'main list restores all city businesses');
    assert.equal(await page.locator('#mapBottomNav>button').first().getAttribute('id'),'browseShowList');
    // Native wheel scrolls only the list, even at its compact height.
