@@ -2076,7 +2076,11 @@
       "lng": 106.7034062,
       "phone": "+84 28 3520 2359",
       "locationSource": "https://github.com/abobabo91/michelin-map",
-      "locationCheckedOn": "2026-12-20"
+      "locationCheckedOn": "2026-12-20",
+      "descriptionKo": "파크 하얏트 사이공 호텔 메자닌층의 파인 다이닝 레스토랑. 프랑스와 베트남 요리를 각각 선보이며, 비즈니스 런치와 저녁 식사를 제공합니다.",
+      "website": "https://www.parkhyattsaigonrestaurants.com/square-one",
+      "hoursKo": "점심 11:30–14:30 · 저녁 18:00–22:00",
+      "descriptionSource": "https://www.parkhyattsaigonrestaurants.com/square-one"
     },
     {
       "id": "hcmc-st25-by-koto",

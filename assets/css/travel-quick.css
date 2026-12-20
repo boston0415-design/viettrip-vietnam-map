@@ -80,3 +80,29 @@ body.cleanMap .quickBusActions{display:flex;align-items:center;flex-wrap:wrap;ga
 body.cleanMap .quickBusActions .btn{min-height:36px;font-size:12px}
 body.cleanMap .quickBusActions a,body.cleanMap .quickBusGuide{font-size:12px;color:#315b94;text-decoration:none}
 body.cleanMap .quickBusGuide{display:block;padding:14px;text-align:center}
+
+/* Bus route legend/selector: small, clearly labelled, scroll with the list. */
+body.cleanMap .busRouteSection{padding:12px 12px 10px;border-bottom:1px solid #e3e9ef;background:#fff}
+body.cleanMap .busRouteHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+body.cleanMap .busRouteHeading strong{font-size:14px;line-height:1.4;color:#263a51}
+body.cleanMap .busRouteAll{font-size:11px;font-weight:650;min-height:36px;padding:4px 10px;border:1px solid #d9e2ec;border-radius:8px;background:#f5f8fc;color:#315b94}
+body.cleanMap .busRouteNote{font-size:11px;color:#687789;line-height:1.45;margin:0 0 8px}
+body.cleanMap .busRouteChoice{display:grid!important;grid-template-columns:44px minmax(0,1fr) 13px;align-items:center;gap:9px;text-align:left;width:100%;border:1px solid #e0e6ed;border-radius:9px;background:#fff;margin:5px 0;min-height:53px;padding:7px 9px!important;cursor:pointer}
+body.cleanMap .busRouteChoice.is-active{border-color:var(--route-color);background:color-mix(in srgb,var(--route-color) 6%,white)}
+body.cleanMap .busRouteChoice:focus-visible,body.cleanMap .busRouteStop:focus-visible{outline:2px solid #1d63c1;outline-offset:1px}
+body.cleanMap .busRouteNumber{display:grid;place-items:center;min-height:30px;min-width:36px;padding:2px 3px;border-radius:7px;background:var(--route-color);color:#fff;font:700 14px/1.15 system-ui,sans-serif}
+body.cleanMap .busRouteName{min-width:0}
+body.cleanMap .busRouteName strong{display:block;font-size:12.5px;line-height:1.4;color:#26394c;overflow-wrap:anywhere}
+body.cleanMap .busRouteName small{display:block;margin-top:2px;font-size:11px;color:#63758a;line-height:1.35}
+body.cleanMap .busRouteChoice>span:last-child{font-size:14px;color:var(--route-color)}
+body.cleanMap .busRouteDetail{border-left:2px dotted var(--route-color);margin:6px 0 10px 19px;padding:0 0 4px 9px}
+body.cleanMap .busRouteDirection{font-size:11.5px;font-weight:650;line-height:1.4;color:#495c72;margin:4px 0 5px 5px}
+body.cleanMap .busRouteStop{display:grid!important;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;width:100%;padding:6px 7px!important;min-height:39px;border:0;border-bottom:1px solid #eef1f5;background:#fff;color:#304155;font-size:12px;line-height:1.4;cursor:pointer}
+body.cleanMap .busRouteStop.is-active{background:#edf4ff}
+body.cleanMap .busRouteDot{width:9px;height:9px;border-radius:50%;border:2px solid var(--route-color);background:#fff}
+body.cleanMap .busRouteStop small{font-size:10px;color:#64748b;white-space:nowrap}
+body.cleanMap .busRouteSources{display:flex;flex-wrap:wrap;gap:10px;padding:9px 6px 3px}
+body.cleanMap .busRouteSources a{font-size:11.5px;color:#315b94;text-decoration:underline}
+body.cleanMap .busRouteChecked{display:block;margin:4px 6px 3px;color:#687789;font-size:10px;line-height:1.45}
+body.cleanMap .quickBusLocationTitle{margin:0;padding:10px 12px 5px;font-size:12px;font-weight:700;color:#627487;background:#f8fafc}
+@media(max-width:900px){body.cleanMap .busRouteChoice{min-height:52px}body.cleanMap .busRouteStop{min-height:44px}body.cleanMap .busRouteAll{min-height:40px}}

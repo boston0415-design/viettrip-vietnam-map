@@ -226,6 +226,7 @@
     <div id="detailBody" class="detailBody">${status?`<p class="externalLoad" role="status">${esc(status)}</p>`:''}${entry.error?'<button type="button" id="retryMichelin" class="btn">위치 다시 확인</button>':''}${window.BusinessContacts?.html(p,raw,entry.michelin,!entry.loading)||''}
     ${Number.isFinite(raw.rating)?`<p class="externalMeta"><span>Google 평점 ★ ${raw.rating.toFixed(1)}</span> · <a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">후기 ${Number(raw.user_ratings_total||0).toLocaleString()}개 ↗</a></p>`:''}
     <section id="externalPhotos" class="googlePlacePhotos" aria-label="업소 사진"></section>
+    ${window.MichelinDirectory?.detailInfoHtml(entry.michelin)||''}
 
     <div class="externalFooter"><a href="${esc(p.officialUrl)}" target="_blank" rel="noopener noreferrer">미쉐린 공식 가이드 ↗</a>${entry.error?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">외부 지도에서 위치 확인 ↗</a>`:''}<div id="externalAttributions"></div></div></div>`;
     photos(entry);
@@ -282,7 +283,9 @@
     }catch{if(version===revision)show('검색 연결이 지연됩니다. 잠시 후 검색 버튼을 다시 눌러주세요.');}
   }
   function photos(entry){
-    const slot=byId('externalPhotos');if(!slot || !entry.raw)return;
+    const slot=byId('externalPhotos');if(!slot)return;
+    const curated=window.MichelinDirectory?.detailMedia(entry.michelin);if(curated){slot.replaceChildren(curated);return;}
+    if(!entry.raw)return;
     if(entry.photos){slot.append(entry.photos);return;}
     const grid=document.createElement('div');grid.className='googlePhotoGrid';grid.setAttribute('data-no-sheet-drag','');grid.tabIndex=0;grid.setAttribute('aria-label','업소 사진 · 좌우로 이동');entry.photos=grid;slot.append(grid);
     for(const photo of (entry.raw.photos||[]).slice(0,3)){

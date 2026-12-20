@@ -125,7 +125,7 @@ function render(){
 }
 async function getData(){
  if(data)return data;
- if(!inFlight)inFlight=fetch('./assets/data/michelin-vietnam-2026.json?v=20261220-map-points1').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(v=>{if(!Array.isArray(v.restaurants))throw Error('data');data=v;for(const p of v.restaurants)if(p.memberId)memberIndex.set(String(p.memberId),p);populateCuisines();markRenderedMembers();for(const b of document.querySelectorAll('.micEntryCount'))b.textContent=v.restaurants.length+'곳';return data;}).finally(()=>{inFlight=null});
+ if(!inFlight)inFlight=fetch('./assets/data/michelin-vietnam-2026.json?v=20261220-detailinfo1').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(v=>{if(!Array.isArray(v.restaurants))throw Error('data');data=v;for(const p of v.restaurants)if(p.memberId)memberIndex.set(String(p.memberId),p);populateCuisines();markRenderedMembers();if(typeof state!=='undefined'&&state.selected&&byId('detail')?.classList.contains('show')&&typeof renderDetail==='function'&&officialForMember(db().places.find(p=>p.id===state.selected)||{}))renderDetail();for(const b of document.querySelectorAll('.micEntryCount'))b.textContent=v.restaurants.length+'곳';return data;}).finally(()=>{inFlight=null});
  return inFlight;
 }
 async function open(id='all',{preserve=false}={}){
@@ -179,7 +179,7 @@ function officialForMember(feature){
  if(!p)return null;
  // Existing curated member IDs are branch-specific. A renamed/reused ID must
  // still have the guide's street number and street before inheriting its route.
- const canonical=value=>norm(value).replace(/[^a-z0-9/]+/g,' ').trim();
+ const canonical=value=>norm(value).replace(/[^a-z0-9/]+/g,' ').trim().replace(/\b(?:cong truong|square)\b/g,'').replace(/\s+/g,' ').trim();
  const addr=canonical(feature.address);
  const street=String(p.address||'').split(',').map(canonical).map(v=>v.replace(/\b(street|road|ward|district|floor)\b/g,'').trim()).find(v=>/^\d+[a-z]?(?:\/\d+)?\s+[a-z]/.test(v));
  if(!street)return null;
@@ -189,7 +189,23 @@ function officialForMember(feature){
  const first=actual.findIndex(v=>v===number+suffix||(!suffix&&/^\d+[a-z]$/.test(v)&&v.slice(0,-1)===number));
  return first>=0&&actual.slice(first+1,first+1+words.split(' ').length).join(' ')===words?p:null;
 }
-window.MichelinDirectory={open,badgeHtml,officialForMember,rememberMember,getData,showOnMap};
+function detailMedia(official){
+ if(!official)return null;
+ const good=['venue','food'].some(key=>verifiedPhoto(official.photos?.[key]));
+ if(!good)return null;
+ const section=make('section','micMemberMedia');section.setAttribute('aria-label','미쉐린 사진');
+ section.append(photoStrip(official));return section;
+}
+function detailInfoHtml(official){
+ if(!official)return '';
+ const tier=tierNames[official.tier]||'미쉐린',cuisine=cuisineNames[official.cuisine]||official.cuisine||'';
+ const meta=[tier,cuisine,Number.isInteger(official.cost)?'₫'.repeat(Math.max(0,Math.min(4,official.cost))):''].filter(Boolean).join(' · ');
+ return '<section class="officialPlaceIntro"><p class="officialPlaceMeta">'+esc(meta)+'</p>'+
+ (official.descriptionKo?'<p>'+esc(official.descriptionKo)+'</p>':'')+
+ (official.hoursKo?'<p class="officialPlaceHours"><strong>영업시간</strong> '+esc(official.hoursKo)+'</p>':'')+
+ (official.descriptionSource?'<a href="'+esc(official.descriptionSource)+'" target="_blank" rel="noopener noreferrer">공식 홈페이지 ↗</a>':'<a href="'+esc(official.url)+'" target="_blank" rel="noopener noreferrer">미쉐린 가이드 ↗</a>')+'</section>';
+}
+window.MichelinDirectory={open,badgeHtml,officialForMember,rememberMember,getData,showOnMap,detailMedia,detailInfoHtml};
 addEntries();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addEntries,{once:true});
 // Small static file; no Google Maps or Places requests. Enables verified member badges.

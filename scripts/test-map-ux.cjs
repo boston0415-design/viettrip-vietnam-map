@@ -76,6 +76,12 @@ const server=http.createServer((req,res)=>{
    assert(await page.locator('#businessSide').isVisible(),'bus menu immediately opens its own list');
    assert.equal(await page.locator('#businessSide').getAttribute('data-travel-mode'),'bus');
    assert(await page.locator('#list .quickBusItem').count()>0,'bus locations populate the list');
+   assert.equal(await page.locator('#list .busRouteChoice').count(),2,'Ho Chi Minh airport routes are shown immediately');
+   await page.locator('[data-bus-route="hcmc-109"]').click();
+   assert.equal(await page.locator('[data-bus-route="hcmc-109"]').getAttribute('aria-pressed'),'true');
+   assert(await page.locator('#list .busRouteStop').count()>3,'selecting a route lists reviewed stops');
+   await page.locator('#list .busRouteAll').click();
+   assert.equal(await page.locator('#list .busRouteStop').count(),0,'all-routes returns to overview');
    assert.equal(await page.locator('#list .venueListCard').count(),0,'bus mode does not show unrelated businesses');
    assert.equal(await page.locator('.quickBusDialog[open]').count(),0,'bus list does not require a second modal');
    await page.locator('#quickExchange').click();assert(await page.locator('#businessSide').isVisible(),'exchange opens list directly');

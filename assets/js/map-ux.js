@@ -73,7 +73,7 @@
     const panel=el('detail'),header=panel?.querySelector('.detailHeader');if(!header)return;
     panel.querySelector('.browseNavigation')?.remove();
     const ids=browse.ids.filter(id=>db().places.some(p=>p.id===id)),index=ids.indexOf(state.selected);
-    if(index<0)return;
+    if(index<0||ids.length<2)return;
     const nav=document.createElement('nav');nav.className='browseNavigation';nav.setAttribute('aria-label','업소 이어보기');
     nav.innerHTML=`<button type="button" data-browse-back>← ${browse.source==='nearby'?'주변목록':'업체목록'}</button><span>${index+1} / ${ids.length}</span><button type="button" data-browse-prev ${index===0?'disabled':''} aria-label="이전 업소">이전</button><button type="button" data-browse-next ${index===ids.length-1?'disabled':''} aria-label="다음 업소">다음</button>`;
     const content=panel.querySelector('.detailScroll');if(content)content.prepend(nav);else header.after(nav);

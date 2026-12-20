@@ -116,6 +116,9 @@ function syncGooglePlacePhotos(){
   const key=googlePhotoKey(place);
   if(activeGooglePhotoPanel?.key!==key)clearGooglePlacePhotos();
   if(!holder||document.getElementById('detailBody')?.hidden)return;
+  const official=window.MichelinDirectory?.officialForMember(place);
+  const curated=window.MichelinDirectory?.detailMedia(official);
+  if(curated){clearGooglePlacePhotos();holder.replaceChildren(curated);window.BusinessContacts?.refresh(place,null);return;}
   if(activeGooglePhotoPanel){holder.replaceChildren(activeGooglePhotoPanel.node);if(activeGooglePhotoPanel.contactDone)window.BusinessContacts?.refresh(place,activeGooglePhotoPanel.contactRaw);return;}
   const node=document.createElement('section');node.className='googlePlacePhotos';node.setAttribute('aria-label','Google 지도 업소 사진');
   const header=document.createElement('div');header.className='googlePhotoHeader';
