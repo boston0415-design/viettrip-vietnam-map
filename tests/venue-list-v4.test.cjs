@@ -7,7 +7,7 @@ assert(html.includes('venue-list-v4.css')&&html.includes('venue-list-v4.js'));
 assert(ui.includes('venueListCard')&&ui.includes('data-card-more')&&ui.includes('data-place-reviews'));
 assert(ui.includes('badgeHtml(p.id)')&&ui.includes('benefitInlineBadgeHtml(p)'));
 assert(layout.includes('cleanMichelin')&&layout.includes('nav.insertBefore(mic,materials)')&&layout.includes('nav.append(button)'));
-assert(layout.includes('community.append(node)')&&layout.includes('menuFavorites'));
+assert(layout.includes("['chatQuickPeople','채팅']")&&layout.includes("['chatQuickAi','AI 질문']")&&layout.includes('nav.append(node)')&&layout.includes('discover.append(favorite)')&&layout.includes('menuFavorites'));
 assert(browse.includes("businessStage('full')"));
 assert(css.includes('repeat(7,minmax(0,1fr))')&&css.includes('min-height:44px'));
 const dom=new JSDOM('<div id="list"><article class="venueListCard" data-id="abc"><button class="name">Test place</button><button data-card-more="abc">more</button><button data-personal-action="favorite">favorite</button><button data-personal-action="recommend">recommend</button><button data-personal-action="hide">hide</button></article></div>',{runScripts:'outside-only'});
