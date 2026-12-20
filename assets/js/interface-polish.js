@@ -73,7 +73,19 @@
    return link.href;
   }
    function buildLink(place){destination=place?.address||place?.name||'';const anchor=el('openGrabApp');if(!destination&&!pickupReference&&!currentMode){anchor.removeAttribute('href');return;}anchor.href=bookingUrl(place);}
-   function launchFromCurrent(){window.location.assign(bookingUrl());}
+   function selectedDestination(){
+    const external=window.PlaceSearch?.currentPlace?.();
+    if(external&&(validPoint(external)||external.address||external.name))return external;
+    const id=typeof focusedBusinessId==='function'?focusedBusinessId():typeof state!=='undefined'?state.selected:null;
+    return id&&typeof db==='function'?db().places.find(p=>p.id===id)||null:null;
+   }
+   function bookingUrlForSelection(){return bookingUrl(selectedDestination()||{});}
+   function syncQuickButton(){
+    const button=el('quickGrab');if(!button)return;
+    const place=selectedDestination(),label=place?'현재 위치에서 '+(place.name||place.address)+'까지 그랩':'현재 위치에서 그랩 부르기';
+    button.setAttribute('aria-label',label);button.title=label;
+   }
+   function launchFromCurrent(){window.location.assign(bookingUrlForSelection());}
   function showDestination(place){
    resetEstimate();locationRevision++;currentMode=false;currentPickup=null;setQuickView(true);pickup.placeholder='현재 위치 (기본)';selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
    destination=place.address||place.name||'';
@@ -106,7 +118,7 @@
    // Grab itself can obtain the pickup GPS. Do not wait for browser permission or a fix before opening the app.
    buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
   }
-  window.GrabRide={openDestination:showDestination,openPickup:showPickup,openFromCurrent,launchFromCurrent,bookingUrl};
+  window.GrabRide={openDestination:showDestination,openPickup:showPickup,openFromCurrent,launchFromCurrent,bookingUrl,bookingUrlForSelection,syncQuickButton};
   function fmt(value){return value.toLocaleString('ko-KR');}
   function showFare(city,quote){
    result.replaceChildren();result.hidden=false;

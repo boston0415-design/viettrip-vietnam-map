@@ -2,18 +2,18 @@
 (()=>{
  const byId=id=>document.getElementById(id),nav=byId('mapBottomNav'),wrap=document.querySelector('.mapwrap');
  if(!nav||!wrap)return;
- let mode='',pins=[],data=null,loading=null,fitNext=false,renderedCity='',michelinIds=null,activeBus='';
- const def={exchange:['quickExchange','환전','exchange','all'],restaurant:['quickRestaurant','식당','restaurant','all'],hotel:['quickHotel','호텔','stay','호텔'],bus:['quickBus','버스'],michelin:['cleanMichelin','미쉐린']};
+ let mode='',pins=[],data=null,loading=null,fitNext=false,renderedCity='',michelinIds=null,activeBus='',styledMap=null,styledMode='';
+ const def={exchange:['quickExchange','환전','exchange','all'],restaurant:['quickRestaurant','식당','restaurant','all'],massage:['quickMassage','마사지','spa','all'],hotel:['quickHotel','호텔','stay','호텔'],bus:['quickBus','버스'],michelin:['cleanMichelin','미쉐린']};
  const row=document.createElement('div');row.id='travelQuickNav';row.setAttribute('aria-label','여행 편의 메뉴');
  const bar=document.createElement('div');bar.id='travelQuickStatus';bar.hidden=true;
  const title=document.createElement('strong'),list=document.createElement('button'),clear=document.createElement('button');list.type=clear.type='button';clear.textContent='전체 지도';clear.onclick=()=>clearMode();bar.append(title,list,clear);wrap.append(bar);
- for(const [key,id,label] of [['exchange','quickExchange','환전'],['restaurant','quickRestaurant','식당'],['hotel','quickHotel','호텔'],['grab','quickGrab','그랩'],['bus','quickBus','버스']]){
+ for(const [key,id,label] of [['exchange','quickExchange','환전'],['restaurant','quickRestaurant','식당'],['massage','quickMassage','마사지'],['hotel','quickHotel','호텔'],['grab','quickGrab','그랩'],['bus','quickBus','버스']]){
   const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=()=>key==='grab'?window.GrabRide?.launchFromCurrent():select(key);row.append(b);
  }
- nav.insertBefore(row,byId('mapMenuButton'));
+ nav.insertBefore(row,byId('mapMenuButton'));window.GrabRide?.syncQuickButton?.();
  function signal(){document.dispatchEvent(new Event('travel-quick-change'));}
  function clearPins(){for(const pin of pins)pin.setMap(null);pins=[];}
- function resetMode(){if(mode&&state.map?.setOptions)state.map.setOptions({styles:null});mode='';fitNext=false;renderedCity='';michelinIds=null;activeBus='';byId('businessSide')?.removeAttribute('data-travel-mode');clearPins();bar.hidden=true;signal();}
+ function resetMode(){if(mode&&state.map?.setOptions)state.map.setOptions({styles:null});styledMap=null;styledMode='';mode='';fitNext=false;renderedCity='';michelinIds=null;activeBus='';byId('businessSide')?.removeAttribute('data-travel-mode');clearPins();bar.hidden=true;signal();}
  function clearMode(){resetMode();window.BrowseExperience?.selectCategory('all');}
  function isSpecial(){return mode==='michelin'||mode==='bus';}
  function busRows(){
@@ -67,7 +67,7 @@
  function openBusList(){window.BrowseExperience?.openCurrentList();renderBusList();}
  function openSpecialList(){if(mode==='michelin'){window.MichelinDirectory?.open(state.city,{preserve:true});return true;}if(mode==='bus'){openBusList();return true;}return false;}
  function renderSpecial(){
-  if(mode&&state.map?.setOptions)state.map.setOptions({styles:[{featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',elementType:'labels.icon',stylers:[{visibility:mode==='bus'?'on':'off'}]}]});
+  if(mode&&state.map?.setOptions&&(styledMap!==state.map||styledMode!==mode)){state.map.setOptions({styles:[{featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',elementType:'labels.icon',stylers:[{visibility:mode==='bus'?'on':'off'}]}]});styledMap=state.map;styledMode=mode;}
   if(!isSpecial()){if(mode)title.textContent=def[mode][1]+' '+items().length+'곳';return false;}
   const rows=mode==='michelin'?(data||[]).filter(p=>(state.city==='all'||p.city===state.city)&&(!michelinIds||michelinIds.has(p.id))):busRows();
   title.textContent=mode==='michelin'&&!data?'미쉐린 불러오는 중…':def[mode][1]+' '+rows.length+'곳';

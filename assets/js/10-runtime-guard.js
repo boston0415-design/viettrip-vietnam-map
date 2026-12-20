@@ -120,7 +120,7 @@
   }
 
   async function ensureSharedBusinesses(){
-    if(running)return;
+    if(running||(typeof sharedBootstrapPromise!=='undefined'&&sharedBootstrapPromise))return;
     running=true;
     try{
       const places=await loadPlacesOnly();
@@ -140,7 +140,7 @@
         reviews:reviews.length?reviews:(current.reviews||[])
       });
       saveDb(merged);
-      if(typeof state!=='undefined')state.sharedDbLoading=false;
+      if(typeof state!=='undefined'){state.sharedDbLoading=false;state.sharedDbError=false;}
 
       if(typeof renderCats==='function')renderCats();
       if(typeof renderAll==='function')renderAll();
@@ -164,10 +164,10 @@
   }
 
   window.ensureSharedBusinesses=ensureSharedBusinesses;
-  setTimeout(ensureSharedBusinesses,50);
-  setTimeout(ensureSharedBusinesses,900);
-  setTimeout(ensureSharedBusinesses,2500);
+  const recovery=()=>{if(typeof sharedBootstrapPromise!=='undefined'&&sharedBootstrapPromise)return;if(state.sharedDbError||!db().places.length)ensureSharedBusinesses();};
+  setTimeout(recovery,2500);
+  setTimeout(recovery,10000);
   document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='visible')ensureSharedBusinesses();
+    if(document.visibilityState==='visible')setTimeout(recovery,2500);
   });
 })();

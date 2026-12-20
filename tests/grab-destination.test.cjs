@@ -21,4 +21,12 @@ w.document.querySelector('#grabEnterAddress').click();assert.equal(w.document.qu
 input.value='123 Nguyễn Huệ';input.dispatchEvent(new w.Event('input'));
 assert.equal(new URL(new URL(w.document.querySelector('#openGrabApp').href).searchParams.get('af_dp')).searchParams.get('dropOffAddress'),'123 Nguyễn Huệ');
 const direct=new URL(new URL(w.GrabRide.bookingUrl()).searchParams.get('af_dp'));assert.equal(direct.searchParams.get('screenType'),'BOOKING');assert(!direct.searchParams.has('dropOffAddress'));assert(!direct.searchParams.has('pickUpLatitude'));
+// Bottom shortcut resolves the currently selected map business, not the last dialog.
+const quick=w.document.createElement('button');quick.id='quickGrab';w.document.body.append(quick);
+place.lat=10.77257;w.state={selected:'one'};w.focusedBusinessId=()=>w.state.selected;
+const quickParams=()=>new URL(new URL(w.GrabRide.bookingUrlForSelection()).searchParams.get('af_dp')).searchParams;
+assert.equal(quickParams().get('dropOffLatitude'),'10.77257');assert.equal(quickParams().get('dropOffAddress'),place.address);assert.equal(quickParams().get('dropOffKeywords'),place.name);assert(!quickParams().has('pickUpLatitude'));assert(!quickParams().has('pickUpLongitude'));
+w.GrabRide.syncQuickButton();assert(quick.getAttribute('aria-label').includes(place.name));
+w.state.selected=null;assert(!quickParams().has('dropOffAddress'));w.GrabRide.syncQuickButton();assert.equal(quick.getAttribute('aria-label'),'현재 위치에서 그랩 부르기');
+w.PlaceSearch={currentPlace:()=>({name:'미쉐린 식당',lat:10.77,lng:106.70,address:'123 Nguyễn Huệ'})};assert.equal(quickParams().get('dropOffKeywords'),'미쉐린 식당');assert.equal(quickParams().get('dropOffLongitude'),'106.7');
 dom.window.close();console.log('PASS Grab destination encoding, coordinates, no invented pickup and missing coordinate fallback');

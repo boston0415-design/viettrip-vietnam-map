@@ -1059,7 +1059,7 @@ async function syncSharedDb(){
 let sharedBootstrapPromise=null;
 
 async function bootstrapSharedDb({force=false}={}){
-  if(sharedBootstrapPromise && !force)return sharedBootstrapPromise;
+  if(sharedBootstrapPromise)return sharedBootstrapPromise;
 
   sharedBootstrapPromise=(async ()=>{
     state.sharedDbLoading=true;
@@ -1091,6 +1091,7 @@ async function bootstrapSharedDb({force=false}={}){
     });
 
     saveDb(mergedImmediate);
+    state.sharedDbError=false;
     state.sharedDbLoading=false;
 
     renderAll();
@@ -1122,6 +1123,7 @@ async function bootstrapSharedDb({force=false}={}){
     return remote;
   })().catch(err=>{
     state.sharedDbLoading=false;
+    state.sharedDbError=true;
     console.error('shared DB bootstrap failed',err);
     renderList();
     setDbStatus('공용 DB 연결 오류 · 다시 접속하거나 화면을 새로고침해주세요.');
@@ -1136,7 +1138,16 @@ async function bootstrapSharedDb({force=false}={}){
 
 let state={sharedDbLoading:true,city:'hcmc',navCategory:null,areaType:'all',cat:'all',sub:'all',query:'',sort:'newest',ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',selectedNavItem:null,selected:null,rating:5,newPlaceRating:5,reviewNewFiles:[],reviewExistingPhotos:[],reviewPreviewUrls:[],placeNewFiles:[],placeExistingPhotos:[],placePreviewUrls:[],placePhotoProcessing:false,placeSaveInProgress:false,editPlaceId:null,editMode:null,deviceHash:null,isAdmin:false,map:null,markers:[],premiumCircles:[],premiumPulseTimer:null,golfMarkers:[],poiMarkers:[],areaOverlays:[],selectionOverlays:[],rangeSelectionKey:null,rangeMoveIdleListener:null,rangeMoveAnimationToken:0,areaLabels:[],clickLatLng:null,registerMode:false,hoverInfo:null,clickInfo:null,addressAutocomplete:null,searchMarker:null,searchCandidate:null,addressSearchMarker:null,userMarker:null,userAccuracyCircle:null,userInfo:null,locationWatch:null};
 const $=s=>document.querySelector(s);
+// Render a coherent snapshot instead of parsing and deduplicating the entire
+// local data store once per venue, rating and list control.
+let mapReadSnapshot=null;
+function withMapReadSnapshot(fn){
+  if(mapReadSnapshot)return fn();
+  mapReadSnapshot=db();
+  try{return fn();}finally{mapReadSnapshot=null;}
+}
 function db(){
+  if(mapReadSnapshot)return mapReadSnapshot;
   try{
     const raw=JSON.parse(safeStorageGet(DBKEY)||'{"places":[],"reviews":[]}');
     return typeof dedupeDbData==='function' ? dedupeDbData(raw) : raw;
@@ -1152,6 +1163,7 @@ function saveDb(x){
   const current=safeStorageGet(DBKEY);
   if(current)safeStorageSet(DBKEY+'_backup',current);
   safeStorageSet(DBKEY,json);
+  if(mapReadSnapshot)mapReadSnapshot=x;
   if(typeof document!=='undefined' && typeof document.dispatchEvent==='function' && typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('map-data-saved'));
   return true;
 }

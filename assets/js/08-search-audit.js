@@ -652,13 +652,20 @@ function isMobileMapLayout(){
   return window.matchMedia('(max-width: 900px)').matches;
 }
 
-function refreshMapAfterMobileLayout(){
+let mapResizeFrame=0,mapResizeInstance=null,mapResizeSize='',mapResizeForce=false;
+function refreshMapAfterMobileLayout({force=false}={}){
   if(!state.map)return;
-  const map=state.map;
-  requestAnimationFrame(()=>{
-    if(state.map!==map)return;
-    // Read the camera *after* the layout change. Never replay a stale center
-    // over a newer GPS fix, place selection, search or route.
+  mapResizeForce=mapResizeForce||force;
+  if(mapResizeFrame)return;
+  mapResizeFrame=requestAnimationFrame(()=>{
+    mapResizeFrame=0;
+    const map=state.map,node=$('#map');
+    if(!map||!node)return;
+    const rect=node.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    const size=Math.round(rect.width)+'x'+Math.round(rect.height);
+    if(!mapResizeForce&&mapResizeInstance===map&&mapResizeSize===size)return;
+    mapResizeForce=false;mapResizeInstance=map;mapResizeSize=size;
     const center=map.getCenter?.();
     google.maps.event.trigger(map,'resize');
     if(center)map.setCenter(center);

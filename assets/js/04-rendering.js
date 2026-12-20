@@ -4,11 +4,13 @@ function selectedBusinessLabel(p){
   return {text:String(p.name||'선택 업소').slice(0,80),className:'mapSelectedLabel',color:'#172e2b',fontWeight:'700',fontSize:'13px'};
 }
 function syncFocusedBusinessMarker(){
+  window.GrabRide?.syncQuickButton?.();
   const selected=focusedBusinessId();
+  let places=null;
   for(const marker of state.markers||[]){
     const active=marker._placeId===selected;
     if(marker._focused===active)continue;
-    const place=db().places.find(p=>p.id===marker._placeId);
+    const place=(places||=db().places).find(p=>p.id===marker._placeId);
     if(!place)continue;
     marker.setIcon?.(businessMarkerIcon(place.category,place.subcategory,active));
     marker.setZIndex?.(active?10000:150);
@@ -17,7 +19,7 @@ function syncFocusedBusinessMarker(){
   }
   const bar=$('#focusedMapPlace');
   if(bar){
-    const p=mapFocusOnlyId&&!state.selected?db().places.find(p=>p.id===mapFocusOnlyId):null;
+    const p=mapFocusOnlyId&&!state.selected?(places||=db().places).find(p=>p.id===mapFocusOnlyId):null;
     bar.hidden=!p;
     if(p)bar.querySelector('strong').textContent=p.name||'선택 업소';
   }
@@ -39,39 +41,51 @@ function showFocusedPlaceOnMap(){
   });
   return true;
 }
-function renderMarkers(){
-  state.markers.forEach(m=>m.setMap(null));state.markers=[];
+let businessMarkerCache=new Map(),businessMarkerMap=null;
+function renderMarkers(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderBusinessMarkers):renderBusinessMarkers();}
+function renderBusinessMarkers(){
+  if(businessMarkerMap!==state.map){
+    for(const pin of businessMarkerCache.values())pin.setMap(null);
+    businessMarkerCache.clear();businessMarkerMap=state.map;
+  }
+  const hideBusinessMarkers=()=>{for(const pin of state.markers)pin.setMap(null);state.markers=[];};
   clearPremiumEffects();window.TravelQuick?.clearPins();
-  if(!state.map||document.body.classList.contains('routeNavigating'))return;
-  if(window.TravelQuick?.renderSpecial())return;
-  const visible=items();
-  const points=[...(window.BusinessShare?.includeSelectedPlace(visible)||visible)];
-  const focused=mapFocusOnlyId&&db().places.find(p=>p.id===mapFocusOnlyId);
+  if(!state.map||document.body.classList.contains('routeNavigating')){hideBusinessMarkers();return;}
+  if(window.TravelQuick?.renderSpecial()){hideBusinessMarkers();return;}
+  const visible=items(),points=[...(window.BusinessShare?.includeSelectedPlace(visible)||visible)];
+  const places=db().places,focused=mapFocusOnlyId&&places.find(p=>p.id===mapFocusOnlyId);
   if(focused&&!points.some(p=>p.id===focused.id))points.push(focused);
-  points.forEach(p=>{
-    if(!validMapLocation(p))return;
-    const st=stats(p.id);
-    const m=new google.maps.Marker({
-      map:state.map,
-      position:{lat:Number(p.lat),lng:Number(p.lng)},
-      title:`${p.name}${st.rating==null?'':` · ${st.rating.toFixed(1)}점`}`,
-      zIndex:p.id===focusedBusinessId()?10000:150,
-      optimized:false,
-      icon:businessMarkerIcon(p.category,p.subcategory,p.id===focusedBusinessId()),
-      label:p.id===focusedBusinessId()?selectedBusinessLabel(p):null
-    });
-    bindMapFeatureInfo(m,{...p,type:`${catLabel(p.category)} · ${p.subcategory||''}${st.rating==null?'':` · ${st.rating.toFixed(1)}점`}`},{lat:Number(p.lat),lng:Number(p.lng)},null,{click:false});
-    m.addListener('click',async ()=>{
-      if(window.NearbyBusinesses?.handleMapClick({latLng:{lat:Number(p.lat),lng:Number(p.lng)}}))return;
-      cancelPendingMapWork();
-      await selectPlace(p.id,true,false);
-    });
-    m._placeId=p.id;m._focused=p.id===focusedBusinessId();
-    state.markers.push(m);
-  });
-
-  // Member places keep category colors; ratings remain in lists and information cards.
-  clearPremiumEffects();syncFocusedBusinessMarker();
+  const previous=new Set(state.markers),next=[],selected=focusedBusinessId();
+  for(const p of points){
+    if(!validMapLocation(p))continue;
+    const st=Object.prototype.hasOwnProperty.call(p,'rating')?p:stats(p.id);
+    const title=p.name+(st.rating==null?'':' · '+st.rating.toFixed(1)+'점');
+    const signature=JSON.stringify([p.name,p.category,p.subcategory,p.lat,p.lng,p.address,p.area,p.description,p.memberBenefit,p.benefitText,st.rating]);
+    let m=businessMarkerCache.get(p.id);
+    if(!m||m._markerSignature!==signature){
+      const obsolete=m;
+      m=new google.maps.Marker({
+        map:state.map,position:{lat:Number(p.lat),lng:Number(p.lng)},title,
+        zIndex:p.id===selected?10000:150,optimized:false,
+        icon:businessMarkerIcon(p.category,p.subcategory,p.id===selected),
+        label:p.id===selected?selectedBusinessLabel(p):null
+      });
+      bindMapFeatureInfo(m,{...p,type:catLabel(p.category)+' · '+(p.subcategory||'')+(st.rating==null?'':' · '+st.rating.toFixed(1)+'점')},{lat:Number(p.lat),lng:Number(p.lng)},null,{click:false});
+      m.addListener('click',async ()=>{
+        if(window.NearbyBusinesses?.handleMapClick({latLng:{lat:Number(p.lat),lng:Number(p.lng)}}))return;
+        cancelPendingMapWork();await selectPlace(p.id,true,false);
+      });
+      m._placeId=p.id;m._focused=p.id===selected;m._markerSignature=signature;
+      businessMarkerCache.set(p.id,m);if(obsolete)obsolete.setMap(null);
+    }else if(!previous.has(m)||m.getMap?.()!==state.map)m.setMap(state.map);
+    next.push(m);previous.delete(m);
+  }
+  for(const pin of previous)pin.setMap(null);
+  state.markers=next;
+  // Keep hidden category markers ready for the next tap; evict deleted records.
+  const keep=new Set([...places.map(p=>p.id),...points.map(p=>p.id)]);
+  for(const [id,pin] of businessMarkerCache){if(!keep.has(id)){pin.setMap(null);businessMarkerCache.delete(id);}}
+  syncFocusedBusinessMarker();
 }
 
 async function verifyAdminKey(key){
@@ -559,6 +573,7 @@ function closeDetailPanel(){
 }
 
 function renderDetail(){
+  window.GrabRide?.syncQuickButton?.();
   window.DestinationLine?.sync();
   if(!state.selected && window.PlaceSearch?.renderDetail())return;
   const p=db().places.find(x=>x.id===state.selected);const d=$('#detail');
@@ -630,7 +645,8 @@ function renderDetail(){
   if($('#adminDeleteBtn')) $('#adminDeleteBtn').onclick=()=>adminDeletePlace(p.id);
   if($('#clearDeleteRequestBtn')) $('#clearDeleteRequestBtn').onclick=()=>adminClearDeleteRequest(p.id);
 }
-function renderAll(){renderCats();renderList();renderMarkers();refreshRegisteredCoverage();renderDetail();if(typeof syncMapFilterSummary==='function')syncMapFilterSummary();window.NearbyBusinesses?.sync();window.MapUX?.syncNearby();window.BrowseExperience?.sync();window.MapWeather?.sync();window.RoadConditions?.sync()}
+function renderAll(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderAllContents):renderAllContents();}
+function renderAllContents(){renderCats();renderList();renderMarkers();refreshRegisteredCoverage();renderDetail();if(typeof syncMapFilterSummary==='function')syncMapFilterSummary();window.NearbyBusinesses?.sync();window.MapUX?.syncNearby();window.BrowseExperience?.sync();window.MapWeather?.sync();window.RoadConditions?.sync()}
 async function selectPlace(id,pan=true,showInfo=false){
   window.DestinationLine?.clear();
   window.MapUX?.onSelection(id);

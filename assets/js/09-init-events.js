@@ -272,7 +272,6 @@ function initMap(){
   renderGolfCourses();
   renderPoiMarkers();
   clearSelectionRanges();
-  renderAll();
 
   // 공용 DB는 페이지 시작과 동시에 별도로 불러온다.
   // 지도 초기화가 느린 모바일에서도 저장 업체가 먼저 보이도록 지도와 분리.
@@ -280,16 +279,16 @@ function initMap(){
   renderAll();
   setMapLoadState('ready');
   setTimeout(refreshMapAfterMobileLayout,80);
-  bootstrapSharedDb().catch(()=>{});
   return state.map;
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'){
     bootstrapSharedDb({force:true}).catch(()=>{});
     if(!state.map)loadGoogle({force:true}).catch(()=>{});
-    else refreshMapAfterMobileLayout();
+    else {refreshMapAfterMobileLayout({force:true});renderMarkers();}
   }
 });
+window.addEventListener('pageshow',e=>{if(e.persisted&&state.map){refreshMapAfterMobileLayout({force:true});renderMarkers();}});
 
 document.querySelectorAll('[data-rating-filter]').forEach(btn=>{
   btn.addEventListener('click',async ()=>{

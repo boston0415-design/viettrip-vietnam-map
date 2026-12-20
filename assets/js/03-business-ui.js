@@ -340,7 +340,8 @@ function matchesBusinessQuery(p,query){
   const text=normalize(`${p.name} ${p.area} ${p.address} ${catLabel(p.category)} ${p.subcategory} ${(p.tags||[]).join(' ')}`);
   return window.NameSearch?.matches(p.name,query,text) || normalize(query).split(' ').filter(Boolean).every(token=>text.includes(token));
 }
-function items({ratingFilter=state.ratingFilter,forList=false}={}){
+function items(options={}){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(()=>buildItems(options)):buildItems(options);}
+function buildItems({ratingFilter=state.ratingFilter,forList=false}={}){
   const hiddenView=window.PersonalPlaces?.getView()==='hidden';
   if(hiddenView&&!forList)return [];
   let arr=(hiddenView?db().places:placesForCurrentCity())
@@ -649,7 +650,8 @@ function placeRegionLabel(place){
   const area=String(place.area||'').trim();
   return area.includes(city)&&city?area:[city,area].filter(Boolean).join(' · ')||'지역 미등록';
 }
-function renderList(){
+function renderList(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderListContents):renderListContents();}
+function renderListContents(){
   if(window.TravelQuick?.renderBusList?.())return;
   const arr=items({forList:true});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;
   $('#list').innerHTML=arr.length

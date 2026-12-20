@@ -83,6 +83,9 @@ const server=http.createServer((req,res)=>{
    await page.locator('#quickRestaurant').click();
    assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'restaurant');
    assert(await page.locator('#businessSide').isVisible(),'category entry opens list alongside map');
+   await page.locator('#quickMassage').click();
+   assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'spa','massage shortcut filters spa venues');
+   assert(await page.locator('#businessSide').isVisible(),'massage opens the list directly');
    await page.locator('#quickHotel').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'stay');
    await page.locator('#browseShowList').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'all','main list clears the previous quick category');
    assert.equal(await page.locator('#list article').count(),24,'main list restores all city businesses');
