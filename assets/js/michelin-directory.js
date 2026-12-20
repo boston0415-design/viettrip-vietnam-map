@@ -137,7 +137,30 @@ function addEntries(){
  const map=byId('mapQuickFilters');
  if(map&&!byId('michelinOpenMap')){const b=entry('michelinOpenMap','micMapEntry');const menu=byId('mapNearbyMenu');if(menu)menu.before(b);else map.append(b);}
 }
-window.MichelinDirectory={open,badgeHtml};
+// Registered matches retain the same detail screen and member functions.
+const matchedMembers=new Map();
+function rememberMember(feature,official){
+ if(feature?.id&&feature.category==='restaurant'&&official?.id)matchedMembers.set(String(feature.id),{name:feature.name,address:feature.address,official});
+}
+function officialForMember(feature){
+ if(feature?.category!=='restaurant'||!feature.id)return null;
+ const verified=matchedMembers.get(String(feature.id));
+ if(verified&&verified.name===feature.name&&verified.address===feature.address)return verified.official;
+ const p=memberIndex.get(String(feature.id));
+ if(!p)return null;
+ // Existing curated member IDs are branch-specific. A renamed/reused ID must
+ // still have the guide's street number and street before inheriting its route.
+ const canonical=value=>norm(value).replace(/[^a-z0-9/]+/g,' ').trim();
+ const addr=canonical(feature.address);
+ const street=String(p.address||'').split(',').map(canonical).map(v=>v.replace(/\b(street|road|ward|district|floor)\b/g,'').trim()).find(v=>/^\d+[a-z]?(?:\/\d+)?\s+[a-z]/.test(v));
+ if(!street)return null;
+ const match=street.match(/^(\d+)([a-z]?)(?:\s+)(.+)$/);
+ if(!match)return null;
+ const [,number,suffix,words]=match,actual=addr.split(' ');
+ const first=actual.findIndex(v=>v===number+suffix||(!suffix&&/^\d+[a-z]$/.test(v)&&v.slice(0,-1)===number));
+ return first>=0&&actual.slice(first+1,first+1+words.split(' ').length).join(' ')===words?p:null;
+}
+window.MichelinDirectory={open,badgeHtml,officialForMember,rememberMember};
 addEntries();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addEntries,{once:true});
 // Small static file; no Google Maps or Places requests. Enables verified member badges.

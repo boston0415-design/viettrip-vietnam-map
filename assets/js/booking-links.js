@@ -1252,6 +1252,183 @@ const VERIFIED_POINT_BOOKINGS=Object.freeze([
     "verifiedOn": "2026-10-27"
   }
 ]);
+
+// Michelin venues are separate from member registration. Each curated route is
+// tied to the guide identity/address, not inferred from its name or website.
+// Sources checked 2026-12-20. "phone" is a contact, not an online booking.
+const MICHELIN_BOOKING_ROUTES=Object.freeze([
+  {
+    "id": "hcmc-akuna",
+    "name": "Akuna",
+    "address": "9F, Le Méridien Hotel, 3C Ton Duc Thang Street, Saigon Ward, Ho Chi Minh City, 700000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/akuna",
+    "mode": "online",
+    "url": "https://akunarestaurant.com/reservations-terms/",
+    "source": "https://akunarestaurant.com/reservations-terms/",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hcmc-anan-saigon",
+    "name": "Ănăn Saigon",
+    "address": "89 Ton That Dam Street, Saigon Ward, Ho Chi Minh City, 710000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/anan-saigon",
+    "mode": "inquiry",
+    "url": "https://anansaigon.com/booking/",
+    "source": "https://anansaigon.com/booking/",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hcmc-ciel%C2%A0",
+    "name": "CieL",
+    "address": "50 6/3 Street, An Khanh Ward, Ho Chi Minh City, 713000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/ciel%C2%A0",
+    "mode": "online",
+    "url": "https://cieldining.com/reservations/",
+    "source": "https://cieldining.com/reservations/",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hcmc-coco-dining",
+    "name": "Coco Dining",
+    "address": "143 Nam Ky Khoi Nghia Street, Xuan Hoa Ward, Ho Chi Minh City, 700000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/coco-dining",
+    "mode": "online",
+    "url": "https://cocosgn.com/reservation/",
+    "source": "https://cocosgn.com/reservation/",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hcmc-long-trieu",
+    "name": "Long Trieu",
+    "address": "4F, The Reverie Saigon, Times Square Building, 22-36 Nguyen Hue Boulevard, Saigon Ward, Ho Chi Minh City, 700000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/long-trieu",
+    "mode": "online",
+    "url": "https://www.thereveriesaigondining.com/reservations",
+    "source": "https://www.thereveriesaigondining.com/long-trieu",
+    "note": "Long Trieu를 선택하고 예약하세요.",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hcmc-upstairs",
+    "name": "Upstairs",
+    "address": "36 Nguyen Ba Huan Street, An Khanh Ward, Ho Chi Minh City, 700000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/upstairs",
+    "mode": "phone",
+    "url": "tel:+84859800586",
+    "source": "https://upstairssgn.com/home/en",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hanoi-gia-1202148",
+    "name": "Gia",
+    "address": "61 Van Mieu Street, Quoc Tu Giam Ward, Hanoi, 100000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/gia-1202148",
+    "mode": "online",
+    "url": "https://www.gia-hanoi.com/reservation",
+    "source": "https://www.gia-hanoi.com/reservation",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hanoi-hibana-by-koki",
+    "name": "Hibana by Koki",
+    "address": "B1F, Capella Hanoi, 11 Le Phung Hieu Street, Hoan Kiem Ward, Hanoi, 100000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/hibana-by-koki",
+    "mode": "online",
+    "url": "https://capellahotels.com/en/capella-hanoi/dining/koki",
+    "source": "https://capellahotels.com/en/capella-hanoi/dining/koki",
+    "note": "Reservations에서 Hibana by Koki를 선택하세요.",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hanoi-onvit",
+    "name": "ONVIT",
+    "address": "3F, Grand Plaza Hotel, 117 Tran Duy Hung Street, Yen Hoa Ward, Hanoi, 100000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/onvit",
+    "mode": "phone",
+    "url": "tel:+84971688100",
+    "source": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/onvit",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hanoi-tam-vi",
+    "name": "Tầm Vị",
+    "address": "4B Yen The Street, Ba Dinh Ward, Hanoi, 100000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/tam-vi",
+    "mode": "phone",
+    "url": "tel:+84966323131",
+    "source": "https://guide.michelin.com/ca/en/ha-noi/ha-noi_2974158/restaurant/tam-vi",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "danang-la-maison-1888",
+    "name": "La Maison 1888",
+    "address": "InterContinental Danang Sun Peninsula Resort, Son Tra Ward, Da Nang, 550000, Vietnam",
+    "officialUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/la-maison-1888",
+    "mode": "online",
+    "url": "https://www.danang.intercontinental.com/dining/la-maison-1888/",
+    "source": "https://www.danang.intercontinental.com/dining/la-maison-1888/",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hcmc-banh-xeo-46a",
+    "name": "Bánh Xèo 46A",
+    "address": "46 Dinh Cong Trang Street, Tan Dinh Ward, Ho Chi Minh City, 710776, Vietnam",
+    "officialUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/banh-xeo-46a",
+    "mode": "phone",
+    "url": "tel:+842838241110",
+    "source": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/banh-xeo-46a",
+    "verifiedOn": "2026-12-20"
+  },
+  {
+    "id": "hcmc-%C4%91ong-pho",
+    "name": "Đông Phố",
+    "address": "57 Ho Xuan Huong Street, Xuan Hoa Ward, Ho Chi Minh City, 72407, Vietnam",
+    "officialUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/%C4%91ong-pho",
+    "mode": "phone",
+    "url": "tel:+842839307665",
+    "source": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/%C4%91ong-pho",
+    "verifiedOn": "2026-12-20"
+  }
+]);
+function michelinGuideUrl(value){
+  try{
+    const u=new URL(value);
+    return u.protocol==='https:'&&u.hostname==='guide.michelin.com'&&!u.username&&!u.password&&!u.port&&/\/restaurant\/[^/]+\/?$/.test(u.pathname)?u.href:'';
+  }catch{return ''}
+}
+function michelinPhone(value){
+  const input=String(value||'').trim();
+  if(!/^[+\d\s().-]+$/.test(input))return '';
+  const compact=input.replace(/[\s().-]/g,'');
+  const normalized=/^0\d{8,10}$/.test(compact)?'+84'+compact.slice(1):compact;
+  return /^\+84[1-9]\d{7,10}$/.test(normalized)?'tel:'+normalized:'';
+}
+function michelinBookingRoute(official={},raw={},verifiedPlaceId=''){
+  const guide=michelinGuideUrl(official.url||official.officialUrl);
+  if(!guide)return null;
+  const curated=MICHELIN_BOOKING_ROUTES.find(row=>row.id===official.id&&row.name===official.name&&row.address===official.address&&michelinGuideUrl(row.officialUrl)===guide);
+  if(curated)return curated;
+  // Details must belong to the same Google place that passed the venue/address
+  // check. Do not present an unrelated or unverified number as a booking route.
+  const phone=verifiedPlaceId&&raw.place_id===verifiedPlaceId?michelinPhone(raw.international_phone_number||raw.formatted_phone_number):'';
+  if(phone)return {mode:'phone',url:phone,source:guide};
+  // The official guide supplies contact/reservation information, not a
+  // guaranteed booking. Some walk-in venues do not accept reservations.
+  return {mode:'guide',url:guide,source:guide};
+}
+function michelinBookingLinkHtml(official,raw,verifiedPlaceId){
+  const route=michelinBookingRoute(official,raw,verifiedPlaceId);
+  if(!route)return '';
+  const online=route.mode==='online',phone=route.mode==='phone';
+  const label=online?'예약하기':route.mode==='guide'?'예약 확인':'예약 문의';
+  const note=route.note||(online?'공식 예약 페이지 · 업소의 확정 답변을 확인하세요.':phone?'업소 전화 문의 · 예약 가능 여부를 확인하세요.':route.mode==='guide'?'온라인 예약 미확인 · 미쉐린 공식 가이드에서 연락처 및 예약 가능 여부 확인':'공식 예약 안내 · 업소에 직접 문의하세요.');
+  return `<a class="bookingButton michelinBookingButton" data-booking-mode="${esc(route.mode)}" href="${esc(route.url)}" ${phone?'':'target="_blank" rel="noopener noreferrer"'} aria-label="${esc(official.name)} ${esc(label)}" title="${esc(note)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-12 5 3 3 5-5"/></svg><span>${esc(label)}${phone?'':' ↗'}</span></a>`;
+}
+function michelinMemberBooking(feature){
+  const official=window.MichelinDirectory?.officialForMember(feature);
+  return official?michelinBookingLinkHtml(official):'';
+}
+
 function bookingIdentity(value){return String(value||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase()}
 const BOOKING_CONTACT_TYPES=Object.freeze({
   booking:{label:'예약하기',hosts:['inline.app']},
@@ -1290,7 +1467,7 @@ function verifiedBookingFor(feature={}){
 }
 function bookingLinkHtml(feature){
   const booking=verifiedBookingFor(feature);
-  if(!booking)return '';
+  if(!booking)return michelinMemberBooking(feature);
   if(booking.mode==='inquiry')return `<button type="button" class="bookingButton" data-booking-inquiry="${esc(booking.id)}" aria-haspopup="dialog" aria-controls="bookingInquiryDialog" aria-label="${esc(feature.name)} 예약 문의 방법 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h8M7 14h5"/></svg><span>예약 문의</span></button>`;
   const label=booking.label||'예약하기';
   return `<a class="bookingButton" href="${esc(booking.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(feature.name)} ${esc(label)} · 외부 예약 페이지, 새 창" title="${esc(booking.note)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16m-12 5 3 3 5-5"/></svg><span>${esc(label)} ↗</span></a>`;

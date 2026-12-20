@@ -185,7 +185,7 @@
       entry.place={...place,placeId:match.place_id,...loc};
       entry.loading=false;entry.version++;state.searchCandidate=entry.place;
       const registered=findRegisteredMatchForSearch(entry.place);
-      if(registered){await openMember(registered.id);return;}
+      if(registered){window.MichelinDirectory?.rememberMember(registered,official);await openMember(registered.id);return;}
       state.searchMarker=new google.maps.Marker({map:state.map,position:loc,title:place.name,zIndex:10000,icon:businessMarkerIcon('restaurant','베트남',true),label:selectedBusinessLabel(place),optimized:false});
       state.searchMarker.addListener('click',()=>{if(external===entry){entry.mapOnly=false;entry.version++;renderDetail();setDetailExpanded(true);}});
       cancelPendingMapWork();state.map.setCenter(loc);if((state.map.getZoom?.()||0)<17)state.map.setZoom?.(17);
@@ -211,10 +211,11 @@
     const status=entry.loading?'지도 위치 확인 중…':entry.error?'정확한 위치를 확인하지 못했습니다. 공식 주소 또는 Google 지도에서 확인해 주세요.':'';
     const phone=raw.formatted_phone_number||raw.international_phone_number,dial=String(raw.international_phone_number||phone||'').replace(/[^+0-9]/g,''),website=googlePhotoSafeUrl(raw.website);
     const confirmed=Boolean(position(p));
+    const booking=typeof michelinBookingLinkHtml==='function'?michelinBookingLinkHtml(entry.michelin,raw,p.placeId):'';
     panel.classList.add('show','externalDetail','michelinDetail');document.querySelector('.mapwrap').classList.add('detailOpen');
     panel.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2><span class="detailName">${esc(p.name)}</span></h2><span class="micDetailTier">${esc(p.michelinTier)}${p.michelinGreen?` <span class="micDetailGreen">· 그린 스타</span>`:''} </span></div><button type="button" id="detailMapFocusBtn" class="detailMapFocusBtn" aria-label="선택한 업소 지도에서 크게 보기">지도 크게</button><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
     <div class="detailSummary"><div class="detailSummaryMeta"><span>식당 · ${esc(p.subcategory)}</span></div></div>
-    <div class="detailQuickActions" role="group" aria-label="업소 주요 기능">${confirmed?businessDirectionsLinkHtml(p,true):`<a class="directionsButton" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">길찾기 ↗</a>`}<button type="button" class="grabButton" data-grab-address="${esc(p.address)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>그랩</span></button>${window.BusinessShare?.html(p)||''}<button type="button" id="detailExpandBtn" aria-expanded="false" aria-controls="detailBody">상세보기</button></div>
+    <div class="detailQuickActions${booking?' hasBooking':''}" role="group" aria-label="업소 주요 기능">${confirmed?businessDirectionsLinkHtml(p,true):`<a class="directionsButton" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">길찾기 ↗</a>`}<button type="button" class="grabButton" data-grab-address="${esc(p.address)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>그랩</span></button>${window.BusinessShare?.html(p)||''}${booking}<button type="button" id="detailExpandBtn" aria-expanded="false" aria-controls="detailBody">상세보기</button></div>
     ${businessAddressHtml(p)}
     <div id="detailBody" class="detailBody">${status?`<p class="externalLoad" role="status">${esc(status)}</p>`:''}${entry.error?'<button type="button" id="retryMichelin" class="btn">위치 다시 확인</button>':''}
     ${Number.isFinite(raw.rating)?`<p class="externalMeta"><span>Google 평점 ★ ${raw.rating.toFixed(1)} · 평가 ${Number(raw.user_ratings_total||0).toLocaleString()}개</span></p>`:''}

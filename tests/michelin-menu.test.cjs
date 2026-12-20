@@ -17,6 +17,15 @@ const src=read('assets/js/01-data-storage.js'),render=read('assets/js/03-busines
   assert.match(mapped.categoryHtml,/<optgroup label="음식·카페">/);assert.match(mapped.subHtml,/<optgroup label="동아시아">/);
   w.eval(read('assets/js/michelin-directory.js'));
   await w.MichelinDirectory.open();
+  w.eval(read('assets/js/booking-links.js'));
+  const banh=data.restaurants.find(p=>p.id==='hcmc-banh-xeo-46a');
+  const member={id:banh.memberId,name:'Bánh Xèo 46A (반쎄오)',address:'46A Đinh Công Tráng, Tân Định, Hồ Chí Minh',category:'restaurant'};
+  assert.equal(w.MichelinDirectory.officialForMember(member).id,banh.id);
+  assert(w.bookingLinkHtml(member).includes('tel:+842838241110'));
+  assert.equal(w.bookingLinkHtml({...member,address:'47 Đinh Công Tráng, Hồ Chí Minh'}),'','do not route moved member to stale phone');
+  const matched={...member,id:'new-verified-member'};w.MichelinDirectory.rememberMember(matched,banh);
+  assert(w.bookingLinkHtml(matched).includes('tel:+842838241110'));
+  assert.equal(w.bookingLinkHtml({...matched,address:'Wrong address'}),'');
   assert.equal(d.querySelector('#mapQuickFilters #michelinOpenMap').textContent.includes('189곳'),true);
   assert.equal(d.querySelector('#businessSide > .browseQuickFilters #michelinOpenList').textContent.includes('미쉐린'),true);
   assert.equal(d.querySelector('[data-menu-section="discover"] #michelinOpenMenu')!==null,true);

@@ -87,6 +87,9 @@ body.cleanMap .micMember-green{background:#e2f0e5!important;border-color:#c4ddc9
 /* The Michelin venue detail uses the same header, bottom action rail, and summary as member venues. */
 body.cleanMap #detail.michelinDetail .detailSummary .micMemberBadge{font-size:11px!important;white-space:nowrap!important;background:#fff0f2!important;color:#a91e32!important;border:1px solid #eed0d6!important;line-height:1.5!important;padding:3px 7px!important;border-radius:5px!important}
 body.cleanMap #detail.michelinDetail .detailQuickActions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions.hasBooking{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions.hasBooking .bookingButton{background:#08764e!important;color:#fff!important;border:1px solid #08764e!important;white-space:nowrap!important;font-size:11.5px!important;padding-inline:3px!important}
+body.cleanMap #detail.michelinDetail .detailQuickActions.hasBooking .bookingButton svg{display:none!important}
 body.cleanMap #detail.michelinDetail .detailQuickActions #detailExpandBtn{display:none!important}
 body.cleanMap #detail.michelinDetail .detailQuickActions>:is(a,button){width:100%!important;min-width:0!important;min-height:44px!important;border-radius:9px!important;padding:6px!important;font-size:12px!important}
 body.cleanMap #detail.michelinDetail .detailQuickActions .directionsButton{background:#1d4ed8!important;color:#fff!important}

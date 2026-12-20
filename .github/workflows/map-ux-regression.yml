@@ -95,7 +95,7 @@ jobs:
           paths.push('assets/js/map-account.js','assets/js/map-telemetry.js','assets/js/operator-analytics.js','assets/css/account-dashboard.css','assets/js/community-stats.js','assets/js/02-services-media.js','assets/js/09-init-events.js','assets/js/clean-map-layout.js');
           paths.push('assets/js/place-search.js','assets/js/map-sharing.js','assets/css/menu-compact-v3.css','assets/js/home-screen.js','assets/css/home-screen.css');
           paths.push('assets/js/ai-map-search.js','assets/js/ai-map-answer.js','assets/js/ai-travel-search.js','assets/js/ai-airport-pickup.js','assets/js/interface-polish.js','assets/css/clean-map-layout.css');
-          paths.push('assets/js/place-photos.js','assets/css/place-photos.css');
+          paths.push('assets/js/place-photos.js','assets/css/place-photos.css','assets/js/booking-links.js');
           const expected=new Map(await Promise.all(paths.map(async p=>[p,digest(await fs.readFile(p))])));
           let verified=false;
           await fs.mkdir('test-results',{recursive:true});
