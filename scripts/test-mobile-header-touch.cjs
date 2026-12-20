@@ -29,8 +29,10 @@ const root=path.join(__dirname,'..');
   p=await point('#blank');await page.touchscreen.tap(p.x,p.y);assert.equal(await stage(),'middle','blank area tap reopens');
   p=await point('#filter');await page.touchscreen.tap(p.x,p.y);assert.equal(await page.evaluate(()=>window.filterClicks),1);assert.equal(await stage(),'middle','filter tap stays independent');
   const box=await page.locator('#businessSide').boundingBox();await swipe({x:180,y:Math.round(box.y+box.height-50)},-150);
-  assert.equal(await stage(),'middle','native scrolling does not resize');
+  assert.equal(await stage(),'full','body swipe at the top expands');
+  const card=await page.locator('.card').nth(3).boundingBox();await swipe({x:180,y:Math.round(card.y+card.height/2)},-150);
+  assert.equal(await stage(),'full','native scrolling at full height does not resize');
   assert.ok(await page.locator('#businessSide').evaluate(e=>e.scrollTop>0),'finger swipe actually scrolls the list');
-  console.log('PASS actual Chromium mobile touch: blank header tap, swipe, independent filters, native list scroll');
+  console.log('PASS actual Chromium mobile touch: blank header tap, swipe, independent filters, body expansion and native list scroll');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -164,13 +164,14 @@
     window.MapSearchTrail?.exit();window.MapUX?.dismissSearch();dismiss();session=null;input().blur();
     window.ChatDock?.close();window.DestinationLine?.clear();closeDetailPanel();clearSearchMarker();resetScope();state.selected=null;
     state.city=official.city;input().value='';syncClear();
-    const place={name:official.name,address:official.address,category:'restaurant',subcategory:official.cuisineLabel||official.cuisine||'',area:official.cityLabel||'',michelinId:official.id,michelinTier:official.tierLabel||'',michelinGreen:official.green,description:official.tierLabel||'',officialUrl:official.url};
-    const entry={michelin:official,place,back,loading:true,raw:null,error:false,version:0,rendered:-1};external=entry;
+    const place={name:official.name,address:official.address,category:'restaurant',subcategory:official.cuisineLabel||official.cuisine||'',area:official.cityLabel||'',michelinId:official.id,michelinTier:official.tierLabel||'',michelinGreen:official.green,description:official.tierLabel||'',officialUrl:official.url,lat:official.lat,lng:official.lng};
+    const entry={michelin:official,place,back,loading:!position(place),raw:null,error:false,version:0,rendered:-1};external=entry;
     detailPlaceId='michelin:'+official.id;detailExpanded=true;
     renderCityControls();renderAreaList();renderPopularAreas();renderAll();renderHierarchyNav();
     try{
       if(!state.map)await loadGoogle();
       if(external!==entry)return;
+      if(position(place)){state.searchCandidate=place;state.map.setCenter(position(place));state.map.setZoom?.(17);renderDetail();positionSelectedPlaceInView();}
       const svc=services();if(!svc)throw Error('UNAVAILABLE');
       const city=CITY_DATA[official.city];
       const candidates=await googlePhotoRequest(svc,'findPlaceFromQuery',{
@@ -198,7 +199,7 @@
       }catch{}
     }catch{
       if(external!==entry)return;
-      entry.loading=false;entry.error=true;entry.version++;renderDetail();
+      entry.loading=false;entry.error=!position(entry.place);entry.version++;renderDetail();
     }
   }
   function renderMichelin(entry){
@@ -217,10 +218,10 @@
     <div class="detailSummary"><div class="detailSummaryMeta"><span>식당 · ${esc(p.subcategory)}</span></div></div>
     <div class="detailQuickActions${booking?' hasBooking':''}" role="group" aria-label="업소 주요 기능">${confirmed?businessDirectionsLinkHtml(p,true):`<a class="directionsButton" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">길찾기 ↗</a>`}<button type="button" class="grabButton" data-grab-address="${esc(p.address)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 10 2-5h10l2 5M4 10h16v8H4zM7 18v2m10-2v2M7 13h1m8 0h1"/></svg><span>그랩</span></button>${window.BusinessShare?.html(p)||''}${booking}<button type="button" id="detailExpandBtn" aria-expanded="false" aria-controls="detailBody">상세보기</button></div>
     ${businessAddressHtml(p)}
-    <div id="detailBody" class="detailBody">${status?`<p class="externalLoad" role="status">${esc(status)}</p>`:''}${entry.error?'<button type="button" id="retryMichelin" class="btn">위치 다시 확인</button>':''}
+    <div id="detailBody" class="detailBody">${status?`<p class="externalLoad" role="status">${esc(status)}</p>`:''}${entry.error?'<button type="button" id="retryMichelin" class="btn">위치 다시 확인</button>':''}${window.BusinessContacts?.html(p,raw,entry.michelin,!entry.loading)||''}
     ${Number.isFinite(raw.rating)?`<p class="externalMeta"><span>Google 평점 ★ ${raw.rating.toFixed(1)}</span> · <a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">후기 ${Number(raw.user_ratings_total||0).toLocaleString()}개 ↗</a></p>`:''}
     <section id="externalPhotos" class="googlePlacePhotos" aria-label="업소 사진"></section>
-    <div class="externalInfo">${phone?`<div><strong>전화</strong><a href="tel:${esc(dial)}">${esc(phone)}</a></div>`:''}${website?`<div><strong>웹사이트</strong><a href="${esc(website)}" target="_blank" rel="noopener noreferrer">공식 웹사이트 ↗</a></div>`:''}</div>
+
     <div class="externalFooter"><a href="${esc(p.officialUrl)}" target="_blank" rel="noopener noreferrer">미쉐린 공식 가이드 ↗</a>${entry.error?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">외부 지도에서 위치 확인 ↗</a>`:''}<div id="externalAttributions"></div></div></div>`;
     photos(entry);
     for(const html of raw.html_attributions||[])byId('externalAttributions').append(googlePhotoAttribution(html));
@@ -307,11 +308,9 @@
       <div class="detailQuickActions externalActions"><button type="button" id="detailExpandBtn" aria-controls="detailBody">상세보기</button>${directions}<button type="button" class="grabButton" data-grab-address="${esc(p.address||p.name)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}">그랩</button>${phone?`<a class="externalCall" href="tel:${esc(dial)}">전화</a>`:website?`<a class="externalCall" href="${esc(website)}" target="_blank" rel="noopener noreferrer">웹사이트 ↗</a>`:''}</div>
       <div class="externalRegisterBar">${!entry.loading&&!entry.error&&position(p)?'<button type="button" id="registerSearchPlace" class="btn primary">이 업소 등록</button>':''}</div>
       <div id="detailBody" class="detailBody"><p class="externalLoad" role="status">${entry.loading?'장소 정보를 불러오는 중…':entry.error?'상세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':''}</p>
-      ${entry.error?'<button type="button" id="retryPlaceDetails" class="btn">다시 불러오기</button>':''}
+      ${entry.error?'<button type="button" id="retryPlaceDetails" class="btn">다시 불러오기</button>':''}${window.BusinessContacts?.html(p,raw,null,!entry.loading)||''}
       <section id="externalPhotos" class="googlePlacePhotos" aria-label="장소 사진"></section>
       <div class="externalInfo">${p.address?`<div><strong>주소</strong><p>${esc(p.address)}</p>${copyButtonHtml('주소 복사',p.address)}</div>`:''}
-      ${phone?`<div><strong>전화</strong><a href="tel:${esc(dial)}">${esc(phone)}</a></div>`:''}
-      ${website?`<div><strong>웹사이트</strong><a href="${esc(website)}" target="_blank" rel="noopener noreferrer">공식 웹사이트 ↗</a></div>`:''}
       ${raw.opening_hours?.weekday_text?.length?`<details><summary>영업시간</summary>${raw.opening_hours.weekday_text.map(day=>`<p>${esc(day)}</p>`).join('')}</details>`:''}</div>
       <div class="externalFooter">${entry.error?`<a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">외부 지도에서 장소 확인 ↗</a>`:''}<div id="externalAttributions"></div></div></div>`;
     photos(entry);

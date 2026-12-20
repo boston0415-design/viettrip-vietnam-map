@@ -82,12 +82,12 @@
    if(byId('detail')?.classList.contains('show')&&typeof showFocusedPlaceOnMap==='function'&&showFocusedPlaceOnMap()){updateNav();return;}
    if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();
    if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();
-   window.ListLayout?.setCollapsed(true);updateNav();
+   window.ListLayout?.setCollapsed(true);if(window.TravelQuick?.hasMode())window.TravelQuick.clearMode();updateNav();
  }
  explore.onclick=showMap;brand.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();showMap();}});nav.append(explore);
- const browse=byId('browseShowList');if(browse){browse.addEventListener('click',()=>{exitSearch();window.ChatDock?.close();},{capture:true});nav.append(browse);}
+ const browse=byId('browseShowList');if(browse){browse.addEventListener('click',e=>{exitSearch();window.ChatDock?.close();if(window.TravelQuick?.openSpecialList()){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});nav.append(browse);}
  const materials=document.createElement('button');materials.type='button';materials.id='cleanTravelMaterials';materials.textContent='여행자료';materials.setAttribute('aria-label','여행자료 62개 보기');materials.onclick=()=>window.location.assign('./guide/materials/');nav.append(materials);
- const mic=document.createElement('button');mic.type='button';mic.id='cleanMichelin';mic.textContent='미쉐린';mic.setAttribute('aria-label','미쉐린 맛집 189곳');mic.setAttribute('aria-haspopup','dialog');mic.onclick=()=>window.MichelinDirectory?.open();nav.insertBefore(mic,materials);
+ const mic=document.createElement('button');mic.type='button';mic.id='cleanMichelin';mic.textContent='미쉐린';mic.setAttribute('aria-label','미쉐린 맛집 189곳');mic.onclick=()=>window.TravelQuick?window.TravelQuick.selectMichelin():window.MichelinDirectory?.open();nav.insertBefore(mic,materials);
  const favorite=document.createElement('button');favorite.type='button';favorite.id='menuFavorites';favorite.textContent='즐겨찾기';favorite.onclick=()=>{menu.close();browse?.click();const scope=byId('compactScope');if(scope){scope.value='favorites';scope.dispatchEvent(new Event('change',{bubbles:true}));}};discover.append(favorite);
  for(const [id,label] of [['chatQuickPeople','채팅'],['chatQuickAi','AI 질문']]){const node=byId(id);if(!node)continue;const text=[...node.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=label;node.querySelector('[aria-hidden="true"]')?.remove();node.addEventListener('click',()=>exitSearch(),{capture:true});node.addEventListener('click',()=>{window.DestinationLine?.clear();if(byId('detail')?.classList.contains('show')&&typeof closeDetailPanel==='function')closeDetailPanel();if(typeof closeMobileBusinessList==='function')closeMobileBusinessList();window.ListLayout?.setCollapsed(true);});nav.append(node);}
  const accountEntry=byId('memberLoginEntry');if(accountEntry)account.append(accountEntry);
@@ -107,7 +107,7 @@
    const chat=document.body.classList.contains('chatExpanded');
    const mobile=window.matchMedia?.('(max-width:900px)')?.matches??(window.innerWidth<=900);
    const list=side&&(mobile?side.classList.contains('mobileOpen')||side.dataset.detail==='true':!contentArea?.classList.contains('desktopListCollapsed')||side.dataset.detail==='true');
-   const active=mobile&&window.MobileSheets?.mapView()?'cleanExplore':chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(list?'browseShowList':'cleanExplore');
+   const active=mobile&&window.MobileSheets?.mapView()?'cleanExplore':chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(list?'browseShowList':window.TravelQuick?.activeNavId()||'cleanExplore');
    nav.querySelectorAll('button').forEach(n=>{if(n.id===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
    const titleNode=[...byId('chatToggle')?.childNodes||[]].find(n=>n.nodeType===3);
    if(titleNode)titleNode.textContent=byId('aiTab')?.getAttribute('aria-selected')==='true'?'AI 질문':'회원 채팅';
@@ -117,7 +117,7 @@
  if(contentArea)navObserver.observe(contentArea,{attributes:true,attributeFilter:['class']});
  if(side)navObserver.observe(side,{attributes:true,attributeFilter:['class','data-detail']});
  if(byId('aiTab'))navObserver.observe(byId('aiTab'),{attributes:true,attributeFilter:['aria-selected']});
- window.addEventListener('resize',updateNav);document.addEventListener('mobile-sheet-change',updateNav);updateNav();
+ window.addEventListener('resize',updateNav);document.addEventListener('mobile-sheet-change',updateNav);document.addEventListener('travel-quick-change',updateNav);updateNav();
  // Phones open the map itself; desktop retains simultaneous map and list.
  const initial=()=>{if(!document.getElementById('sharedAIData')&&!new URLSearchParams(window.location.search).has('place')){if(window.matchMedia('(max-width:900px)').matches)showMap();else browse?.click();}updateNav();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initial,{once:true});else initial();

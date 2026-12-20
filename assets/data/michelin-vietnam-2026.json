@@ -26,7 +26,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/akuna",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7798895,
+      "lng": 106.7074227,
+      "phone": "+84 91 173 58 00",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-anan-saigon",
@@ -51,7 +56,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/anan-saigon",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7719227,
+      "lng": 106.7028706,
+      "phone": "+84 90 479 29 20",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-ciel%C2%A0",
@@ -76,7 +86,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/ciel%C2%A0",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.805146,
+      "lng": 106.7341963,
+      "phone": "+84 90 360 05 05",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-coco-dining",
@@ -101,7 +116,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/coco-dining",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7808709,
+      "lng": 106.6932479,
+      "phone": "+84 96 973 06 60",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-long-trieu",
@@ -126,7 +146,12 @@
           "sourceUrl": "https://epicurevietnam.com/whats-on/vietnam-3/long-trieu-br-imperial-cantonese-heritage-refined-for-the-present",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7739539,
+      "lng": 106.7047515,
+      "phone": "+84 28 3823 6688",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-upstairs",
@@ -151,7 +176,12 @@
           "sourceUrl": "https://upstairssgn.com/home/en",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.8044888,
+      "lng": 106.7291323,
+      "phone": "+84 859 800 586",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-banh-canh-cua-ba-ba",
@@ -176,7 +206,12 @@
           "sourceUrl": "https://thanhnien.vn/loi-moi-nuoc-khien-shipper-mat-long-ngay-nang-nong-185240428220517961.htm",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7551971,
+      "lng": 106.684595,
+      "phone": "+84 90 299 49 46",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-banh-cuon-tay-ho-127",
@@ -201,7 +236,12 @@
           "sourceUrl": "https://phunumoi.net.vn/banh-cuon-tay-ho-nua-the-ky-mot-huong-vi-d193897.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7908015,
+      "lng": 106.6969749,
+      "phone": "+84 28 3820 0584",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-banh-xeo-46a",
@@ -227,7 +267,12 @@
           "sourceUrl": "https://vinwonders.com/en/wonderpedia/news/restaurants-in-district-1-saigon/",
           "kind": "Exterior"
         }
-      }
+      },
+      "lat": 10.7895934,
+      "lng": 106.6913619,
+      "phone": "+84 28 3824 1110",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bep-me-in-le-thanh-ton",
@@ -253,7 +298,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bep-me-in-le-thanh-ton",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7739937,
+      "lng": 106.6982066,
+      "phone": "+84 28 2211 1119",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bo-kho-ganh",
@@ -278,7 +328,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bo-kho-ganh",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.761215,
+      "lng": 106.669885,
+      "phone": "+84 772 727 177",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bun-bo-hue-14b",
@@ -303,7 +358,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/article/dining-out/behind-the-bib-bun-bo-hue-14b",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.759416,
+      "lng": 106.69741,
+      "phone": "+84 96 393 30 81",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bun-rieu-yen",
@@ -328,7 +388,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bun-rieu-yen",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7917087,
+      "lng": 106.6640324,
+      "phone": "+84 93 727 32 17",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-chay-garden",
@@ -353,7 +418,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/chay-garden",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.778071,
+      "lng": 106.6909017,
+      "phone": "+84 898 855 667",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-chi-mo",
@@ -378,7 +448,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/chi-mo",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.77154,
+      "lng": 106.6937315,
+      "phone": "+84 786 331 413",
+      "locationSource": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/chi-mo",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-com-tam-ba-ghien",
@@ -403,7 +478,12 @@
           "sourceUrl": "https://vespaagogo.com/blog/post/food-beverages/what-is-vietnamese-broken-rice-history-best-spots-in-saigon",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.79444,
+      "lng": 106.66935,
+      "phone": "+84 28 3846 1073",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-cuc-gach-quan",
@@ -428,7 +508,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/cuc-gach-quan",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7930299,
+      "lng": 106.6892557,
+      "phone": "+84 28 3848 0144",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-hong-phat-district-3",
@@ -453,7 +538,12 @@
           "sourceUrl": "https://checkinvietnam.vtc.vn/nha-hang/cac-quan-an-duoc-michelin-vinh-danh-mon-ngon-gia-re/EC4690F2-E97E-4809-9761-17385B8F69CB",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.770509,
+      "lng": 106.684843,
+      "phone": "+84 28 3839 0187",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-hum-garden",
@@ -478,7 +568,12 @@
           "sourceUrl": "https://guide.michelin.com/ph/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hum-garden",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.8042053,
+      "lng": 106.744484,
+      "phone": "+84 899 189 229",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-la-lola",
@@ -503,7 +598,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/la-lola",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.77448,
+      "lng": 106.697626,
+      "phone": "+84 98 735 00 06",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-man-moi-thu-duc-city",
@@ -528,7 +628,12 @@
           "sourceUrl": "https://manmoi.vn/en/homepage/",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.804463,
+      "lng": 106.743993,
+      "phone": "+84 899 189 218",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-nha-tu",
@@ -553,7 +658,12 @@
           "sourceUrl": "https://kenh14.vn/cam-500-nghin-dong-an-com-nha-tu-duoc-michelin-de-xuat-215240921090740117.chn",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7753712,
+      "lng": 106.6898829,
+      "phone": "+84 28 3930 5069",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-chao",
@@ -578,7 +688,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-chao",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.792919,
+      "lng": 106.7102507,
+      "phone": "+84 90 270 12 08",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-hoang",
@@ -603,7 +718,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ho-chi-minh/restaurants",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.765992,
+      "lng": 106.667711,
+      "phone": "+84 28 3927 1390",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-huong-binh",
@@ -628,7 +748,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-huong-binh",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7871,
+      "lng": 106.69103,
+      "phone": "+84 788 897 777",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-le-district-5",
@@ -653,7 +778,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-le-district-5",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.75529,
+      "lng": 106.67351,
+      "phone": "+84 90 813 01 00",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-mien-ga-ky-%C4%91ong",
@@ -678,7 +808,12 @@
           "sourceUrl": "https://cafef.vn/chu-tiem-mien-ga-ky-dong-vua-duoc-vinh-danh-michelin-thang-thung-tu-choi-ve-loi-don-gop-phan-giup-tiem-tro-thanh-top-1-noi-ban-mien-ga-nhieu-nhat-tphcm-188230626110515182.chn",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7839019,
+      "lng": 106.6820208,
+      "phone": "+84 28 3843 5630",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-minh",
@@ -703,7 +838,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-minh",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.774904,
+      "lng": 106.7002701,
+      "phone": "+84 28 3822 0345",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-phuong",
@@ -728,7 +868,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-phuong",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.791939,
+      "lng": 106.704478,
+      "phone": "+84 28 3910 2422",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-sol-kitchen-bar",
@@ -753,7 +898,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/sol-kitchen-bar",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7742548,
+      "lng": 106.6975079,
+      "phone": "+84 799 991 811",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-tiem-com-tho-chuyen-ky",
@@ -778,7 +928,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/tiem-com-tho-chuyen-ky",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7716032,
+      "lng": 106.7030242,
+      "phone": "+84 28 3829 0150",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-an-s-saigon",
@@ -803,7 +958,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/an-s-saigon",
           "kind": "Dessert"
         }
-      }
+      },
+      "lat": 10.8061063,
+      "lng": 106.732415,
+      "phone": "+84 90 135 13 31",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-apero-1246001",
@@ -828,7 +988,12 @@
           "sourceUrl": "https://guide.michelin.com/au/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/apero-1246001",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.8032667,
+      "lng": 106.7372114,
+      "phone": "+84 90 632 40 45",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-ba-co-loc-coc",
@@ -853,7 +1018,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/ba-co-loc-coc",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7835112,
+      "lng": 106.6962398,
+      "phone": "+84 90 928 27 29",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-beo-oi",
@@ -878,7 +1048,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/beo-oi",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.785178,
+      "lng": 106.700997,
+      "phone": "+84 91 120 87 61",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bep-nguoi-hoi-an",
@@ -903,7 +1078,12 @@
           "sourceUrl": "https://guide.michelin.com/sg/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bep-nguoi-hoi-an",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7885475,
+      "lng": 106.68881,
+      "phone": "+84 785 507 676",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bom-1205510",
@@ -928,7 +1108,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/bom-1205510",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.770666,
+      "lng": 106.69366,
+      "phone": "+84 823 999 980",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bun-bo-hue-co-nhu",
@@ -953,7 +1138,12 @@
           "sourceUrl": "https://cafef.vn/quan-bun-bo-mo-noi-o-sai-gon-sau-khi-duoc-michelin-goi-ten-khach-hang-phai-xep-hang-doi-den-luot-nguoi-nuoc-ngoai-cung-to-mo-ghe-an-thu-188240705112142478.chn",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.772525,
+      "lng": 106.68554,
+      "phone": "+84 93 793 78 18",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-bun-thit-nuong-hoang-van",
@@ -978,7 +1168,12 @@
           "sourceUrl": "https://kenh14.vn/bi-mat-dang-sau-to-bun-thit-nuong-binh-dan-niu-chan-bao-the-he-nguoi-sai-gon-xung-danh-quan-dinh-chuyen-hay-215241213214704306.chn",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7851694,
+      "lng": 106.6623288,
+      "phone": "+84 708 688 445",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-co-lieng",
@@ -1003,7 +1198,12 @@
           "sourceUrl": "https://kenh14.vn/ghe-quan-bo-la-lot-duoc-michelin-de-xuat-khach-nuoc-ngoai-san-lung-20230628175102919.chn",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7735478,
+      "lng": 106.6871417,
+      "phone": "+84 90 378 94 87",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-du-yen",
@@ -1028,7 +1228,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/du-yen",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.77653,
+      "lng": 106.70098,
+      "phone": "+84 94 102 15 14",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-%C4%91ong-pho",
@@ -1054,7 +1259,12 @@
           "sourceUrl": "https://danhsach.vn/ho-chi-minh/dia-diem-uy-tin/nha-hang-dong-pho-so-57-ho-xuan-huong-quan-3-ho-chi-minh-313430343264.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7764018,
+      "lng": 106.6874161,
+      "phone": "+84 28 3930 7665",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-elgin",
@@ -1079,7 +1289,12 @@
           "sourceUrl": "https://www.elginsgn.com/press",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.784774,
+      "lng": 106.69932,
+      "phone": "+84 28 3535 2957",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-esta",
@@ -1104,7 +1319,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/esta",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7788866,
+      "lng": 106.7051521,
+      "phone": "+84 886 623 782",
+      "locationSource": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/esta",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-fashionista-cafe",
@@ -1129,7 +1349,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/fashionista-cafe?millesime=um3g85",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 10.7856249,
+      "lng": 106.6969767,
+      "phone": "+84 96 540 14 88",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-hoa-tuc",
@@ -1154,7 +1379,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hoa-tuc",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.77852,
+      "lng": 106.70362,
+      "phone": "+84 28 3825 1676",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-hoi-an-sense",
@@ -1179,7 +1409,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/hoi-an-sense",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7904505,
+      "lng": 106.6988349,
+      "phone": "+84 28 3823 7694",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-kobe-bistro",
@@ -1204,7 +1439,12 @@
           "sourceUrl": "https://www.hcm-cityguide.com/c/restaurants/s/vietnamese-cuisine/p/kobe-bistro-by-chef-david-thai",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.782601,
+      "lng": 106.705549,
+      "phone": "+84 28 3622 4999",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-la-fontaine-1210950",
@@ -1229,7 +1469,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/la-fontaine-1210950",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.81505,
+      "lng": 106.72718,
+      "phone": "+84 28 3535 5487",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-la-villa-1201811",
@@ -1254,7 +1499,12 @@
           "sourceUrl": "https://www.travelerluxe.com/article/desc/170000532",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.804002,
+      "lng": 106.7324648,
+      "phone": "+84 28 3898 2082",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-little-bear-1212889",
@@ -1279,7 +1529,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/little-bear-1212889",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.804291,
+      "lng": 106.729192,
+      "phone": "+84 862 512 086",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-lune-1212919",
@@ -1304,7 +1559,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/lune-1212919",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.779904,
+      "lng": 106.704168,
+      "phone": "+84 28 7777 2022",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-lua-1206633",
@@ -1329,7 +1589,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/lua-1206633",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.8051347,
+      "lng": 106.7466608,
+      "phone": "+84 93 222 93 42",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-madame-lam",
@@ -1354,7 +1619,12 @@
           "sourceUrl": "https://pasgo.vn/nha-hang/madame-lam-tran-ngoc-dien-4773",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.8031685,
+      "lng": 106.7398833,
+      "phone": "+84 703 226 262",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-mia-dining",
@@ -1379,7 +1649,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/mia-dining?millesime=df548b",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7885676,
+      "lng": 106.7022256,
+      "phone": "+84 90 138 96 68",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-nen-light",
@@ -1404,7 +1679,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/nen-light",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.762612,
+      "lng": 106.6883681,
+      "phone": "+84 898 990 806",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-nephele",
@@ -1429,7 +1709,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/nephele",
           "kind": "Dessert"
         }
-      }
+      },
+      "lat": 10.7960763,
+      "lng": 106.7054136,
+      "phone": "+84 93 701 25 12",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-nom",
@@ -1454,7 +1739,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/nom?millesime=65gpb9",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.79408,
+      "lng": 106.689601,
+      "phone": "+84 375 302 053",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-okra-foodbar",
@@ -1479,7 +1769,12 @@
           "sourceUrl": "https://www.okra.asia/",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.8045996,
+      "lng": 106.7318394,
+      "phone": "+84 90 260 42 09",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-oc-%C4%91ao",
@@ -1504,7 +1799,12 @@
           "sourceUrl": "https://guide.michelin.com/sg/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/oc-%C4%91ao",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.76523,
+      "lng": 106.68463,
+      "phone": "+84 90 943 70 33",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-oc-oanh",
@@ -1529,7 +1829,12 @@
           "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/quan-an-binh-dan-tai-tp-ho-chi-minh-duoc-michelin-goi-ten-nam-2024-1574780",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.760723,
+      "lng": 106.703309,
+      "phone": "+84 93 791 61 59",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-bo-phu-gia",
@@ -1554,7 +1859,12 @@
           "sourceUrl": "https://guide.michelin.com/au/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-bo-phu-gia",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.786433,
+      "lng": 106.684542,
+      "phone": "+84 94 284 82 68",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-hung",
@@ -1579,7 +1889,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/pho-hung?millesime=um3g85",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7650032,
+      "lng": 106.6876257,
+      "phone": "+84 28 3838 5089",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-pho-viet-nam-district-1",
@@ -1605,7 +1920,12 @@
           "sourceUrl": "https://tuoitre.vn/quan-pho-viet-nam-o-quan-1-tiep-tuc-duoc-michelin-goi-ten-20240628183506245.htm",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.771283,
+      "lng": 106.696128,
+      "phone": "+84 90 268 22 14",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-quan-an-ngu-binh",
@@ -1630,7 +1950,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/quan-an-ngu-binh",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7923954,
+      "lng": 106.682037,
+      "phone": "+84 28 3844 7230",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-quince-eatery",
@@ -1655,7 +1980,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/quince-eatery",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7661947,
+      "lng": 106.6992335,
+      "phone": "+84 28 3821 8661",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-rice-field",
@@ -1680,7 +2010,12 @@
           "sourceUrl": "https://kinhtemoitruong.vn/rice-field-noi-gui-tron-tinh-hoa-am-thuc-viet-den-voi-thuc-khach-78153.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7723695,
+      "lng": 106.7036408,
+      "phone": "+84 90 693 86 36",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-sono",
@@ -1705,7 +2040,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/sono",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.8104884,
+      "lng": 106.7319743,
+      "phone": "+84 96 703 72 15",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-square-one",
@@ -1731,7 +2071,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/square-one",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7775862,
+      "lng": 106.7034062,
+      "phone": "+84 28 3520 2359",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-st25-by-koto",
@@ -1756,7 +2101,12 @@
           "sourceUrl": "https://guide.michelin.com/sg/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/st25-by-koto",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7844289,
+      "lng": 106.7026459,
+      "phone": "+84 28 3824 1555",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-stoker-district-1",
@@ -1781,7 +2131,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/stoker-district-1",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7754922,
+      "lng": 106.7047851,
+      "phone": "+84 90 729 27 25",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-tales-by-chapter",
@@ -1806,7 +2161,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/tales-by-chapter",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7890929,
+      "lng": 106.6969337,
+      "phone": "+84 368 150 125",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-the-albion-by-kirk-westaway",
@@ -1831,7 +2191,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/the-albion-by-kirk-westaway",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7824166,
+      "lng": 106.6973055,
+      "phone": "+84 28 3989 8888",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-the-monkey-gallery-dining",
@@ -1856,7 +2221,12 @@
           "sourceUrl": "https://vietcetera.com/vn/the-monkey-gallery-phong-trien-lam-duong-dai-lam-moi-quan-diem-dung-bua-cua-nguoi-viet",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.774419,
+      "lng": 106.70401,
+      "phone": "+84 793 991 992",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-thuy-94-cu",
@@ -1881,7 +2251,12 @@
           "sourceUrl": "https://www.foody.vn/ho-chi-minh/mien-cua-94",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.790191,
+      "lng": 106.69786,
+      "phone": "+84 28 3910 1062",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-truffle",
@@ -1906,7 +2281,12 @@
           "sourceUrl": "https://mytour.vn/en/blog/bai-viet/discover-the-top-7-most-renowned-5-star-european-restaurants-in-ho-chi-minh-city.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7949667,
+      "lng": 106.7218347,
+      "phone": "+84 98 878 33 53",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-vietnam-house",
@@ -1931,7 +2311,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ho-chi-minh/ho-chi-minh_2978179/restaurant/vietnam-house",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 10.7748944,
+      "lng": 106.7041683,
+      "phone": "+84 28 3822 2226",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hcmc-xoi-ga-number-one",
@@ -1956,7 +2341,12 @@
           "sourceUrl": "https://soha.vn/an-thu-tiem-xoi-kieu-bac-me-truyen-con-noi-giua-trung-tam-sai-gon-hang-chuc-nam-la-dia-chi-phai-den-voi-du-khach-nuoc-ngoai-chu-tiem-bat-mi-ve-cai-ten-doc-la-198240712112554989.htm",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 10.7737678,
+      "lng": 106.6992828,
+      "phone": "+84 90 826 57 67",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-gia-1202148",
@@ -1981,7 +2371,12 @@
           "sourceUrl": "https://autourasia.it/i-10-migliori-ristoranti-vietnamiti-ad-hanoi.htm",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 21.0274223,
+      "lng": 105.8359626,
+      "phone": "+84 896 682 996",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-hibana-by-koki",
@@ -2006,7 +2401,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/hibana-by-koki",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0258394,
+      "lng": 105.8565699,
+      "phone": "+84 24 3987 8888",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-onvit",
@@ -2031,7 +2431,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/onvit",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0074302,
+      "lng": 105.7968181,
+      "phone": "+84 97 168 81 00",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-tam-vi",
@@ -2056,7 +2461,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/tam-vi",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0290282,
+      "lng": 105.8394747,
+      "phone": "+84 96 632 31 31",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-1946-cua-bac",
@@ -2081,7 +2491,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/1946-cua-bac",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0428477,
+      "lng": 105.8429558,
+      "phone": "+84 24 6296 1946",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-banh-cuon-gia-truyen-thanh-van-hang-ga-street",
@@ -2106,7 +2521,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/banh-cuon-gia-truyen-thanh-van-hang-ga-street",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0361631,
+      "lng": 105.8470061,
+      "phone": "+84 24 3828 0108",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-bun-cha-chan",
@@ -2131,7 +2551,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/bun-cha-chan",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.010189,
+      "lng": 105.850778,
+      "phone": "+84 98 858 00 59",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-bun-cha-ta-nguyen-huu-huan-street",
@@ -2156,7 +2581,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/bun-cha-ta-nguyen-huu-huan-street",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0343385,
+      "lng": 105.8545007,
+      "phone": "+84 96 684 83 89",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-cha-ca-thang-long",
@@ -2181,7 +2611,12 @@
           "sourceUrl": "https://guide.michelin.com/ca/en/ha-noi/ha-noi_2974158/restaurant/cha-ca-thang-long",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0330434,
+      "lng": 105.8461533,
+      "phone": "+84 24 3828 6007",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-chao-ban",
@@ -2206,7 +2641,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/chao-ban",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0679,
+      "lng": 105.82236,
+      "phone": "+84 24 3633 3435",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-ha-thanh-mansion",
@@ -2231,7 +2671,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/ha-thanh-mansion",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.021938,
+      "lng": 105.8489796,
+      "phone": "+84 94 639 85 58",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-habakuk",
@@ -2256,7 +2701,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/habakuk",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0203594,
+      "lng": 105.8575655,
+      "phone": "+84 389 682 892",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-luk-lak",
@@ -2281,7 +2731,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/luk-lak",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.022512,
+      "lng": 105.857567,
+      "phone": "+84 94 314 36 86",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-mammom",
@@ -2306,7 +2761,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/mammom",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0399726,
+      "lng": 105.8449141,
+      "phone": "+84 843 886 288",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-mien-luon-chan-cam-hoan-kiem",
@@ -2331,7 +2791,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/mien-luon-chan-cam-hoan-kiem",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0305622,
+      "lng": 105.8487874,
+      "phone": "+84 869 484 841",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-mien-luon-%C4%90ong-thinh",
@@ -2356,7 +2821,12 @@
           "sourceUrl": "https://teavanilla.com/80804.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0320059,
+      "lng": 105.8468122,
+      "phone": "+84 98 662 55 55",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-mr-bay-mien-tay",
@@ -2381,7 +2851,12 @@
           "sourceUrl": "https://www.momo.vn/page/9808063",
           "kind": "Exterior"
         }
-      }
+      },
+      "lat": 21.032104,
+      "lng": 105.846885,
+      "phone": "+84 786 768 075",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-10-ly-quoc-su",
@@ -2406,7 +2881,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/pho-10-ly-quoc-su",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0305286,
+      "lng": 105.8488224,
+      "phone": "+84 24 3825 7338",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-ga-nguyet",
@@ -2431,7 +2911,12 @@
           "sourceUrl": "https://guide.michelin.com/en/best-of/where-to-get-the-best-pho-in-hanoi",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0302867,
+      "lng": 105.8476474,
+      "phone": "+84 91 910 61 92",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-gia-truyen",
@@ -2456,7 +2941,11 @@
           "sourceUrl": "https://www.tubudd.com/blog/best-pho-in-hanoi-old-quarter",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0336032,
+      "lng": 105.8461911,
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-ha-hang-hom",
@@ -2481,7 +2970,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/pho-ha-hang-hom",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.03174,
+      "lng": 105.84893,
+      "phone": "+84 97 223 59 68",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-khoi-hoi",
@@ -2506,7 +3000,12 @@
           "sourceUrl": "https://www.vietnamairlines.com/tw/zh-tw/plan-book/travel/travel-guide/pho-ha-noi",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.035698,
+      "lng": 105.8459795,
+      "phone": "+84 24 3923 1561",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-the-east",
@@ -2531,7 +3030,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/the-east",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0295152,
+      "lng": 105.8439139,
+      "phone": "+84 96 373 37 97",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-tuyet-bun-cha-34",
@@ -2556,7 +3060,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/tuyet-bun-cha-34",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0416366,
+      "lng": 105.8472363,
+      "phone": "+84 24 3927 0879",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-uu-%C4%91am",
@@ -2581,7 +3090,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/uu-%C4%91am",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.018924,
+      "lng": 105.8481131,
+      "phone": "+84 98 134 98 98",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-xoi-com",
@@ -2606,7 +3120,12 @@
           "sourceUrl": "https://thanhnien.vn/quan-com-gia-dinh-trong-khu-tap-the-cu-4-nam-lien-duoc-michelin-vinh-danh-185260606143232337.htm",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0143203,
+      "lng": 105.813091,
+      "phone": "+84 866 810 736",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-a-ban-mountain-dew",
@@ -2631,7 +3150,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/a-ban-mountain-dew",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.03254,
+      "lng": 105.8321,
+      "phone": "+84 856 787 678",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-azabu-1202170",
@@ -2656,7 +3180,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/azabu-1202170",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0177948,
+      "lng": 105.8423073,
+      "phone": "+84 90 344 83 44",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-backstage",
@@ -2681,7 +3210,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/backstage",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0258498,
+      "lng": 105.8565574,
+      "phone": "+84 24 3987 8888",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-banh-cuon-ba-hoanh",
@@ -2706,7 +3240,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ha-noi/ha-noi_2974158/restaurant/banh-cuon-ba-hoanh",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0135667,
+      "lng": 105.8496851,
+      "phone": "+84 98 908 35 70",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-banh-cuon-ba-xuan",
@@ -2731,7 +3270,12 @@
           "sourceUrl": "https://vtcnews.vn/quan-banh-cuon-gia-truyen-40-nam-luon-dong-khach-o-ha-noi-duoc-michelin-de-xuat-ar873835.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0423129,
+      "lng": 105.8476837,
+      "phone": "+84 96 840 46 65",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-bep-prime",
@@ -2756,7 +3300,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/bep-prime",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.03345,
+      "lng": 105.84689,
+      "phone": "+84 92 261 56 15",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-bun-cha-%C4%91ac-kim",
@@ -2781,7 +3330,12 @@
           "sourceUrl": "https://www.tastingtable.com/1978804/restaurant-michelin-recommended-explained/",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0323506,
+      "lng": 105.848169,
+      "phone": "+84 24 3828 7060",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-bun-cha-huong-lien",
@@ -2806,7 +3360,12 @@
           "sourceUrl": "https://www.xtremefoodies.com/asia-pacific/Hanoi/review/Bn-Ch-Hng-Lin/Bn-Ch-Hng-Lin/8814_9073",
           "kind": "Exterior"
         }
-      }
+      },
+      "lat": 21.0180886,
+      "lng": 105.8538623,
+      "phone": "+84 24 3943 4106",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-cau-go",
@@ -2831,7 +3390,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/cau-go",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0321366,
+      "lng": 105.8519429,
+      "phone": "+84 24 3926 0808",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-cha-ca-anh-vu-dong-da",
@@ -2856,7 +3420,12 @@
           "sourceUrl": "https://hotel84.com/nha-hang/cha-ca-anh-vu-hanoi.html",
           "kind": "Exterior"
         }
-      }
+      },
+      "lat": 21.0269484,
+      "lng": 105.8241614,
+      "phone": "+84 24 3512 1279",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-chapter-1202272",
@@ -2881,7 +3450,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/chapter-1202272",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 21.0303781,
+      "lng": 105.8482559,
+      "phone": "+84 333 201 221",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-co-%C4%91am",
@@ -2906,7 +3480,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/co-%C4%91am",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0224737,
+      "lng": 105.8477632,
+      "phone": "+84 90 833 36 96",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-duong-s",
@@ -2931,7 +3510,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/duong-s",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0295015,
+      "lng": 105.8486102,
+      "phone": "+84 24 3636 4567",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-french-grill",
@@ -2956,7 +3540,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ha-noi/ha-noi_2974158/restaurant/french-grill",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.00714,
+      "lng": 105.78236,
+      "phone": "+84 24 3833 5588",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-hanoi-garden",
@@ -2981,7 +3570,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/hanoi-garden",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.031516,
+      "lng": 105.848364,
+      "phone": "+84 24 3824 3402",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-hemispheres-steak-and-seafood-grill",
@@ -3006,7 +3600,12 @@
           "sourceUrl": "https://guide.michelin.com/is/en/ha-noi/ha-noi_2974158/restaurant/hemispheres-steak-and-seafood-grill",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.05979,
+      "lng": 105.8314,
+      "phone": "+84 93 633 75 01",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-hieu-luc-canh-ca-ro-hung-yen-hai-ba-trung",
@@ -3031,7 +3630,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/hieu-luc-canh-ca-ro-hung-yen-hai-ba-trung",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.025273,
+      "lng": 105.8492572,
+      "phone": "+84 97 270 19 89",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-highway4-hang-tre-street",
@@ -3056,7 +3660,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/highway4-hang-tre-street",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 21.0336338,
+      "lng": 105.8550549,
+      "phone": "+84 24 3926 4200",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-izakaya-by-koki",
@@ -3081,7 +3690,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/izakaya-by-koki",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0259082,
+      "lng": 105.8550521,
+      "phone": "+84 24 3987 8888",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-la-badiane-1202147",
@@ -3106,7 +3720,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/la-badiane-1202147",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 21.0266026,
+      "lng": 105.843184,
+      "phone": "+84 24 3942 4509",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-labri",
@@ -3131,7 +3750,12 @@
           "sourceUrl": "https://www.pendulummag.com/food/labri-bistro-hanoi-vietnam-fine-dining",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 21.0148368,
+      "lng": 105.8499876,
+      "phone": "+84 93 135 31 13",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-lamai-garden",
@@ -3156,7 +3780,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/lamai-garden",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0673779,
+      "lng": 105.8357635,
+      "phone": "+84 96 167 64 48",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-le-beaulieu-1213757",
@@ -3181,7 +3810,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/le-beaulieu-1213757",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 21.0256333,
+      "lng": 105.8555339,
+      "phone": "+84 24 3826 6919",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-mau",
@@ -3206,7 +3840,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/mau",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0297174,
+      "lng": 105.837019,
+      "phone": "+84 96 900 05 90",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-ngon-garden",
@@ -3231,7 +3870,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/ngon-garden",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.01975,
+      "lng": 105.84519,
+      "phone": "+84 90 222 62 24",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-oc-di-tu",
@@ -3256,7 +3900,12 @@
           "sourceUrl": "https://menuqr.vn/ha-noi/oc-di-tu/",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0426621,
+      "lng": 105.8417341,
+      "phone": "+84 90 436 44 88",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-oc-vi-saigon",
@@ -3281,7 +3930,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/oc-vi-saigon",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0329841,
+      "lng": 105.8527937,
+      "phone": "+84 888 323 342",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-cuon-chinh-thang",
@@ -3306,7 +3960,12 @@
           "sourceUrl": "https://eva.vn/di-dau-xem-gi/it-ai-biet-su-tich-ve-mon-pho-cuon-tru-danh-ha-noi-quan-an-dau-tien-phat-minh-ra-xuat-sac-duoc-michelin-vinh-danh-c40a651259.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0464519,
+      "lng": 105.8411791,
+      "phone": "+84 96 151 17 91",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-ga-cham-yen-ninh-street",
@@ -3331,7 +3990,11 @@
           "sourceUrl": "https://foodle.pro/restaurants/hanoi/pho-ga-cham",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0424559,
+      "lng": 105.8439011,
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-ga-huyen-huong",
@@ -3356,7 +4019,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/ha-noi/ha-noi_2974158/restaurant/pho-ga-huyen-huong?millesime=df548b",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0301353,
+      "lng": 105.8504464,
+      "phone": "+84 24 3828 8430",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-pho-tien",
@@ -3381,7 +4049,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/pho-tien",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0430486,
+      "lng": 105.8436034,
+      "phone": "+84 98 866 99 81",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-quan-an-ngon",
@@ -3406,7 +4079,12 @@
           "sourceUrl": "https://pasgo.vn/nha-hang/quan-an-ngon---phan-boi-chau---dan-loi-ve-mien-ky-uc-883",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0264787,
+      "lng": 105.8435552,
+      "phone": "+84 90 324 69 63",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-sente-nguyen-quang-bich-street",
@@ -3431,7 +4109,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/sente-nguyen-quang-bich-street",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0321095,
+      "lng": 105.8457201,
+      "phone": "+84 91 104 89 20",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-t-u-n-g-dining",
@@ -3456,7 +4139,12 @@
           "sourceUrl": "https://pato.com.vn/products/tung-dining-2c-quang-trung",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0267108,
+      "lng": 105.8500595,
+      "phone": "+84 859 933 970",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-tanh-tach",
@@ -3481,7 +4169,12 @@
           "sourceUrl": "https://pasgo.vn/nha-hang/tanh-tach-seafood-society-yet-kieu-4345",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 21.0201154,
+      "lng": 105.8427666,
+      "phone": "+84 559 905 599",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-vi-an",
@@ -3506,7 +4199,12 @@
           "sourceUrl": "https://guide.michelin.com/en/ha-noi/ha-noi_2974158/restaurant/vi-an",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.0162588,
+      "lng": 105.8212898,
+      "phone": "+84 90 481 61 45",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-vien-dining",
@@ -3531,7 +4229,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/ha-noi/ha-noi_2974158/restaurant/vien-dining",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 21.0125232,
+      "lng": 105.8488674,
+      "phone": "+84 388 451 919",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "hanoi-zao",
@@ -3556,7 +4259,12 @@
           "sourceUrl": "https://guide.michelin.com/sg/en/ha-noi/ha-noi_2974158/restaurant/zao",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 21.01482,
+      "lng": 105.85299,
+      "phone": "+84 392 744 688",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-la-maison-1888",
@@ -3581,7 +4289,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/article/dining-out/behind-the-dish-florian-stein-la-maison-1888",
           "kind": "Signature dish"
         }
-      }
+      },
+      "lat": 16.1218937,
+      "lng": 108.3066406,
+      "phone": "+84 236 3938 888",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-an-thoi",
@@ -3606,7 +4319,12 @@
           "sourceUrl": "https://rightthing-rightnow.tistory.com/57",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0684464,
+      "lng": 108.2248426,
+      "phone": "+84 98 782 42 85",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-ba-%C4%91ong",
@@ -3631,7 +4349,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/ba-%C4%91ong",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0574415,
+      "lng": 108.2181012,
+      "phone": "+84 90 573 42 37",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-ba-vui",
@@ -3656,7 +4379,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/ba-vui",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0641542,
+      "lng": 108.2208754,
+      "phone": "+84 236 3897 107",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-banh-beo-banh-%C4%91ap",
@@ -3681,7 +4409,11 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/banh-beo-banh-%C4%91ap?millesime=65gpb9",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0598894,
+      "lng": 108.2194858,
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-banh-xeo-76",
@@ -3706,7 +4438,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/da-nang-region/da-nang_2984390/restaurant/banh-xeo-76",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0424731,
+      "lng": 108.2399598,
+      "phone": "+84 98 239 06 42",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-banh-xeo-tom-nhay-co-ba",
@@ -3731,7 +4468,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/banh-xeo-tom-nhay-co-ba",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0545067,
+      "lng": 108.2197565,
+      "phone": "+84 90 509 70 71",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-be-ni-2",
@@ -3756,7 +4498,12 @@
           "sourceUrl": "https://vov.gov.vn/cam-nang-am-thuc-michelin-danh-gia-cac-nha-hang-nhu-the-nao-dtnew-887792?keyDevice=true",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.066809,
+      "lng": 108.244791,
+      "phone": "+84 773 515 685",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bun-bo-ba-roi-hai-chau",
@@ -3781,7 +4528,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/bun-bo-ba-roi-hai-chau",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0537594,
+      "lng": 108.2214295,
+      "phone": "+84 704 196 497",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bun-bo-hue-ba-thuong",
@@ -3806,7 +4558,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/bun-bo-hue-ba-thuong",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0669093,
+      "lng": 108.2229997,
+      "phone": "+84 236 3829 240",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bun-cha-ca-109",
@@ -3831,7 +4588,12 @@
           "sourceUrl": "https://mia.vn/cam-nang-du-lich/thuong-thuc-bun-cha-ca-109-nguyen-chi-thanh-ngon-noi-tieng-da-nang-1892",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0745199,
+      "lng": 108.2207547,
+      "phone": "+84 94 571 31 71",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bun-cha-ca-hon",
@@ -3856,7 +4618,12 @@
           "sourceUrl": "https://www.xanhsm.com/news/quan-an-ngon-da-nang",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0741438,
+      "lng": 108.2212217,
+      "phone": "+84 236 3810 307",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-co-chu-nho",
@@ -3875,7 +4642,12 @@
           "sourceUrl": "https://guide.michelin.com/ie/en/da-nang-region/da-nang_2984390/restaurant/co-chu-nho",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0462151,
+      "lng": 108.245465,
+      "phone": "+84 362 712 589",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-indian-aroma-restaurant",
@@ -3894,7 +4666,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/indian-aroma-restaurant",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0487165,
+      "lng": 108.2371295,
+      "phone": "+84 236 3839 888",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-le-gia-khang-ngu-hanh-son",
@@ -3919,7 +4696,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/le-gia-khang-ngu-hanh-son?millesime=df548b",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0548911,
+      "lng": 108.2441419,
+      "phone": "+84 97 431 88 25",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-my-quang-sua-hong-van",
@@ -3944,7 +4726,12 @@
           "sourceUrl": "https://guide.michelin.com/kr/ko/da-nang-region/da-nang_2984390/restaurant/my-quang-sua-hong-van",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.064079,
+      "lng": 108.220627,
+      "phone": "+84 788 492 977",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-nam-hien-phan-thanh-street",
@@ -3963,7 +4750,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/da-nang-region/da-nang_2984390/restaurant/nam-hien-phan-thanh-street",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.064686,
+      "lng": 108.20793,
+      "phone": "+84 90 568 42 46",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-ngoc-chi",
@@ -3988,7 +4780,12 @@
           "sourceUrl": "https://www.happycow.net/reviews/ngoc-chi-da-nang-25980",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0620931,
+      "lng": 108.2174064,
+      "phone": "+84 93 508 50 88",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-phu-hong",
@@ -4013,7 +4810,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/phu-hong",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0696386,
+      "lng": 108.2229549,
+      "phone": "+84 90 558 88 55",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-quan-nhan",
@@ -4032,7 +4834,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/quan-nhan",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0464239,
+      "lng": 108.2455548,
+      "phone": "+84 899 860 495",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-que-xua",
@@ -4057,7 +4864,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/da-nang-region/da-nang_2984390/restaurant/que-xua",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.04708,
+      "lng": 108.2211049,
+      "phone": "+84 236 3660 677",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-rang",
@@ -4082,7 +4894,12 @@
           "sourceUrl": "https://guide.michelin.com/vn/en/da-nang-region/restaurants",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0430524,
+      "lng": 108.24779,
+      "phone": "+84 866 141 217",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-shamballa",
@@ -4107,7 +4924,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/shamballa",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0759305,
+      "lng": 108.2289527,
+      "phone": "+84 775 648 668",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-thia-go%C2%A0",
@@ -4132,7 +4954,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/thia-go%C2%A0",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.052986,
+      "lng": 108.24158,
+      "phone": "+84 236 3689 005",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-ba-dieu-tran-tong-street",
@@ -4157,7 +4984,12 @@
           "sourceUrl": "https://guide.michelin.com/sg/zh_CN/selection/vietnam/restaurants",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0586231,
+      "lng": 108.2109151,
+      "phone": "+84 236 3652 323",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-banh-canh-yen",
@@ -4182,7 +5014,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/banh-canh-yen",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0578177,
+      "lng": 108.2132186,
+      "phone": "+84 364 700 711",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-banh-xeo-ba-duong",
@@ -4207,7 +5044,12 @@
           "sourceUrl": "https://saigoneer.com/vietnam-street-food-restaurants/25820-h%E1%BA%BBm-gems-in-%C4%91%C3%A0-n%E1%BA%B5ng%2C-b%C3%A1nh-x%C3%A8o-b%C3%A0-d%C6%B0%E1%BB%A1ng-s-sauce-is-good-enough-to-drink",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.058836,
+      "lng": 108.216052,
+      "phone": "+84 236 3873 168",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-be-man",
@@ -4232,7 +5074,12 @@
           "sourceUrl": "https://dulichvietnam.com.vn/review-quan-hai-san-be-man-da-nang.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0817651,
+      "lng": 108.2472366,
+      "phone": "+84 90 520 78 48",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bep-cuon",
@@ -4257,7 +5104,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/bep-cuon",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0579365,
+      "lng": 108.2451728,
+      "phone": "+84 702 689 989",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bep-hen",
@@ -4282,7 +5134,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/bep-hen",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0641288,
+      "lng": 108.2209519,
+      "phone": "+84 93 533 77 05",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bun-cha-ca-ba-hoa",
@@ -4307,7 +5164,12 @@
           "sourceUrl": "https://hotel84.com/nha-hang/bun-cha-ca-ba-hoa.html",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.06389,
+      "lng": 108.22159,
+      "phone": "+84 90 588 65 35",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-bun-rieu-cua-39",
@@ -4332,7 +5194,12 @@
           "sourceUrl": "https://www.viamichelin.fr/cartes-plans/restaurants/poi/da_nang-550000-d3960dcd",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0669234,
+      "lng": 108.2231894,
+      "phone": "+84 236 3897 563",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-com-ga-lan",
@@ -4351,7 +5218,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/com-ga-lan",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0488832,
+      "lng": 108.2130368,
+      "phone": "+84 93 543 46 36",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-di-hoa-hoa-cuong",
@@ -4376,7 +5248,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/di-hoa-hoa-cuong?millesime=df548b",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0527667,
+      "lng": 108.2200156,
+      "phone": "+84 90 530 48 27",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-le-comptoir-1211839",
@@ -4401,7 +5278,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/le-comptoir-1211839",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 16.0435407,
+      "lng": 108.2455154,
+      "phone": "+84 708 040 560",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-luk-lak-1211910",
@@ -4426,7 +5308,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/luk-lak-1211910",
           "kind": "Starter"
         }
-      }
+      },
+      "lat": 16.0788486,
+      "lng": 108.2236448,
+      "phone": "+84 818 122 828",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-madame-lan",
@@ -4451,7 +5338,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/madame-lan",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0812954,
+      "lng": 108.2232854,
+      "phone": "+84 90 569 75 55",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-mi-quang-1a",
@@ -4476,7 +5368,12 @@
           "sourceUrl": "https://in.trip.com/restaurant/vietnam/da%20nang/detail/Mi%20Quang%201A-27490141/",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.0722697,
+      "lng": 108.2191652,
+      "phone": "+84 236 3827 936",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-moc",
@@ -4501,7 +5398,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/moc",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0642436,
+      "lng": 108.2415529,
+      "phone": "+84 90 566 50 58",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-my-hanh-seafood",
@@ -4526,7 +5428,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/my-hanh-seafood",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.06547,
+      "lng": 108.2459684,
+      "phone": "+84 96 774 86 68",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-my-quang-co-sau",
@@ -4551,7 +5458,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/my-quang-co-sau",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0664166,
+      "lng": 108.2296495,
+      "phone": "+84 96 398 26 34",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-nam-%C4%91anh",
@@ -4576,7 +5488,12 @@
           "sourceUrl": "https://amthucbinhxuyen.com/post/danh-sach-10-quan-an-trua-tai-son-tra-da-nang.p1191",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.1021138,
+      "lng": 108.2528756,
+      "phone": "+84 762 654 677",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-nen-danang",
@@ -4601,7 +5518,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/nen-danang",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.03466,
+      "lng": 108.24062,
+      "phone": "+84 847 148 866",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-nu-%C4%91o-kitchen",
@@ -4626,7 +5548,12 @@
           "sourceUrl": "https://triple.guide/restaurants/b353a214-b5b4-4c00-b4db-984410db7b9e",
           "kind": "Interior"
         }
-      }
+      },
+      "lat": 16.041299,
+      "lng": 108.245252,
+      "phone": "+84 90 697 06 07",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-olivia-s-prime",
@@ -4651,7 +5578,12 @@
           "sourceUrl": "https://guide.michelin.com/gb/en/da-nang-region/da-nang_2984390/restaurant/olivia-s-prime",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0701482,
+      "lng": 108.2242387,
+      "phone": "+84 90 816 33 52",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-si-dining",
@@ -4676,7 +5608,12 @@
           "sourceUrl": "https://guide.michelin.com/us/en/da-nang-region/da-nang_2984390/restaurant/si-dining",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0302343,
+      "lng": 108.2380513,
+      "phone": "+84 774 464 441",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     },
     {
       "id": "danang-the-temptation",
@@ -4701,7 +5638,12 @@
           "sourceUrl": "https://guide.michelin.com/en/da-nang-region/da-nang_2984390/restaurant/the-temptation",
           "kind": "Main dish"
         }
-      }
+      },
+      "lat": 16.0735611,
+      "lng": 108.2433229,
+      "phone": "+84 817 952 552",
+      "locationSource": "https://github.com/abobabo91/michelin-map",
+      "locationCheckedOn": "2026-12-20"
     }
   ]
 }

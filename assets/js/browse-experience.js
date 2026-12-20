@@ -76,7 +76,8 @@
     window.MapUX?.syncNearby();
   }
   function current(){return {city:state.city,cat:state.cat,sub:state.sub,ratingFilter:state.ratingFilter,benefitFilter:state.benefitFilter,sort:state.sort,query:state.query,restaurantTag:state.restaurantTag};}
-  function apply(d,{personalView='all',showResults=true}={}){
+  function apply(d,{personalView='all',showResults=true,keepSpecial=false}={}){
+    if(!keepSpecial)window.TravelQuick?.resetMode();else if(window.TravelQuick?.isSpecial())window.TravelQuick.clearPins();
     if(d.city!==state.city)switchCity(d.city);
     cancelPendingMapWork();clearSelectionRanges();clearAreaLabels();clearSelectedSystemIcons();clearSearchMarker();closeSystemInfo();closeDetailPanel();
     state.navCategory=null;state.selectedNavItem=null;state.areaType='all';state.hospitalSpecialty='all';
@@ -88,7 +89,7 @@
     el('businessSide').scrollTop=0;el('list').scrollTop=0;sync();
     // Fit multiple results without selecting or dismissing a business on map idle.
     const rows=items().filter(validMapLocation);
-    if(state.map&&window.google?.maps?.LatLngBounds&&rows.length){
+    if(!window.TravelQuick?.isSpecial()&&state.map&&window.google?.maps?.LatLngBounds&&rows.length){
       const bounds=new google.maps.LatLngBounds();rows.forEach(p=>bounds.extend({lat:Number(p.lat),lng:Number(p.lng)}));
       state.map.fitBounds(bounds,{top:100,bottom:showResults&&isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:65,left:showResults&&!isMobileMapLayout()?420:30,right:60});
       if(rows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);
@@ -140,7 +141,7 @@
   mapFilters.innerHTML='<select id="mapQuickCity" aria-label="지도 지역"></select><select id="mapQuickCategory" aria-label="지도 업종"></select><button type="button" id="mapNearbyButton" aria-controls="mapNearbyMenu" aria-expanded="false">주변</button><div id="mapNearbyMenu" hidden><button type="button" data-nearby-action="nearbyCurrent">내 주변</button><button type="button" data-nearby-action="nearbyStay">숙소 주변</button><button type="button" data-nearby-action="nearbyPick">지도 선택</button><p id="mapNearbyMessage" role="status" hidden></p><button type="button" id="mapNearbyApproximate" hidden></button></div>';
   wrap.append(mapFilters);
   el('mapQuickCity').innerHTML=el('browseCity').innerHTML;el('mapQuickCategory').innerHTML=el('browseCategory').innerHTML;
-  el('mapQuickCity').onchange=()=>apply({...current(),city:el('mapQuickCity').value},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false});
+  el('mapQuickCity').onchange=()=>apply({...current(),city:el('mapQuickCity').value},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false,keepSpecial:true});
   el('mapQuickCategory').onchange=()=>apply({...current(),cat:el('mapQuickCategory').value,sub:'all',restaurantTag:'all'},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false});
   const mapNear=el('mapNearbyButton'),mapMenu=el('mapNearbyMenu');
   function openMapNearby(open){mapMenu.hidden=!open;mapNear.setAttribute('aria-expanded',String(open));}
@@ -155,5 +156,5 @@
   const observer=new MutationObserver(mirrorNear);for(const id of ['nearbyMessage','nearbyApproximate','nearbyCurrent','nearbySelection'])observer.observe(el(id),{attributes:true,childList:true,subtree:true,characterData:true});
   document.addEventListener('click',e=>{if(!mapMenu.hidden&&!mapFilters.contains(e.target))openMapNearby(false);});
   document.addEventListener('map-data-saved',sync);
-  window.BrowseExperience={open,sync,matching};sync();
+  window.BrowseExperience={open,sync,matching,selectCategory(cat='all',sub='all'){apply({...current(),cat,sub,ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'},{showResults:false,keepSpecial:true});}};sync();
 })();

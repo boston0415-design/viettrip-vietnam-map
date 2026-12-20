@@ -124,7 +124,7 @@ function render(){
 }
 async function getData(){
  if(data)return data;
- if(!inFlight)inFlight=fetch('./assets/data/michelin-vietnam-2026.json?v=20261219-photos1').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(v=>{if(!Array.isArray(v.restaurants))throw Error('data');data=v;for(const p of v.restaurants)if(p.memberId)memberIndex.set(String(p.memberId),p);populateCuisines();markRenderedMembers();for(const b of document.querySelectorAll('.micEntryCount'))b.textContent=v.restaurants.length+'곳';return data;}).finally(()=>{inFlight=null});
+ if(!inFlight)inFlight=fetch('./assets/data/michelin-vietnam-2026.json?v=20261220-map-points1').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(v=>{if(!Array.isArray(v.restaurants))throw Error('data');data=v;for(const p of v.restaurants)if(p.memberId)memberIndex.set(String(p.memberId),p);populateCuisines();markRenderedMembers();for(const b of document.querySelectorAll('.micEntryCount'))b.textContent=v.restaurants.length+'곳';return data;}).finally(()=>{inFlight=null});
  return inFlight;
 }
 async function open(id='all'){
@@ -155,7 +155,7 @@ function entry(id,cls){
  const b=button('',cls);b.id=id;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',dialog.id);
  const icon=make('span','micEntryIcon','✦');icon.setAttribute('aria-hidden','true');
  const label=make('span','micEntryLabel','미쉐린 맛집'),count=make('span','micEntryCount',(data?.restaurants.length||189)+'곳');
- b.append(icon,label,count);b.onclick=e=>{e.stopPropagation();open();};return b;
+ b.append(icon,label,count);b.onclick=e=>{e.stopPropagation();if(window.TravelQuick)window.TravelQuick.selectMichelin();else open();};return b;
 }
 function addEntries(){
  const menu=document.querySelector('#mapMainMenu [data-menu-section="discover"]')||document.querySelector('#mapMainMenu .cleanMenuContent');
@@ -188,7 +188,7 @@ function officialForMember(feature){
  const first=actual.findIndex(v=>v===number+suffix||(!suffix&&/^\d+[a-z]$/.test(v)&&v.slice(0,-1)===number));
  return first>=0&&actual.slice(first+1,first+1+words.split(' ').length).join(' ')===words?p:null;
 }
-window.MichelinDirectory={open,badgeHtml,officialForMember,rememberMember};
+window.MichelinDirectory={open,badgeHtml,officialForMember,rememberMember,getData,showOnMap};
 addEntries();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addEntries,{once:true});
 // Small static file; no Google Maps or Places requests. Enables verified member badges.

@@ -41,8 +41,9 @@ function showFocusedPlaceOnMap(){
 }
 function renderMarkers(){
   state.markers.forEach(m=>m.setMap(null));state.markers=[];
-  clearPremiumEffects();
+  clearPremiumEffects();window.TravelQuick?.clearPins();
   if(!state.map||document.body.classList.contains('routeNavigating'))return;
+  if(window.TravelQuick?.renderSpecial())return;
   const visible=items();
   const points=[...(window.BusinessShare?.includeSelectedPlace(visible)||visible)];
   const focused=mapFocusOnlyId&&db().places.find(p=>p.id===mapFocusOnlyId);
@@ -600,6 +601,7 @@ function renderDetail(){
   </div>
   ${businessAddressHtml(p)}
   <div id="detailBody" class="detailBody">
+  ${window.BusinessContacts?.html(p)||''}
   ${(p.photoUrls||[]).length?`<div class="placePhotos">${p.photoUrls.slice(0,5).map(url=>`<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" loading="lazy" alt="${esc(p.name)} 업체 사진"></a>`).join('')}</div>`:''}
   <div id="googlePlacePhotoSlot"></div>
   ${bookingNote}

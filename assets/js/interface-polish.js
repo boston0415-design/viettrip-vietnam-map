@@ -48,7 +48,7 @@
   document.body.append(dialog);
   const el=id=>document.getElementById(id),address=el('grabPlaceAddress'),pickup=el('grabPickup'),region=el('grabFareRegion'),result=el('grabFareResult'),estimateBtn=el('grabEstimateBtn');
   for(const [id,t] of Object.entries(tariffs)){const option=document.createElement('option');option.value=id;option.textContent=t.name;region.append(option);}
-  let destination='',selected=null,pickupReference=null,serial=0,controller=null;
+  let destination='',selected=null,pickupReference=null,currentPickup=null,currentMode=false,serial=0,controller=null,locationRevision=0;
   function resetEstimate(){serial++;controller?.abort();controller=null;result.hidden=true;result.replaceChildren();estimateBtn.disabled=false;estimateBtn.textContent='예상 요금 확인';}
   function message(text){result.hidden=false;result.textContent=text;}
   function validPoint(place){
@@ -57,7 +57,7 @@
   }
   function buildLink(place){
    const addressText=place?.address||place?.name||'';destination=addressText;
-   const anchor=el('openGrabApp');if(!addressText&&!pickupReference){anchor.removeAttribute('href');return;}
+   const anchor=el('openGrabApp');if(!addressText&&!pickupReference&&!currentMode){anchor.removeAttribute('href');return;}
    const params=new URLSearchParams({screenType:'BOOKING'}),p=validPoint(place);
    if(p){params.set('dropOffLatitude',String(p.lat));params.set('dropOffLongitude',String(p.lng));}
    if(addressText){params.set('dropOffAddress',addressText);params.set('dropOffKeywords',place.name||addressText);}
@@ -66,7 +66,7 @@
    anchor.href=link.href;
   }
   function showDestination(place){
-   resetEstimate();selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
+   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;pickup.placeholder='현재 위치 또는 주소';selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
    destination=place.address||place.name||'';
    el('grabPlaceName').textContent=place.name||destination;address.value=destination;pickup.value='';
    region.value=cityOf([place.address,place.area,place.city,place.name].filter(Boolean).join(' '));
@@ -83,14 +83,26 @@
    }
   }
   function showPickup(place){
-   resetEstimate();selected=null;pickupReference={...place,point:validPoint(place)};destination='';
+   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;pickup.placeholder='현재 위치 또는 주소';selected=null;pickupReference={...place,point:validPoint(place)};destination='';
    el('grabPlaceName').textContent='공항 승차 위치 · '+place.name;
    address.value='';pickup.value=place.name||'공항 승차구역';
    region.value=tariffs[place.city]?place.city:cityOf([place.address,place.area,place.name].join(' '));
    const note=el('grabPickupNote');note.hidden=false;note.textContent='지도 핀은 승차구역 참고 위치입니다. 목적지를 입력해 예상 요금을 보거나 Grab 앱에서 정확한 승차지·목적지를 선택하세요.';
    buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
   }
-  window.GrabRide={openDestination:showDestination,openPickup:showPickup};
+  async function openFromCurrent(){
+   resetEstimate();const token=++locationRevision;selected=null;pickupReference=null;currentMode=true;currentPickup=null;destination='';
+   el('grabPlaceName').textContent='현재 위치에서 출발';address.value='';pickup.value='';pickup.placeholder='현재 위치 확인 중…';region.value='';
+   const note=el('grabPickupNote');note.hidden=false;note.textContent='현재 위치를 확인합니다. 목적지를 입력하거나 Grab 앱에서 선택하세요.';
+   buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
+   try{
+    const fix=await window.DeviceLocation?.acquire();
+    if(token!==locationRevision||!dialog.open||!currentMode||pickup.value.trim())return;
+    if(fix?.kind==='precise'){currentPickup={lat:fix.fix.lat,lng:fix.fix.lng};pickup.placeholder='현재 위치 (GPS 확인됨)';note.textContent='현재 위치가 확인되었습니다. 목적지를 입력하면 예상 요금을 확인할 수 있습니다.';return;}
+   }catch{}
+   if(token===locationRevision&&dialog.open&&!pickup.value.trim()){pickup.placeholder='현재 위치 또는 주소';note.textContent='현재 위치를 확인할 수 없습니다. 출발지를 직접 입력하거나 Grab 앱의 위치 권한을 확인하세요.';}
+  }
+  window.GrabRide={openDestination:showDestination,openPickup:showPickup,openFromCurrent};
   function fmt(value){return value.toLocaleString('ko-KR');}
   function showFare(city,quote){
    result.replaceChildren();result.hidden=false;
@@ -102,13 +114,13 @@
    const a=document.createElement('a');a.href=source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Grab 공식 요금표';note.append(a);result.append(note);
   }
   dialog.querySelector('.travellerDialogHead button').onclick=()=>dialog.close();
-  dialog.addEventListener('close',resetEstimate);
+  dialog.addEventListener('close',()=>{locationRevision++;resetEstimate();});
   el('copyGrabAddress').onclick=async()=>{
    if(!destination)return;const ok=await copyTextToClipboard(destination);
    el('grabCopyStatus').textContent=ok?'복사 완료 · 그랩에 붙여넣으세요.':'주소를 길게 눌러 복사하세요.';
   };
   address.addEventListener('input',()=>{resetEstimate();const text=address.value.trim();selected=null;el('grabPlaceName').textContent=text||'목적지';const city=cityOf(text);if(city&&!pickup.value.trim())region.value=city;buildLink({name:text,address:text});});
-  pickup.addEventListener('input',()=>{resetEstimate();if(pickupReference)pickupReference.point=null;const city=cityOf(pickup.value);if(city)region.value=city;});
+  pickup.addEventListener('input',()=>{resetEstimate();if(pickupReference)pickupReference.point=null;currentPickup=null;locationRevision++;const city=cityOf(pickup.value);if(city)region.value=city;});
   region.addEventListener('change',resetEstimate);
   async function estimateFare(){
    resetEstimate();
@@ -120,7 +132,7 @@
    try{
     let start=startText,end=selected?(validPoint(selected)||selected.address||selected.name):endText;
     if(!startText){
-     const fix=await window.DeviceLocation?.acquire({signal:controller.signal});
+     const fix=currentPickup?{kind:'precise',fix:currentPickup}:await window.DeviceLocation?.acquire({signal:controller.signal});
      if(request!==serial)return;
      if(fix?.kind!=='precise'){message('현재 위치를 정확히 확인하지 못했습니다. 출발지 주소를 직접 입력해 주세요.');pickup.focus();return;}
      start={lat:fix.fix.lat,lng:fix.fix.lng};

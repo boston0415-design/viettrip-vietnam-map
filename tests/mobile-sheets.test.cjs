@@ -21,7 +21,7 @@ test('mobile panels snap while content remains naturally tappable and scrollable
  let taps=0;d.getElementById('action').addEventListener('click',()=>taps++);
  d.getElementById('action').click();assert.equal(taps,1);
  assert.equal(scroll.dispatchEvent(new w.Event('touchmove',{bubbles:true,cancelable:true})),true);
- const ptr=(type,y,target=grip)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});Object.assign(e,{pointerId:1,button:0,isPrimary:true,clientY:y});target.dispatchEvent(e)};
+ const ptr=(type,y,target=grip)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});Object.assign(e,{pointerId:1,button:0,isPrimary:true,clientY:y,clientX:150});target.dispatchEvent(e)};
  ptr('pointerdown',500);ptr('pointermove',430);assert.ok(p.classList.contains('mobileSheetDragging'));ptr('pointerup',430);assert.equal(stage(),'full');
  grip.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));assert.equal(stage(),'full');
  ptr('pointerdown',200);ptr('pointermove',280);ptr('pointerup',280);assert.equal(stage(),'middle');
@@ -34,10 +34,12 @@ test('mobile panels snap while content remains naturally tappable and scrollable
  assert.equal(stage(),'middle','heading drag lowers one stage');
  heading.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));assert.equal(stage(),'middle','drag does not also click');
  let filters=0;filter.addEventListener('click',()=>filters++);
- ptr('pointerdown',400,filter);ptr('pointermove',300,filter);ptr('pointerup',300,filter);filter.click();
- assert.equal(filters,1);assert.equal(stage(),'middle','header controls do not trigger resize');
- ptr('pointerdown',400,scroll);ptr('pointermove',300,scroll);ptr('pointerup',300,scroll);
- assert.equal(stage(),'middle','body drag remains native');
+ ptr('pointerdown',400,filter);ptr('pointermove',300,filter);ptr('pointerup',300,filter);
+ filter.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));assert.equal(filters,0);assert.equal(stage(),'full','swipe beginning on a header control expands without activating it');
+ filter.click();assert.equal(filters,1,'deliberate tap still activates the filter');
+ m.businessStage('middle');scroll.scrollTop=0;ptr('pointerdown',400,scroll);ptr('pointermove',300,scroll);ptr('pointerup',300,scroll);
+ assert.equal(stage(),'full','body swipe at top expands');
+ ptr('pointerdown',400,scroll);ptr('pointermove',300,scroll);ptr('pointerup',300,scroll);assert.equal(stage(),'full','full sheet allows reading scroll');
  m.collapseActive();assert.equal(stage(),'compact');
  m.closeBusiness();assert.equal(stage(),undefined);
  d.body.classList.add('chatExpanded');m.openChat();const chat=d.getElementById('chatDock'),input=chat.querySelector('textarea');

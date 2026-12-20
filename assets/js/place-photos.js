@@ -116,7 +116,7 @@ function syncGooglePlacePhotos(){
   const key=googlePhotoKey(place);
   if(activeGooglePhotoPanel?.key!==key)clearGooglePlacePhotos();
   if(!holder||document.getElementById('detailBody')?.hidden)return;
-  if(activeGooglePhotoPanel){holder.replaceChildren(activeGooglePhotoPanel.node);return;}
+  if(activeGooglePhotoPanel){holder.replaceChildren(activeGooglePhotoPanel.node);if(activeGooglePhotoPanel.contactDone)window.BusinessContacts?.refresh(place,activeGooglePhotoPanel.contactRaw);return;}
   const node=document.createElement('section');node.className='googlePlacePhotos';node.setAttribute('aria-label','Google 지도 업소 사진');
   const header=document.createElement('div');header.className='googlePhotoHeader';
   const title=document.createElement('strong');title.textContent='업소 사진';
@@ -131,7 +131,7 @@ function syncGooglePlacePhotos(){
 }
 async function loadGooglePlacePhotos(entry){
   const current=()=>activeGooglePhotoPanel===entry;
-  const empty=message=>{if(current()){entry.status.textContent=message;entry.body.replaceChildren(entry.status);entry.maps.hidden=false;}};
+  const empty=message=>{if(current()){entry.contactDone=true;window.BusinessContacts?.refresh(entry.place,entry.contactRaw);entry.status.textContent=message;entry.body.replaceChildren(entry.status);entry.maps.hidden=false;}};
   try{
     const Places=window.google?.maps?.places?.PlacesService;
     if(!Places||!state.map)throw Error('UNAVAILABLE');
@@ -152,12 +152,13 @@ async function loadGooglePlacePhotos(entry){
     }
     if(!current())return;
     const result=await googlePhotoRequest(service,'getDetails',{
-      placeId,fields:['place_id','name','formatted_address','geometry','photos']
+      placeId,fields:['place_id','name','formatted_address','geometry','photos','formatted_phone_number','international_phone_number','website']
     });
     if(!current())return;
     if(!googlePhotoBranchMatches(entry.place,result)||result.place_id!==placeId){
       googlePhotoSavedId(entry.key,null);empty('이 지점의 사진을 확인하지 못했어요. Google 지도에서 확인해 주세요.');return;
     }
+    entry.contactRaw=result;entry.contactDone=true;window.BusinessContacts?.refresh(entry.place,result);
     googlePhotoSavedId(entry.key,placeId);
     entry.maps.href=googlePhotoMapsUrl(entry.place,placeId);
     const photos=(result.photos||[]).filter(photo=>typeof photo?.getUrl==='function').slice(0,3);
