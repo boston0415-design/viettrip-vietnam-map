@@ -17,7 +17,9 @@
 
 검증: 수정 후 `booking-inquiries.test.cjs`와 `booking-links.test.cjs`의 모바일/데스크톱 분기, 단일 채널 URL·다중 채널 문의창·복사·뒤로가기·필터 보존 검사 및 Pages 빌드·diff 검사를 통과했다. 실제 브라우저/기기 검증은 수행하지 않았다.
 
-배포: 점검·검사 수정 커밋 `e5e9f0642ec43374efd9b20969c49197b11c2dae`의 Cloudflare Pages 배포와 `production-assets` 검사는 성공했다. 배포 미리보기의 예약 JS 및 운영 HTML/예약 JS를 소스와 바이트 대조했다. GitHub 전체 회귀 검사는 이 기록 시점에 진행 중이며 전체 통과나 실제 브라우저 검사 완료로 보고하지 않는다.
+배포: 점검·검사 수정 커밋 `e5e9f0642ec43374efd9b20969c49197b11c2dae`의 Cloudflare Pages 배포와 `production-assets` 검사는 성공했다. 배포 미리보기의 예약 JS 및 운영 HTML/예약 JS를 소스와 바이트 대조했다. 기록 커밋 `3e8bd5bc6370114eb8e0c7a005b89d02d7fe268a`의 Cloudflare 배포도 성공했다.
+
+조치 필요: [GitHub 전체 회귀 검사](https://github.com/boston0415-design/viettrip-vietnam-map/actions/runs/50710755922/job/156480452272)는 실패했다. `venue-list-v4.test.cjs:11`의 `businessStage('full')` 문자열 기대 불일치(로컬에서도 재현)와 `test-map-ux.cjs:79`의 호치민 공항 경로 개수 기대 2/실제 5가 원인이다. 이번 변경에 해당 운영 코드·두 검사 파일은 포함되지 않았으며 예약 로컬 검사 실패나 Cloudflare 배포 실패로 단정하지 않는다. CI의 기존 검사 묶음은 앞선 실패로 건너뛰어졌으므로 전체 통과로 보고하지 않는다. 업체 목록·교통 UX는 이번 예약 유지관리 범위 밖이라 수정하지 않고 채팅으로만 문제를 알린다.
 
 ## 2026-12-20
 
