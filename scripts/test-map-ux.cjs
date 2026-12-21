@@ -77,7 +77,8 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#businessSide').getAttribute('data-travel-mode'),'bus');
    assert(await page.locator('#list .quickBusItem').count()>0,'bus locations populate the list');
    assert.equal(await page.locator('#list .busRouteChoice').count(),2,'Ho Chi Minh airport routes are shown immediately');
-   assert.equal(await page.locator('[data-bus-route="hcmc-109"]').getAttribute('aria-pressed'),'true','bus shows one route initially');
+   assert.equal(await page.locator('[data-bus-route="hcmc-109"]').getAttribute('aria-pressed'),'false','opening bus starts with an unselected route directory');
+   assert.equal(await page.locator('#list .busRouteStop').count(),0,'no stop list before route selection');
    assert.equal(await page.locator('[data-bus-route="hcmc-152"]').getAttribute('aria-pressed'),'false');
    await page.locator('[data-bus-route="hcmc-152"]').click();
    assert.equal(await page.locator('[data-bus-route="hcmc-152"]').getAttribute('aria-pressed'),'true');
@@ -90,8 +91,15 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('[data-bus-route="hcmc-109"]').getAttribute('aria-pressed'),'true');
    await page.locator('#travelQuickStatus').getByRole('button',{name:'목록',exact:true}).click();
    assert.equal(await page.locator('#businessSide').isVisible(),true,'explicit bus list button restores the list');
+   assert.equal(await page.locator('#list .busStopsDisclosure').evaluate(el=>el.open),false,'reopened route directory does not expand stops automatically');
+   await page.locator('#list .busStopsDisclosure>summary').click();
+   assert.equal(await page.locator('#list .busStopsDisclosure').evaluate(el=>el.open),true,'users can expand the selected route stops on demand');
    await page.locator('[data-bus-route="hcmc-152"]').click();
    assert.equal(await page.locator('#businessSide').isVisible(),false,'selecting from reopened bus list again reveals map');
+   await page.locator('#quickBus').click();
+   assert.equal(await page.locator('#businessSide').isVisible(),true,'bottom bus button always reopens the directory');
+   assert.equal(await page.locator('#list .busRouteChoice[aria-pressed="true"]').count(),0,'reentering bus clears previous selection');
+   assert.equal(await page.locator('#list .busRouteStop').count(),0,'reentering bus removes expanded route stops');
    assert.equal(await page.locator('#list .quickBusActions button').count(),0,'bus does not create a driving route');
    assert.equal(await page.locator('#destinationLineHint').count(),0,'bus does not open navigation');
    assert.equal(await page.locator('#list .venueListCard').count(),0,'bus mode does not show unrelated businesses');

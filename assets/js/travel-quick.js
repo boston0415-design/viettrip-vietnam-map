@@ -2,7 +2,7 @@
 (()=>{
  const byId=id=>document.getElementById(id),nav=byId('mapBottomNav'),wrap=document.querySelector('.mapwrap');
  if(!nav||!wrap)return;
- let busView='list',routeFitFrame=0,mode='',pins=[],data=null,loading=null,fitNext=false,renderedCity='',michelinIds=null,activeBus='',activeBusRoute='',activeBusStop=-1,routeOverlays=[],styledMap=null,styledMode='';
+ let busView='list',expandedStopRoute='',routeFitFrame=0,mode='',pins=[],data=null,loading=null,fitNext=false,renderedCity='',michelinIds=null,activeBus='',activeBusRoute='',activeBusStop=-1,routeOverlays=[],styledMap=null,styledMode='';
  const def={exchange:['quickExchange','환전','exchange','all'],restaurant:['quickRestaurant','식당','restaurant','all'],massage:['quickMassage','마사지','spa','all'],hotel:['quickHotel','호텔','stay','호텔'],bus:['quickBus','버스'],michelin:['cleanMichelin','미쉐린']};
  const row=document.createElement('div');row.id='travelQuickNav';row.setAttribute('aria-label','여행 편의 메뉴');
  const bar=document.createElement('div');bar.id='travelQuickStatus';bar.hidden=true;
@@ -16,7 +16,7 @@
  nav.insertBefore(row,byId('mapMenuButton'));window.GrabRide?.syncQuickButton?.();
  function signal(){document.dispatchEvent(new Event('travel-quick-change'));}
  function clearPins(){for(const pin of pins)pin.setMap(null);pins=[];for(const overlay of routeOverlays)overlay.setMap(null);routeOverlays=[];}
- function resetMode(){busView='list';cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');if(mode&&state.map?.setOptions)state.map.setOptions({styles:null});styledMap=null;styledMode='';mode='';fitNext=false;renderedCity='';michelinIds=null;activeBus='';activeBusRoute='';activeBusStop=-1;byId('businessSide')?.removeAttribute('data-travel-mode');clearPins();bar.hidden=true;delete bar.dataset.mode;choices.hidden=true;stopHint.hidden=true;signal();}
+ function resetMode(){busView='list';expandedStopRoute='';cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');if(mode&&state.map?.setOptions)state.map.setOptions({styles:null});styledMap=null;styledMode='';mode='';fitNext=false;renderedCity='';michelinIds=null;activeBus='';activeBusRoute='';activeBusStop=-1;byId('businessSide')?.removeAttribute('data-travel-mode');clearPins();bar.hidden=true;delete bar.dataset.mode;choices.hidden=true;stopHint.hidden=true;signal();}
  function clearMode(){resetMode();window.BrowseExperience?.selectCategory('all');}
  function isSpecial(){return mode==='michelin'||mode==='bus';}
  function busRows(){
@@ -72,7 +72,7 @@
  function selectBusRoute(id,{showMap=true}={}){
   if(mode!=='bus'||!busRoutes().some(r=>r.id===id))return;
   window.DestinationLine?.clear();
-  activeBusRoute=id;activeBusStop=-1;activeBus='';fitNext=true;
+  activeBusRoute=id;activeBusStop=-1;activeBus='';expandedStopRoute='';fitNext=true;
   if(showMap)revealRouteMap();fitNext=true;
   renderMarkers();renderBusList();updateBusBar();if(showMap)fitBusAfterLayout();
  }
@@ -89,10 +89,10 @@
  function renderBusRouteList(root){
   const routes=busRoutes(),section=document.createElement('section');section.className='busRouteSection';
   const heading=document.createElement('div');heading.className='busRouteHeading';
-  const h=document.createElement('strong');h.textContent='버스 노선도';heading.append(h);
+  const h=document.createElement('strong');h.textContent='버스 노선 목록';heading.append(h);
 
   section.append(heading);
-  const note=document.createElement('p');note.className='busRouteNote';note.textContent=routes.length?'번호를 누르면 해당 노선만 지도에 표시됩니다. 점선은 주요 정류장 기준 참고 경로입니다.':'이 지역은 확인된 노선도가 아직 없습니다. 아래 승차 위치와 공식 안내를 이용하세요.';section.append(note);
+  const note=document.createElement('p');note.className='busRouteNote';note.textContent=routes.length?'번호를 선택하면 해당 노선이 지도에 표시됩니다. 점선은 주요 정류장 기준 참고 경로입니다.':'이 지역은 확인된 노선도가 아직 없습니다. 아래 승차 위치와 공식 안내를 이용하세요.';section.append(note);
   for(const r of routes){
    const active=r.id===activeBusRoute,button=document.createElement('button');button.type='button';button.className='busRouteChoice'+(active?' is-active':'');button.dataset.busRoute=r.id;button.style.setProperty('--route-color',r.color);button.setAttribute('aria-pressed',String(active));
    const number=document.createElement('span');number.className='busRouteNumber';number.textContent=r.number;
@@ -101,6 +101,9 @@
    button.append(number,main,arrow);button.onclick=()=>selectBusRoute(r.id);section.append(button);
   }
   const r=shownBusRoutes()[0];if(r){
+    const disclosure=document.createElement('details');disclosure.className='busStopsDisclosure';disclosure.open=expandedStopRoute===r.id;
+    const summary=document.createElement('summary');summary.textContent=r.number+'번 주요 정류장 · '+r.points.length+'곳';disclosure.append(summary);
+    disclosure.addEventListener('toggle',()=>{if(disclosure.isConnected)expandedStopRoute=disclosure.open?r.id:'';});
     const detail=document.createElement('div');detail.className='busRouteDetail';detail.style.setProperty('--route-color',r.color);
     const head=document.createElement('p');head.className='busRouteDirection';head.textContent=r.number+'번 · '+r.direction+' · 주요 '+(r.points.every(p=>p.kind==='stop')?'정류장':'경유 지점');detail.append(head);
     const boarding=busRows().filter(p=>routeForBusPlace(p)?.id===r.id);
@@ -111,7 +114,7 @@
     r.points.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='busRouteStop'+(i===activeBusStop?' is-active':'');b.dataset.busStop=String(i);const dot=document.createElement('span');dot.className='busRouteDot';dot.setAttribute('aria-hidden','true');const text=document.createElement('span');text.textContent=p.name;const end=document.createElement('small');end.textContent=i===0?'출발':i===r.points.length-1?'종점 인근':p.kind==='area'?'경유':'지도 보기';b.append(dot,text,end);b.onclick=()=>focusBusStop(r,i);detail.append(b);});
     const links=document.createElement('div');links.className='busRouteSources';links.append(makeRouteLink(r.source,'운행 정보 ↗'),makeRouteLink(r.mapSource,'상세 노선 ↗'));detail.append(links);
     const checked=document.createElement('small');checked.className='busRouteChecked';checked.textContent='2026.12.20 확인 · 정류장·운행 방향은 현장 안내 우선';detail.append(checked);
-    section.append(detail);
+    disclosure.append(detail);section.append(disclosure);
   }
   root.append(section);
  }
@@ -133,13 +136,13 @@
  }
  function select(key,{city,ids}={}){
   if(!def[key])return;window.MapSearchTrail?.exit();window.MapUX?.dismissSearch();window.ChatDock?.close();window.DestinationLine?.clear();window.NearbyBusinesses?.clear({refresh:false});
-  resetMode();if(typeof clearFocusedMapPlace==='function')clearFocusedMapPlace();mode=key;fitNext=true;bar.hidden=false;bar.dataset.mode=key;clear.textContent='전체 지도';if(key==='bus')activeBusRoute=window.BusRouteData?.listFor(city||state.city)?.[0]?.id||'';if(key==='michelin'&&Array.isArray(ids))michelinIds=new Set(ids);
+  resetMode();if(typeof clearFocusedMapPlace==='function')clearFocusedMapPlace();mode=key;fitNext=true;bar.hidden=false;bar.dataset.mode=key;clear.textContent='전체 지도';if(key==='michelin'&&Array.isArray(ids))michelinIds=new Set(ids);
   title.textContent=def[key][1];list.textContent='목록';list.onclick=()=>openSpecialList()||window.BrowseExperience?.openCurrentList();
   if(key==='michelin'){
    if(!data&&!loading)loading=Promise.resolve(window.MichelinDirectory.getData()).then(result=>{data=result.restaurants;loading=null;if(mode==='michelin'){fitNext=true;renderMarkers();}}).catch(()=>{loading=null;if(mode==='michelin'){title.textContent='미쉐린 불러오기 실패';list.textContent='다시 시도';list.onclick=()=>select('michelin');}});
    title.textContent=data?'미쉐린':'미쉐린 불러오는 중…';
   }
-  window.BrowseExperience?.selectCategory(def[key][2]||'all',def[key][3]||'all',{city,showResults:key!=='michelin'});if(key==='bus'){fitNext=true;renderMarkers();updateBusBar();}signal();
+  window.BrowseExperience?.selectCategory(def[key][2]||'all',def[key][3]||'all',{city,showResults:key!=='michelin'});if(key==='bus'){openBusList();fitNext=true;renderMarkers();updateBusBar();}signal();
  }
  function busKey(p){return [p.name,p.lat,p.lng].join('|');}
  function focusBus(p,{scroll=false}={}){
@@ -178,7 +181,7 @@
   const a=document.createElement('a');a.className='quickBusGuide';a.href='./guide/materials/';a.textContent='공항·시외 교통 여행자료 ↗';root.append(a);
   window.BrowseExperience?.sync();return true;
  }
- function openBusList(){busView='list';cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');window.BrowseExperience?.openCurrentList();renderBusList();byId('list').scrollTop=0;if(activeBusRoute){fitNext=true;renderMarkers();}}
+ function openBusList(){busView='list';expandedStopRoute='';cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');window.BrowseExperience?.openCurrentList();renderBusList();byId('list').scrollTop=0;if(activeBusRoute){fitNext=true;renderMarkers();}}
  function openSpecialList(){if(mode==='michelin'){window.MichelinDirectory?.open(state.city,{preserve:true});return true;}if(mode==='bus'){openBusList();return true;}return false;}
  function renderSpecial(){
   if(mode&&state.map?.setOptions&&(styledMap!==state.map||styledMode!==mode)){state.map.setOptions({styles:[{featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',elementType:'labels.icon',stylers:[{visibility:'off'}]}]});styledMap=state.map;styledMode=mode;}

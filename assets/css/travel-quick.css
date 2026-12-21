@@ -127,3 +127,10 @@ body.cleanMap .busBoardingGuide a{display:block;margin-top:4px;color:#315b94;fon
 /* Selecting a route is a map-only view on all screen sizes; only explicit list actions reopen it. */
 body.cleanMap .content[data-bus-view="map"] #businessSide{display:none!important;pointer-events:none!important}
 body.cleanMap .content[data-bus-view="map"] #travelQuickStatus:not([hidden]){display:flex!important}
+
+/* The bus list opens as a compact directory; stops are opt-in. */
+body.cleanMap .busStopsDisclosure{margin:8px 0 4px;border:1px solid #e1e7ee;border-radius:8px;background:#f8fafc;color:#324d68;font-size:12px}
+body.cleanMap .busStopsDisclosure>summary{cursor:pointer;font-weight:600;padding:9px 10px;min-height:34px;align-content:center}
+body.cleanMap .busStopsDisclosure>summary:focus-visible{outline:2px solid #1d63c1;outline-offset:-2px;border-radius:8px}
+body.cleanMap .busStopsDisclosure .busRouteDetail{margin-right:8px}
+@media(max-width:900px){body.cleanMap .busStopsDisclosure>summary{min-height:44px}}
