@@ -253,14 +253,31 @@ async function check(mobile){
   const entries=run('VERIFIED_BUSINESS_CONTACTS');
   for(const entry of entries){
     await action(`state.selected=${JSON.stringify(entry.id)};renderDetail()`);
-    const triggers=[...w.document.querySelectorAll('#detail [data-booking-inquiry]')];
+    const triggers=[...w.document.querySelectorAll('#detail .bookingButton')];
     assert.equal(triggers.length,1,'one booking action is shared by mobile and desktop');
     assert(triggers[0].textContent.includes('예약 문의'));
     assert(w.document.querySelector('#detail .detailQuickActions').classList.contains('hasBooking'));
     assert.equal(w.document.getElementById('detailBody').hidden,false,'booking details open ready to read on mobile and desktop');
     const depth=w.history.state.viettripPanelBack.depth,url=w.location.href;
+    const single=entry.channels.length===1;
+    if(single){
+      const channel=entry.channels[0];
+      assert.equal(triggers[0].tagName,'A','single verified channel opens directly');
+      assert.equal(triggers[0].href,channel.url);
+      assert.equal(triggers[0].target,channel.kind==='phone'?'':'_blank');
+      if(channel.kind!=='phone')assert.equal(triggers[0].rel,'noopener noreferrer');
+      assert.equal(triggers[0].hasAttribute('data-booking-inquiry'),false);
+      triggers[0].addEventListener('click',event=>event.preventDefault(),{once:true});
+      triggers[0].click();await pause();
+      assert(!dialog.open,'direct links do not add an unnecessary inquiry step');
+      assert.equal(w.location.href,url);assert.equal(w.history.state.viettripPanelBack.depth,depth);
+      assert.equal(run('state.selected'),entry.id);
+    }else assert.equal(triggers[0].dataset.bookingInquiry,entry.id);
+    // The inquiry API remains available for all entries. Exercise its history
+    // and clipboard behavior without navigating or calling single-channel links.
+    const openInquiry=()=>single?assert(run(`openBookingInquiry(${JSON.stringify(entry.id)})`)):triggers[0].click();
     // Repeat opening is idempotent and never creates duplicate dialog history.
-    triggers[0].click();await pause();assert(dialog.open);
+    openInquiry();await pause();assert(dialog.open);
     assert.equal(w.history.state.viettripPanelBack.depth,depth+1);
     assert(run(`openBookingInquiry(${JSON.stringify(entry.id)})`));await pause();
     assert.equal(w.history.state.viettripPanelBack.depth,depth+1);
@@ -320,10 +337,10 @@ async function check(mobile){
     w.history.back();await pause();assert(!dialog.open);
     assert(w.document.getElementById('detail').classList.contains('show'),'Back closes only the inquiry dialog');
     assert.equal(w.location.href,url);assert.equal(w.history.state.viettripPanelBack.depth,depth);
-    triggers[0].click();await pause();w.document.getElementById('closeBookingInquiry').click();await pause();
+    openInquiry();await pause();w.document.getElementById('closeBookingInquiry').click();await pause();
     assert(!dialog.open);assert.equal(w.history.state.viettripPanelBack.depth,depth);
     // Escape's default action in native <dialog> is a cancel followed by close.
-    triggers[0].click();await pause();
+    openInquiry();await pause();
     const cancel=new w.Event('cancel',{cancelable:true});
     if(dialog.dispatchEvent(cancel))dialog.close();await pause();
     assert(!dialog.open);assert.equal(w.history.state.viettripPanelBack.depth,depth);
