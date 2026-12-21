@@ -7,7 +7,7 @@
 
   function url(place){
     if(place?.michelinId)return window.MapSharing?.michelinUrl(place.michelinId)||'';
-    if(!validId(place?.id))return '';
+    if(!validId(place?.id))return window.MapSharing?.googleUrl(place)||'';
     return window.MapSharing?.businessUrl(place)||new URL('/share/business/'+encodeURIComponent(place.id),publicOrigin).href;
   }
   function text(place){
@@ -16,7 +16,7 @@
   }
   function html(place){
     if(!url(place))return '';
-    return `<button type="button" class="businessShareButton" ${place.michelinId?`data-michelin-share="${esc(place.michelinId)}"`:`data-business-share="${esc(place.id)}"`} aria-haspopup="dialog" aria-controls="businessShareDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3m-6 7 6 3"/></svg><span>공유</span></button>`;
+    return `<button type="button" class="businessShareButton" ${place.michelinId?`data-michelin-share="${esc(place.michelinId)}"`:place.id?`data-business-share="${esc(place.id)}"`:`data-google-share="${esc(place.placeId)}"`} aria-haspopup="dialog" aria-controls="businessShareDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3m-6 7 6 3"/></svg><span>공유</span></button>`;
   }
   let shareTrigger=null;
   function open(id,trigger){return openPlace(db().places.find(p=>p.id===id),trigger);}
@@ -32,7 +32,7 @@
       previewImage.alt=card.hasPhoto?card.name+' 사진':'베트남맵';
       previewImage.onerror=()=>{previewImage.onerror=null;previewImage.classList.add('shareLogo');previewImage.src=publicOrigin+'/assets/icons/vietmap-512.png?v=20261216-v2';};
       previewImage.src=card.image;
-      dialog.querySelector('#businessShareRating').textContent=card.rating!==null?'★ '+card.rating+' · 회원 평가 '+card.count+'개':card.ratingText;
+      dialog.querySelector('#businessShareRating').textContent=!place.id&&place.placeId?card.ratingText:card.rating!==null?'★ '+card.rating+' · 회원 평가 '+card.count+'개':card.ratingText;
       dialog.querySelector('#businessShareSummary').textContent=[card.labels,card.detail].filter(Boolean).join(' · ');
     }
     dialog.querySelector('#businessShareOptions').innerHTML=[
@@ -96,13 +96,15 @@
       const trigger=event.target.closest?.('[data-business-share]');
       if(trigger){event.preventDefault();open(trigger.dataset.businessShare,trigger);return;}
       const mic=event.target.closest?.('[data-michelin-share]');
-      if(mic){event.preventDefault();const place=window.PlaceSearch?.currentPlace();if(place?.michelinId===mic.dataset.michelinShare)openPlace(place,mic);}
+      if(mic){event.preventDefault();const place=window.PlaceSearch?.currentPlace();if(place?.michelinId===mic.dataset.michelinShare)openPlace(place,mic);return;}
+      const google=event.target.closest?.('[data-google-share]');
+      if(google){event.preventDefault();const place=window.PlaceSearch?.shareablePlace?.();if(place?.placeId===google.dataset.googleShare)openPlace(place,google);}
     });
     dialog.querySelector('#businessShareClose').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{
       document.removeEventListener('map-sharing-change',dialog._sharingUpdate);
       dialog._sharingUpdate=null;
-      const target=shareTrigger?.isConnected?shareTrigger:document.querySelector('#detail [data-business-share],#detail [data-michelin-share]');
+      const target=shareTrigger?.isConnected?shareTrigger:document.querySelector('#detail [data-business-share],#detail [data-michelin-share],#detail [data-google-share]');
       target?.focus({preventScroll:true});shareTrigger=null;
     });
   }
@@ -116,6 +118,24 @@
   function init(){
     initControls();
     const params=new URL(location.href).searchParams;
+    if(params.has('google_place')){
+      const placeId=params.get('google_place');
+      if(!/^[a-zA-Z0-9_-]{1,250}$/.test(placeId||''))return;
+      const row={placeId,name:'공유된 장소',source:'google'};
+      const box=document.createElement('div');box.className='businessShareNotice';box.setAttribute('role','status');box.textContent='공유된 장소를 불러오는 중…';document.querySelector('.mapwrap')?.append(box);
+      async function openShared(){
+        box.textContent='공유된 장소를 불러오는 중…';
+        try{
+          await Promise.allSettled([loadGoogle(),sharedBootstrapPromise||Promise.resolve()]);
+          if(!state.map||!window.PlaceSearch?.openGoogle)throw Error('map not ready');
+          await window.PlaceSearch.openGoogle(row);box.remove();
+        }catch{
+          box.textContent='지도를 연결하지 못했습니다. ';
+          const retry=document.createElement('button');retry.type='button';retry.textContent='다시 열기';retry.onclick=openShared;box.append(retry);
+        }
+      }
+      openShared();return;
+    }
     if(!params.has('place'))return;
     const id=params.get('place');
     const box=document.createElement('div');

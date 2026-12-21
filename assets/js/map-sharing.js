@@ -28,6 +28,11 @@
  function preview(place){
   if(!place)return {name:'일상탈출 베트남맵',title:'일상탈출 베트남맵',description:'베트남 맛집·숙소·회원 후기와 공항 승차장까지',image:fallbackImage,rating:null,count:0};
   if(place.michelinId){const name=tidy(place.name,120),ratingText=tidy(place.michelinTier,55)||'미쉐린 선정 업소',labels=[tidy(place.area,40),'식당',tidy(place.subcategory,40)].filter(Boolean).join(' · '),detail=tidy(place.address,145);return {name,title:name+' · '+ratingText,description:tidy([ratingText,labels,detail].filter(Boolean).join(' | '),190),image:fallbackImage,hasPhoto:false,rating:null,count:0,ratingText,labels,detail};}
+  if(!place.id&&place.placeId){
+    const name=tidy(place.name,120)||'Google 지도 장소',detail=tidy(place.address,145),rating=Number.isFinite(place.googleRating)?place.googleRating.toFixed(1):null,count=Math.max(0,Number(place.googleReviewCount)||0);
+    const ratingText=rating!==null?'Google 평점 ★ '+rating+' · 후기 '+count+'개':'Google 평가 정보 없음',labels='Google 지도 장소';
+    return {name,title:name+(rating?' · ★ '+rating:''),description:tidy([ratingText,labels,detail].filter(Boolean).join(' | '),190),image:fallbackImage,hasPhoto:false,rating,count,ratingText,labels,detail};
+  }
   let record={rating:null,count:0},reviews=[],available=true;
   try{if(typeof state!=='undefined'&&state.reviewsLoadFailed)available=false;if(available&&typeof stats==='function')record=stats(place.id);if(typeof db==='function')reviews=(db().reviews||[]).filter(r=>r.placeId===place.id);}catch{available=false;}
   const value=record?.rating==null?null:Number(record.rating),rating=available&&Number.isFinite(value)&&value>=1&&value<=5?value.toFixed(1):null;
@@ -42,6 +47,13 @@
  }
  function businessUrl(place){return place?.id&&/^[a-zA-Z0-9_-]{1,160}$/.test(place.id)?origin+'/share/business/'+encodeURIComponent(place.id):'';}
  function michelinUrl(id){return typeof id==='string'&&/^[a-zA-Z0-9_%.-]{1,200}$/.test(id)?origin+'/share/michelin/'+encodeURIComponent(id):'';}
+ function googleUrl(place){
+  if(!/^[a-zA-Z0-9_-]{1,250}$/.test(place?.placeId||''))return '';
+  const u=new URL('/share/google/'+encodeURIComponent(place.placeId),origin);
+  if(place.name)u.searchParams.set('name',tidy(place.name,120));
+  if(place.address)u.searchParams.set('address',tidy(place.address,145));
+  return u.href;
+ }
  async function copyUrl(link,container){
   if(!link)return false;
   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(link);return true;}}catch{}
@@ -50,7 +62,7 @@
   try{return Boolean(document.execCommand?.('copy'));}catch{return false;}finally{holder.remove();focused?.focus({preventScroll:true});}
  }
  function payload(place){
-  const p=preview(place);return {title:p.title,text:p.description,url:(place?.michelinId?michelinUrl(place.michelinId):businessUrl(place))||origin+'/'};
+  const p=preview(place);return {title:p.title,text:p.description,url:(place?.michelinId?michelinUrl(place.michelinId):businessUrl(place)||googleUrl(place))||origin+'/'};
  }
 
  // HTML-aware editors receive the actual picture, rating and summary. Text-only
@@ -169,5 +181,5 @@
   if(kakao){if(!ready)return false;try{window.Kakao.Share.sendDefault({objectType:'feed',content:{title:data.title,description:data.text,imageUrl:p.image,link:{mobileWebUrl:data.url,webUrl:data.url}},buttons:[{title:place?'업소 위치 보기':'베트남맵 열기',link:{mobileWebUrl:data.url,webUrl:data.url}}]});return true;}catch{return false;}}
   if(!nativeAvailable(place))return false;try{await navigator.share(nativePayload(place));return true;}catch(error){return error?.name==='AbortError';}
  }
- window.MapSharing={preview,payload,businessUrl,michelinUrl,copyUrl,clipboardCard,copyCard,cardImage,saveCardImage,copyCardImage,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
+ window.MapSharing={preview,payload,businessUrl,michelinUrl,googleUrl,copyUrl,clipboardCard,copyCard,cardImage,saveCardImage,copyCardImage,share,nativeAvailable,helpText,get kakaoReady(){return ready},get kakaoState(){return kakaoState}};
 })();

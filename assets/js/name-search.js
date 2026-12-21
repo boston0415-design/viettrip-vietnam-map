@@ -12,6 +12,17 @@
   // again (e.g. Saigon Square must stay one alias, and bar is not part of barber).
   const pattern=new RegExp(aliases.map(({alias})=>/[a-z]/.test(alias)?'(?<![a-z])'+escape(alias).replace(/ /g,'\\s*')+'(?![a-z])':escape(alias).replace(/ /g,'\\s*')).join('|'),'gi');
   function canonical(s){return normalize(window.SearchVocabulary?.googleQuery(s)||window.AIQueryIntent?.searchGoogleQuery(s)||s).replace(pattern,m=>aliases.find(a=>a.alias.replace(/ /g,'')===m.replace(/ /g,''))?.word||m).replace(/\s+/g,' ').trim();}
+  // Expand an unambiguous shorthand for this development, not all "city view" names.
+  function cityViewIntent(s){
+    const key=normalize(s).replace(/(?:선라이즈|썬라이즈)/g,'sunrise ').replace(/시티\s*뷰/g,'cityview ').replace(/\bcity\s*view\b/g,'cityview').replace(/(?:블록|블럭|타워|동)/g,' block ').replace(/\b(?:tower|thap)\b/g,'block').replace(/\s+/g,' ').trim();
+    const m=key.match(/^(?:sunrise\s*)?cityview(?:\s*(?:block\s*)?([ab])(?:\s*block)?)?(?:\s+(?:ho chi minh|hcmc|호치민|7군|quan 7|vietnam|viet nam))*$/);
+    if(!m)return null;
+    const tower=(m[1]||'').toUpperCase();
+    return {tower,query:'Sunrise CityView'+(tower?' Block '+tower:'')+' Nguyen Huu Tho Ho Chi Minh'};
+  }
+  function googleQuery(s){
+    return cityViewIntent(s)?.query||canonical(s);
+  }
   const initials=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
   const vowels=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
   const endings=['','k','k','ks','n','nj','nh','t','l','lk','lm','lp','ls','lt','lp','lh','m','p','ps','t','t','ng','t','t','k','t','p','h'];
@@ -33,5 +44,5 @@
     }
     return -1;
   }
-  window.NameSearch={normalize,canonical,score,matches:(name,q,details='')=>score(name,q,details)>=0,googleQuery:canonical};
+  window.NameSearch={normalize,canonical,score,matches:(name,q,details='')=>score(name,q,details)>=0,googleQuery,cityViewIntent};
 })();

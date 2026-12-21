@@ -120,6 +120,6 @@
  if(byId('aiTab'))navObserver.observe(byId('aiTab'),{attributes:true,attributeFilter:['aria-selected']});
  window.addEventListener('resize',updateNav);document.addEventListener('mobile-sheet-change',updateNav);document.addEventListener('travel-quick-change',updateNav);updateNav();
  // Phones open the map itself; desktop retains simultaneous map and list.
- const initial=()=>{if(!document.getElementById('sharedAIData')&&!new URLSearchParams(window.location.search).has('place')){if(window.matchMedia('(max-width:900px)').matches)showMap();else browse?.click();}updateNav();};
+ const initial=()=>{if(!document.getElementById('sharedAIData')&&!new URLSearchParams(window.location.search).has('place')&&!new URLSearchParams(window.location.search).has('google_place')){if(window.matchMedia('(max-width:900px)').matches)showMap();else browse?.click();}updateNav();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initial,{once:true});else initial();
 })();

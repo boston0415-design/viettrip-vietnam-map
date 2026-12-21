@@ -17,7 +17,26 @@
         const match=aliasRank>=0 || words.every(word=>haystack.includes(word)) || (compact.length>=3 && name.replace(/ /g,'').includes(compact));
         return {p,match,rank:aliasRank>=0?aliasRank:name===key?0:name.startsWith(key)?1:name.includes(key)?2:5};
       }).filter(x=>x.match).sort((a,b)=>a.rank-b.rank||String(a.p.name).localeCompare(String(b.p.name),'ko'))
-      .slice(0,8).map(({p})=>({id:p.id,name:p.name,address:[CITY_DATA[placeCityKey(p)]?.label,p.address||p.area].filter(Boolean).join(' · '),source:'member'}));
+      .slice(0,8).map(({p})=>({id:p.id,name:p.name,address:[CITY_DATA[placeCityKey(p)]?.label,p.address||p.area].filter(Boolean).join(' · '),source:'member',placeId:p.googlePlaceId||googlePhotoSavedId(googlePhotoKey(p))||undefined}));
+  }
+  const cityView=q=>window.NameSearch?.cityViewIntent(q);
+  const cityViewA={source:'google',placeId:'ChIJs4ybpH0vdTER3iOzHpY64Ws',name:'Sunrise CityView - Block A',address:'33 Nguyễn Hữu Thọ, Tân Hưng, Hồ Chí Minh 700000, Việt Nam'};
+  function matchesCityView(row,intent){
+    if(!intent)return true;
+    const name=text(row.name).replace(/city\s*view/g,'cityview').replace(/(?:선라이즈|썬라이즈)/g,'sunrise ').replace(/시티\s*뷰/g,'cityview ').replace(/(?:블록|블럭|타워|동)/g,' block ').replace(/\s+/g,' ').trim();
+    const address=text(row.address);
+    if(row.placeId===cityViewA.placeId)return intent.tower!=='B';
+    if(!/\bsunrise\s*cityview\b/.test(name)&&!(/\bcityview\b/.test(name)&&/nguyen huu tho/.test(address)))return false;
+    if(!intent.tower)return true;
+    const block=new RegExp('(?:^| )(?:(?:block|tower|thap) )?'+intent.tower.toLowerCase()+'(?: |$)');
+    return block.test(name);
+  }
+  function mergeMatches(q,local,googleRows=[]){
+    const intent=cityView(q),matchingLocal=local.filter(r=>matchesCityView(r,intent)),memberIds=new Set(matchingLocal.map(row=>row.placeId).filter(Boolean));
+    const known=intent&&intent.tower!=='B'?[cityViewA]:[];
+    const seen=new Set(memberIds);
+    const other=[...known,...googleRows].filter(r=>r.placeId&&!seen.has(r.placeId)&&matchesCityView(r,intent)&&seen.add(r.placeId));
+    return [...matchingLocal,...other.slice(0,5)];
   }
   function show(message=''){
     const list=byId('placeSearchList'),box=byId('placeSearchResults');if(!list)return;
@@ -51,6 +70,9 @@
   }
   async function suggestions(q,version){
     if(request?.q===q && request.version===version)return request.promise;
+    if(cityView(q)?.tower==='A'){
+      rows=mergeMatches(q,localMatches(q));show();return rows;
+    }
     const lib=window.google?.maps?.places;
     if(!lib?.AutocompleteService || !state.map){show(rows.length?'회원 등록 업소입니다. Google 검색은 지도 연결 후 사용할 수 있어요.':'지도 연결 후 다시 검색해 주세요.');return rows;}
     service ||= new lib.AutocompleteService();
@@ -63,9 +85,9 @@
           ...(center?{locationBias:{center,radius:50000}}:{})
         });
         if(version!==revision || q!==input().value.trim())return [];
-        const local=localMatches(q),memberIds=new Set(local.map(row=>{const p=db().places.find(p=>p.id===row.id);return p?.googlePlaceId||(p?googlePhotoSavedId(googlePhotoKey(p)):null)}));
+        const local=localMatches(q);
         const selectedKey=rows[active]?rowKey(rows[active]):null;
-        rows=[...local,...(predictions||[]).filter(p=>!memberIds.has(p.place_id)).slice(0,5).map(p=>({placeId:p.place_id,name:p.structured_formatting?.main_text||p.description,address:p.structured_formatting?.secondary_text||'',source:'google'}))];
+        rows=mergeMatches(q,local,(predictions||[]).map(p=>({placeId:p.place_id,name:p.structured_formatting?.main_text||p.description,address:p.structured_formatting?.secondary_text||'',source:'google'})));
         active=selectedKey?rows.findIndex(row=>rowKey(row)===selectedKey):-1;show();return rows;
       }catch{
         if(version===revision)show(rows.length?'Google 연결이 지연됩니다. 회원 등록 업소는 선택할 수 있어요.':'Google 검색에 연결하지 못했습니다. 검색 버튼으로 다시 시도해 주세요.');
@@ -78,9 +100,9 @@
     syncClear();
     if(event?.type==='input' && external?.loading)closeDetailPanel();
     revision++;clearTimeout(timer);request=null;query=input().value.trim();active=-1;
-    if(!query){session=null;dismiss();return;}
+    if(!query){session=null;rows=[];dismiss();return;}
     window.MapUX?.beginSearch('place');
-    rows=localMatches(query);show(composing?'입력 중…':query.length<2?'두 글자 이상 입력하면 Google 장소도 찾아드려요.':'Google 장소 확인 중…');
+    rows=mergeMatches(query,localMatches(query));show(composing?'입력 중…':query.length<2?'두 글자 이상 입력하면 Google 장소도 찾아드려요.':'Google 장소 확인 중…');
     if(composing||query.length<2)return;
     const version=revision,q=query;timer=setTimeout(()=>suggestions(q,version),350);
   }
@@ -100,6 +122,7 @@
     const selection=selectPlace(p.id,true,false);setDetailExpanded(true);await selection;
   }
   function currentPlace(){return external?.place||null;}
+  function shareablePlace(){const p=external?.place;if(!p)return null;return {...p,googleRating:external.raw?.rating,googleReviewCount:external.raw?.user_ratings_total};}
   function clearExternal(){
     if(!external)return;
     external=null;state.searchCandidate=null;
@@ -251,6 +274,7 @@
   // ambiguity still needs the user to choose the correct branch.
   function directMatch(candidates,q){
     if(!Array.isArray(candidates)||!candidates.length)return null;
+    const intent=cityView(q);if(intent&&!intent.tower)return null;
     if(candidates.length===1)return candidates[0];
     const keys=new Set([text(q),text(window.NameSearch?.googleQuery(q)||q)].map(v=>v.replace(/\s+(?:vietnam|viet nam)$/,'').trim()).filter(Boolean));
     const exact=candidates.filter(row=>keys.has(text(row.name))||keys.has(text(row.name+' '+(row.address||''))));
@@ -278,7 +302,7 @@
     try{
       const result=await googlePhotoRequest(svc,'findPlaceFromQuery',{query:(window.NameSearch?.googleQuery(q)||q)+' Vietnam',fields:['place_id','name','formatted_address','geometry'],...(currentCity()?.center?{locationBias:{center:currentCity().center,radius:50000}}:{})});
       if(version!==revision)return;
-      rows=(result||[]).map(p=>({placeId:p.place_id,name:p.name,address:p.formatted_address,position:p.geometry?.location,source:'google'}));
+      rows=mergeMatches(q,localMatches(q),(result||[]).map(p=>({placeId:p.place_id,name:p.name,address:p.formatted_address,position:p.geometry?.location,source:'google'})));
       const direct=directMatch(rows,q);if(direct)return select(direct);show();
     }catch{if(version===revision)show('검색 연결이 지연됩니다. 잠시 후 검색 버튼을 다시 눌러주세요.');}
   }
@@ -314,7 +338,7 @@
     panel.classList.add('show','externalDetail');document.querySelector('.mapwrap').classList.add('detailOpen');
     panel.innerHTML=`<div class="detailHeader"><div class="detailTitleWrap"><h2>${esc(p.name)}</h2><p class="externalSource">Google 지도 장소</p></div><button id="detailCloseBtn" class="detailClose" type="button" aria-label="상세 닫기">×</button></div>
       <div class="externalMeta">${Number.isFinite(raw.rating)?`<span class="externalRating">★ ${raw.rating.toFixed(1)}</span><a href="${esc(maps)}" target="_blank" rel="noopener noreferrer">Google 후기 ${(raw.user_ratings_total||0).toLocaleString()}개 ↗</a>`:''}${hours?`<span>${hours}</span>`:''}</div>
-      <div class="detailQuickActions externalActions"><button type="button" id="detailExpandBtn" aria-controls="detailBody">상세보기</button>${directions}<button type="button" class="grabButton" data-grab-address="${esc(p.address||p.name)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}">그랩</button>${phone?`<a class="externalCall" href="tel:${esc(dial)}">전화</a>`:website?`<a class="externalCall" href="${esc(website)}" target="_blank" rel="noopener noreferrer">웹사이트 ↗</a>`:''}</div>
+      <div class="detailQuickActions externalActions"><button type="button" id="detailExpandBtn" aria-controls="detailBody">상세보기</button>${directions}<button type="button" class="grabButton" data-grab-address="${esc(p.address||p.name)}" data-grab-name="${esc(p.name)}" data-grab-lat="${esc(p.lat??'')}" data-grab-lng="${esc(p.lng??'')}">그랩</button>${window.BusinessShare?.html(p)||''}${phone?`<a class="externalCall" href="tel:${esc(dial)}">전화</a>`:website?`<a class="externalCall" href="${esc(website)}" target="_blank" rel="noopener noreferrer">웹사이트 ↗</a>`:''}</div>
       <div class="externalRegisterBar">${!entry.loading&&!entry.error&&position(p)?'<button type="button" id="registerSearchPlace" class="btn primary">이 업소 등록</button>':''}</div>
       <div id="detailBody" class="detailBody"><p class="externalLoad" role="status">${entry.loading?'장소 정보를 불러오는 중…':entry.error?'상세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':''}</p>
       ${entry.error?'<button type="button" id="retryPlaceDetails" class="btn">다시 불러오기</button>':''}${window.BusinessContacts?.html(p,raw,null,!entry.loading)||''}
@@ -351,5 +375,5 @@
     const resize=()=>{const rect=field.closest('.search').getBoundingClientRect(),viewport=window.visualViewport;byId('placeSearchResults').style.maxHeight=Math.max(100,(viewport?.height||innerHeight)+(viewport?.offsetTop||0)-rect.bottom-12)+'px'};
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);field.addEventListener('focus',resize);resize();
   }
-  window.PlaceSearch={init,submit,openQuery,directMatch,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,clearQuery,exitSelection,travelDestination};
+  window.PlaceSearch={init,submit,openQuery,directMatch,openGoogle,openMember,openMichelin,verifiedMichelinCandidate,currentPlace,shareablePlace,clearExternal,renderDetail:renderExternal,localMatches,dismiss,clearQuery,exitSelection,travelDestination};
 })();
