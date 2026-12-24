@@ -5,6 +5,47 @@
   const validId=id=>typeof id==='string' && /^[a-zA-Z0-9_-]{1,160}$/.test(id);
   let openedId=null;
 
+  // Only the ESCAPE ON composer may request the selected public map card.
+  const cafeOrigin='https://escapeonvn-community.yujin75.chatgpt.site';
+  function cafeCard(place){
+    if(!place||['karaoke','bar'].includes(place.category))return null;
+    const map=url(place);
+    if(!map||!place.name)return null;
+    return {map,name:String(place.name).slice(0,120),address:String(place.address||'').slice(0,300),
+      area:String(place.area||'').slice(0,48),category:String(place.category||'').slice(0,32)};
+  }
+  function cafeChoice(){
+    if(!document.getElementById('detail')?.classList.contains('show'))return null;
+    const p=typeof state!=='undefined'&&state.selected&&typeof db==='function'
+      ?db().places.find(row=>row.id===state.selected):window.PlaceSearch?.shareablePlace?.();
+    return cafeCard(p);
+  }
+  function setupCafePicker(){
+    const token=new URLSearchParams(location.search).get('escape_pick');
+    if(window.parent===window||!/^[a-f0-9]{32}$/.test(token||''))return;
+    let observer,previous;
+    function report(force){
+      let place=null;
+      try{place=cafeChoice();}catch{}
+      const next=JSON.stringify(place);
+      if(force||previous!==next){
+        previous=next;
+        window.parent.postMessage({type:'escape-map-selection',token,place},cafeOrigin);
+      }
+    }
+    window.addEventListener('message',event=>{
+      if(event.origin!==cafeOrigin||event.source!==window.parent||event.data?.type!=='escape-map-connect'||event.data.token!==token)return;
+      const detail=document.getElementById('detail');
+      if(!observer&&detail){
+        observer=new MutationObserver(()=>report(false));
+        observer.observe(detail,{childList:true,attributes:true,attributeFilter:['class']});
+      }
+      report(true);
+    });
+  }
+  setupCafePicker();
+
+
   function url(place){
     if(place?.michelinId)return window.MapSharing?.michelinUrl(place.michelinId)||'';
     if(!validId(place?.id))return window.MapSharing?.googleUrl(place)||'';
@@ -41,6 +82,15 @@
       '<button type="button" class="copyBtn kakaoShareButton" data-kakao-share hidden>카카오톡 공유</button>',
       '<details class="shareFallback"><summary>미리보기가 안 보일 때</summary><div class="shareFallbackBody"><p>카드 내용을 글쓰기 창에 붙여넣거나, 이미지를 첨부하세요.</p><button type="button" class="copyBtn shareCardCopy" data-card-copy>사진·별점·설명 복사</button><button type="button" class="copyBtn shareImageSave" data-card-save>이미지 파일 저장</button></div></details>'
     ].join('');
+    const cafeData=window.parent===window?cafeCard(place):null;
+    if(cafeData){
+      const link=document.createElement('a');
+      link.href=cafeOrigin+'/#write?'+new URLSearchParams(cafeData);
+      link.target='_blank';link.rel='noopener noreferrer';link.className='copyBtn';
+      link.textContent='ESCAPE ON에 이 장소로 글쓰기';
+      link.style.cssText='display:flex;justify-content:center;align-items:center;grid-column:1/-1;line-height:1.45;min-height:44px;text-decoration:none;background:#145947;color:white;border-radius:10px;padding:9px 12px';
+      dialog.querySelector('#businessShareOptions').prepend(link);
+    }
     const hint=dialog.querySelector('#businessShareHint');
     const kakaoButton=dialog.querySelector('[data-kakao-share]');
     const nativeButton=dialog.querySelector('[data-native-share]');
