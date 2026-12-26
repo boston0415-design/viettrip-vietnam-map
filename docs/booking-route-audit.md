@@ -1,5 +1,29 @@
 # 예약 경로 점검 기록
 
+## 2026-12-26
+
+기준 main: `46decef8d3adfa742ba579eab621cb05c573ba5b`. 공개 업체 171곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 14곳과 기존 업체 경로 8곳·교통 예매 1곳을 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Uraetei (545 Trần Hưng Đạo) | [공식 사이트](https://www.uraetei-yakiniku.com.vn/)는 요청 검증 화면이며 [공식 Facebook](https://www.facebook.com/uraeteiBBQJapan)은 열람 실패. 제3자 목록의 543–545–547 주소·공통 번호만으로 현행 운영자 예약 안내를 확정하지 않고 보류, 2027-01-09 재확인. 접근 제한을 우회하지 않았다. |
+| 더 챔버 (21 Nguyễn Như Uyên) | 검색 결과는 광고·대행 상담·지역 소개 위주로 운영자의 직접 예약 안내와 서비스 범위를 대조하지 못했다. 패키지·대행 상담 경로를 추가하지 않고 보류, 동일 후보 반복을 줄이기 위해 2027-01-26 또는 운영자 공식 안내 확보 시 재검토. |
+| Gardenia (CT5 Trần Văn Lai) | 지역 식당 목록·[Capichi 배달 소개](https://www.order.capichiapp.com/en/ha-noi/my-dinh-1/restaurant/capichistorecd17f2)만으로 운영자 지정 좌석 예약 채널을 확인하지 못했다. 배달 주문을 예약으로 바꾸지 않고 보류, 2027-01-09 재확인. |
+| 이가철판 (Đình Thôn), 가마솥 (10A CT4), 새우공장 (kios 11B2 CT4), 남매식당 (10B, 107 CT5) | 이가는 제3자 목록의 일반 번호·예약 태그, [가마솥 지역 목록](https://www.kfoodup.com/ko/restaurant/gamasot-restaurant-tu-liem)·[남매 배달 소개](https://www.order.capichiapp.com/ja/ha-noi/phuong-tu-liem/restaurant/capichistoreb36de4)는 지점 소개뿐이며 운영자 직접 예약 안내는 검증하지 못했다. 새우공장은 등록 지점과 공식 채널을 함께 확인할 출처가 없고 한국 동명 업체는 제외했다. 네 곳 보류, 2027-01-09 재확인. |
+| 꾹각꽌 (10 Đặng Tất), Tib (187 Ter Hai Bà Trưng) | [꾹각꽌 공식 길 안내](https://cucgachquan.com/vi/an-bua-com-nha/duong-den-cuc-gach-quan.html)의 주소는 같지만 전화는 구형 표기이며 [Chọn bàn](https://cucgachquan.com/vi/mam-com-gia-dinh-viet-nam/chon-ban.html)은 좌석 소개다. 번호를 임의 변환하지 않았다. [Tib 공식 연락 페이지](https://www.tib-huerestaurant.com.vn/lien-he/)는 열람 실패. 현행 예약 접수 목적을 확인하지 못해 두 곳 보류, 2027-01-09 재확인. |
+| 행님아 푸미흥·빈홈점, 보배반점 (S36 Sky Garden 1), 바다마트, Quán 79 (44 Đề Thám) | 지점별 지역 목록·배달·방문 자료의 전화는 운영자 원문으로 대조하지 못했다. [보배반점 공식 해외 목록](https://bobaebanjum.co.kr/store/foreign_find.php)에 등록 지점 예약 연락처가 없으며 본사 가맹 문의는 제외했다. 제3자가 공식 계정으로 소개한 [Quán 79 Facebook 후보](https://www.facebook.com/quan79quanangiadinh/)도 열람 실패. 다섯 곳 보류, 2027-01-09 재확인. |
+| 포한푹 (19 Ngô Gia Tự) | [기존 공식 Facebook](https://www.facebook.com/phohanhphuc/)과 [웹사이트 후보](https://phohanhphuc.com/)는 열람 실패. 제3자 번호를 공식 변경으로 채택하거나 접속 실패를 채널 폐기로 단정하지 않았다. 기존 연결·확인일 유지, 2027-01-09 재확인. |
+| MZ Club (56 Bùi Thị Xuân) | [기존 예약·연락 화면](https://mzentertainment.vn/lien-he)은 검색 도구 열람 실패. 일반 HTTP 공개 HTML에서는 같은 주소와 예약 이름·전화·인원·날짜·시간·확정 연락 요청 항목을 확인했다. 초기 제출 버튼은 비활성 상태여서 전체 동작·실제 접수는 미확인. 제출하지 않고 기존 연결·확인일 유지, 2027-01-09 재확인. |
+| 사이공 프린세스 | [공식 달력](https://www.saigonprincess.com.vn/calendar)은 날짜·잔여석이 동적 템플릿이며 [공식 연락 안내](https://www.saigonprincess.com.vn/contact)는 05 Nguyễn Tất Thành 승선 장소와 예약 연락 안내를 유지한다. 실제 예약 가능 날짜·확정 여부는 미확인. 기존 연결·확인일 유지, 2027-01-09 재확인. |
+| Another Bake Shop (25/27 Nguyễn Bỉnh Khiêm), 오니스시 하노이 (21 Ngõ 39 Đình Thôn) | Another의 [기존 Facebook](https://www.facebook.com/another.sgbakeshop/)·[Instagram](https://www.instagram.com/another.bakeshop/)과 Onisushi의 [기존 Facebook](https://www.facebook.com/onisushihanoi/)·[카카오 오픈채팅](https://open.kakao.com/o/gxpspU3b)은 공개 열람 실패. 현행 접수 여부는 미확인이며 기존 연결·확인일 유지, 2027-01-09 재확인. |
+| 골든로터스 힐링 월드 (16A Street No. 10) | [공식 지점 안내](https://goldenlotus.world/en/branches)의 주소·028 3823 9000과 직접 연결한 [Zalo](https://zalo.me/2553481319661089451)·[Messenger](https://m.me/JjimJilBangQ3)가 기존 경로와 같다. Zalo 도착 상호는 Golden Lotus Q2 Membership이나 대화 본문은 비어 있고 Messenger는 열람 실패. 실제 접수·확정은 미확인. 기존 연결·확인일 유지, 2027-01-26 재확인. |
+| 아일라스파 사이공, East West Brewing – Sai Gon | [Ayla 공식 사이트](https://aylaspa.com/)는 Central Saigon · 141–143 Lê Thị Riêng과 +84 888 545 767을 유지하며 채용·하노이 번호는 제외했다. [East West 공식 탭룸](https://eastwestbrewing.vn/taproom/ho-chi-minh)의 Book a table은 [기존 Facebook](https://www.facebook.com/eastwestbrewing.saigon/)으로 연결되나 Facebook 내부는 열람 실패. 두 곳 기존 연결·확인일 유지, 2027-01-26 재확인. |
+| 사이공역 | [베트남철도 공식 사이트](https://vr.com.vn/)의 온라인 예매 목적지는 계속 [dsvn.vn](https://dsvn.vn/)이다. 공개 본문의 오래된 이용 안내를 현행 요금·환불 조건으로 간주하지 않았고 동적 열차 검색·구매는 수행하지 않았다. 기존 연결·확인일 유지, 2027-01-26 재확인. |
+
+운영 지도에 반영할 새로 검증된 경로 변경이나 새로 확정된 중요한 주소 불일치·끊어진 링크는 없다. 운영 코드·업체 데이터·기존 확인일은 유지하고 조사 결과·미확인 사유·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제·이메일 발송을 하지 않았다.
+
+검증: `booking-inquiries.test.cjs`와 `booking-links.test.cjs`의 모바일/데스크톱 분기, URL·직접 연결·문의창·복사·뒤로가기·닫기·필터 보존 검사 및 Pages 빌드·diff 검사가 통과했다. 전체 CI나 실제 브라우저/기기 검증 통과로 확대해 보고하지 않는다. 이 기록 배포의 공개 결과는 해당 커밋의 Cloudflare Pages 검사에 남긴다.
+
 ## 2026-12-25
 
 기준 main: `c5afb5a2260a41ea9c36a86514178694c5d133c7`. 공개 업체 171곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 1곳, 기존 2지점의 카카오 후보와 기존 직접 예약 3곳을 점검했다.
