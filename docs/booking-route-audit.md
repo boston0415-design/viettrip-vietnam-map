@@ -1,5 +1,27 @@
 # 예약 경로 점검 기록
 
+## 2026-12-27
+
+기준 main: `7bfa0de4b70dee01af51c3faccc93a418f24404a`. 공개 업체 172곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록 1곳을 우선 조사했으며 기존 연결의 지점 불일치·그 밖의 미조사 업체는 없었다. 재확인 예정 미연결 9곳과 기존 경로 4곳도 점검했다. 데이터베이스는 읽기만 했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Lucky Shot - Golf Entertainment Center - 럭키샷 / `3594adbb-4a79-429c-b126-b9455caa0d21` | 신규 등록 주소 1417 Nguyễn Văn Linh. [제3자 지점 목록](https://restaurantguru.com/Lucky-Shot-Ho-Chi-Minh-City)이 제시한 [사이트 후보](https://70a478feae90.godaddysites.com/)는 검색 도구 열람 실패했으나 일반 HTTP 공개 HTML에서 럭키샷 상호·같은 주소·0852 254 529를 확인했다. 내용은 골프 장비·쇼핑·일반 연락 양식으로 예약 접수 목적과 현행 운영자 지정 여부를 확정하지 못했다. [소개 자료](https://www.scribd.com/document/777164517/Lucky-Shot-Introduce)·업소록 번호나 광고 제휴 카카오를 예약 경로로 추가하지 않고 미확인 보류, 2027-01-10 재확인. |
+| 기름진 멜로 (48 Hưng Phước 2), 쇼부 푸미흥 (49 Phạm Văn Nghị) | [기름진 멜로 지역 소개](https://vnkorlife.com/sorashop/shop/DdGXowfTfnPlkkSeZjR490PRMWJ2__food)는 업소록에서 미리 마련한 상점이며 사진·메뉴 등록 문의를 포함해 식당 예약 직접 접수 목적을 대조하지 못했다. 쇼부도 지역 업소 목록 외 운영자 예약 원문을 확인하지 못했다. 두 곳 보류, 2027-01-10 재확인. |
+| 전봇대 식당 (CT4), 클럽 하우스 (112-TT3 Trần Văn Lai) | 전봇대 [Facebook 후보](https://www.facebook.com/profile.php?id=61555590120381)는 열람 실패, 지역 목록 번호는 직접 예약 근거로 삼지 않았다. Clubhouse의 같은 주소 [배달 소개](https://www.order.capichiapp.com/en/ha-noi/phuong-tu-liem/restaurant/Clubhousepizzachiken)는 좌석 예약 근거가 아니며 [VGD 연락 안내](https://vgd.com.vn/lien-he/)는 골프이므로 등록 식당에 연결하지 않았다. 두 곳 보류, 2027-01-10 재확인. |
+| Every Half Vinhomes Central Park (208 Nguyễn Hữu Cảnh) | [공식 Store 22](https://www.everyhalf.vn/store)의 주소·0838 999 020은 유지되나 사전 좌석 예약·주문 접수 목적은 확인하지 못했다. 일반 지점 번호만으로 추가하지 않고 보류, 2027-01-10 재확인. |
+| 산수갑산 (214 Phạm Thái Bường), Bun Moc Thanh Mai (14 Trương Định) | 산수갑산은 지역 목록·중개 상담 위주이며 운영자 지정 직접 예약 채널은 미확인. Bun Moc [Facebook 후보](https://www.facebook.com/629717840416280)는 열람 실패이고 제3자 배달·예약 권고 표기를 식당 공식 안내로 간주하지 않았다. 두 곳 보류, 2027-01-10 재확인. |
+| BORNGA Lý Tự Trọng (45 Lý Tự Trọng) | [공식 지점 목록](https://www.bornga.kr/location/)의 주소·090-131-7335는 유지되지만 [지점 Facebook](https://www.facebook.com/borngaltt/)은 접근 제한이다. 번호의 존재만으로 현행 예약 접수 목적을 확정하지 않고 보류, 2027-01-10 재확인. |
+| 닥터펫 (23 Nguyễn Văn Linh) | [등록 병원 Facebook](https://www.facebook.com/BenhvienDr.Pet/)은 접근 제한이며 [별도 Doctor Pet 사이트](https://doctorpet.vn/)는 114 Lê Văn Lương이다. 등록 병원과 운영 관계·이전 여부는 여전히 미확인으로 기존 불일치 보류를 유지한다. 별도 사이트 양식은 연결하지 않고 2027-01-10 또는 등록 정보 변경 시 재확인. 기존 문제를 신규로 반복 알림하지 않는다. |
+| Bánh Mì Huynh Hoa (26 Lê Thị Riêng) | [공식 연락 페이지](https://banhmihuynhhoa.vn/lien-he/)와 [개인정보 안내](https://banhmihuynhhoa.vn/chinh-sach-bao-mat/) 직접 열람은 실패했으나 검색 보존 공식 본문에 같은 지점·기존 033 8044 646 주문 Hotline이 유지된다. 함께 표기된 대표번호로 임의 교체하거나 전체 접수 가능으로 단정하지 않았다. 기존 연결·확인일 유지, 2027-01-10 재확인. |
+| Mayonaka Sushi (175 Đề Thám) | [공식 예약 안내](https://mayonakasushi.com/en/sushi/)의 주소·예약 전화 +84 76 7447999와 직접 연결한 [Messenger](https://m.me/215286331667084)·[WhatsApp](https://wa.me/84767447999)은 기존 경로와 같다. 도착 채팅 화면은 열람 실패. 같은 페이지의 QUICK RESERVATION 이름·전화·이메일·날짜·시간·인원 입력도 확인했으나 실제 렌더링·양식 동작·접수 성공은 미검증으로 별도 직접 예약 경로는 추가하지 않았다. 기존 문의 연결·확인일 유지, 양식 후보는 2027-01-03 재확인. |
+| Yuugatei Mutsumian (15/7 Lê Thánh Tôn) | [공식 지점 목록](https://yuugatei.vn/en/he-thong-nha-hang-yuugatei-en/)과 [공식 예약 화면](https://yuugatei.vn/en/dat-ban-yuugatei-en/)의 HCM Cơ Sở 1 · 같은 주소, 이름·전화·지점·날짜·시간·인원 항목이 유지된다. 15/1 다른 지점은 제외하며 제출·잔여석·확정 여부는 확인하지 않았다. 기존 연결·확인일 유지, 2027-01-27 재확인. |
+| 꽌웃웃 (168 Võ Văn Kiệt) | [기존 예약 화면](https://www.quanutut.com/book)은 공개 텍스트에 앱 틀만 반환한다. 일반 HTTP HTML의 Book a table 설명과 해당 페이지가 제공하는 공개 스크립트를 점검했다. 실제 렌더링·동적 잔여석·접수는 재검증하지 않았으며 기존 연결·확인일 유지, 2027-01-10 재확인. |
+
+운영 지도에 반영할 새로 검증된 경로 변경이나 새로 확정된 중요한 주소 불일치·끊어진 링크는 없다. 운영 코드·업체 데이터·기존 확인일은 유지하고 신규 조사 이력·보류 사유·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제·이메일 발송을 하지 않았다.
+
+검증: `booking-inquiries.test.cjs`와 `booking-links.test.cjs`의 모바일/데스크톱 분기, URL·직접 연결·문의창·복사·뒤로가기·닫기·필터 보존 검사 및 Pages 빌드·diff 검사가 통과했다. 전체 CI나 실제 브라우저/기기 검증 통과로 확대해 보고하지 않는다. 이 기록 배포의 공개 결과는 해당 커밋의 Cloudflare Pages 검사에 남긴다.
+
 ## 2026-12-26
 
 기준 main: `46decef8d3adfa742ba579eab621cb05c573ba5b`. 공개 업체 171곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정인 미연결 14곳과 기존 업체 경로 8곳·교통 예매 1곳을 점검했다.
