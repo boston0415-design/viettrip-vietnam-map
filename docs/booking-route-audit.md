@@ -1,5 +1,30 @@
 # 예약 경로 점검 기록
 
+## 2026-12-28
+
+기준 main: `dc18adf664731e9219b064f87e8ec4ef33158f63`. 공개 업체 172곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정 미연결 7곳과 기존 업체 경로 9곳·교통 지점 5곳을 점검했다. 전날 조사한 럭키샷 등은 기록된 다음 확인일을 유지했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| Wonton Noodles 44 (44 Lê Quốc Hưng), Cơm 48 (Vĩnh Hội) | Wonton [Facebook 후보](https://www.facebook.com/100043686416337)는 열람 실패이며 업소록의 구형·현행 번호를 운영자 예약 안내로 대조하지 못했다. Cơm 48도 공개 지도·지역 식당 소개·배달 자료 외 직접 예약 목적지는 미확인. 두 곳 보류, 2027-01-11 재확인. |
+| 풍투이 (4 Đường Số 2, Hiệp Bình) | 검색 자료는 제휴·중개 상담이며 운영자 지정 직접 채널과 일반 마사지 예약 서비스 범위를 확인하지 못했다. 해당 패키지 경로는 추가하지 않고 기존 보류 유지, 동일 후보 반복을 줄이기 위해 2027-01-28 또는 운영자 공식 안내 확보 시 재검토. |
+| Sen Trắng Spa (72 Trần Đình Xu) | [Facebook 후보](https://www.facebook.com/profile.php?id=61558113301151)는 열람 실패. 새로 찾은 [Vio 서비스 목록](https://vioapp.io/vi-vn/shop/sen-trang-spa-wellness-81Vzj41N/services)·[소개](https://vioapp.io/vi-vn/shop/sen-trang-spa-wellness-81Vzj41N/about)에 같은 주소·마사지/헤드스파와 예약 버튼은 있으나 운영자가 지정한 계정·예약 플랫폼인지 교차 검증하지 못했다. 제3자 글의 다른 스파 사이트·번호를 연결하지 않고 보류, 2027-01-11 재확인. |
+| 마루카메 우동 (215 Lý Tự Trọng) | [운영사 지점 목록](https://lotusgroup.com.vn/dia-chi/)의 검색 보존 본문에는 같은 주소가 남아 있으나 후속 열람은 요청 검증 화면이었다. 운영자 직접 예약·주문 문의 목적은 미확인. 접근 제한을 우회하거나 본사 채용 번호를 사용하지 않고 보류, 2027-01-11 재확인. |
+| Pizza 4P’s Le Thanh Ton | [공식 지점](https://pizza4ps.com/vn/location/931/)의 8/15 Lê Thánh Tôn과 등록 Vincom Building 주소의 기존 불일치가 유지된다. 예약 사이트가 있다는 이유로 다른 지점·브랜드 공통 경로를 붙이지 않고 보류 유지, 2027-01-11 또는 등록 정보 변경 시 재확인. 기존 문제를 신규로 반복 알림하지 않는다. |
+| 콩카페 The Manor | [공식 지점](https://congcaphe.com/store-detail/ha-noi/307/cong-caphe-the-mannor)의 B011–B012·+84 911 866 509가 유지된다. 일반 연락처·고객 경험 의견 수렴 안내만으로 사전 예약·주문 접수 목적을 확정하지 않고 보류, 2027-01-11 재확인. |
+| 로이스치과 (155 Phạm Thái Bường) | [기존 상담 출처](https://roycedental-vn.com/Onlineconsultation)·[홈페이지](https://roycedental-vn.com/)는 열람 실패했고 이번 검색에서도 현행 상담 원문을 확보하지 못했다. 접속 실패만으로 기존 번호 폐기를 단정하거나 제3자 번호로 대체하지 않았다. 기존 연결·확인일 유지, 2027-01-04 재확인. |
+| FUME (74/7 Hai Bà Trưng), Hum Signature (34 Võ Văn Tần) | [FUME 공식 프로필](https://beacons.ai/dinewithfume)의 BOOK YOUR TABLE은 같은 TableCheck 업소의 experiences 화면으로 연결된다. [기존 message 진입점](https://www.tablecheck.com/en/dinewithfume/reserve/message)도 같은 상호·재개 화면을 반환하므로 끊어진 링크로 단정하지 않았다. [Hum 공식 사이트](https://hum-dining.vn/en/)의 Signature 예약도 같은 [TableCheck 업소](https://www.tablecheck.com/en/hum-signature/reserve/message)이며 기존 베트남어 진입점 상호도 유지된다. 전체 지점·날짜·인원·조건 입력은 재검증하지 못해 두 곳 기존 연결·확인일 유지, 2027-01-11 재확인. |
+| Shan Dimsum (57–59 Phù Đổng Thiên Vương) | [기존 Facebook](https://www.facebook.com/p/SHAN-DIMSUM-61555667754674/)은 공개 열람 실패. 현행 예약 안내는 미확인이며 제3자 번호로 대체하지 않고 기존 연결·확인일 유지, 2027-01-11 재확인. |
+| 렉스 호텔 | [기존 공식 직접 예약 화면](https://www.rexhotelsaigon.com/discover-benefits-of-direct-booking/)의 Book Now·체크인/체크아웃 입력이 유지된다. 실제 객실·요금·접수 성공은 확인하지 않았으며 기존 연결·확인일 유지, 2027-01-28 재확인. |
+| The View Rooftop Bar, SH Garden Thảo Điền | [The View 공식 안내](https://ducvuonghotel.com/en/restaurant-2/)의 예약 전화 +84 944 795 522와 [SH Garden 공식 안내](https://shgarden.com.vn/vi/)의 26 Ngô Quang Huy·지점 예약 전화 0965 596 266이 기존 경로와 같다. 다른 지점·호텔 객실 예약으로 바꾸지 않았다. 소셜 내부·실제 접수는 재검증하지 않았으며 기존 연결·확인일 유지, 2027-01-28 재확인. |
+| 카라벨 사이공, 파크 하얏트 사이공 | [Caravelle 공식 연락 안내](https://www.caravellehotel.com/contact-us/)의 19–23 Lam Son Square·+84 28 3823 4999·객실 예약 이메일과 [Hyatt 공식 지점](https://www.hyatt.com/park-hyatt/en-US/saiph-park-hyatt-saigon)의 2 Lam Son Square·+84 28 3824 1234가 유지된다. Caravelle 식당·스파 예약 번호를 객실 문의로 섞지 않고 기존 대표전화·확인일 유지, 2027-01-28 재확인. |
+| 바익당 선착장 · 사이공 워터버스 | [공식 선착장](https://saigonwaterbus.com/ben-tau-bach-dang)의 10B Tôn Đức Thắng과 [온라인 예매 안내](https://saigonwaterbus.com/dat-ve-truc-tuyen)가 유지된다. 출발 전 일정 확인·변경/환불 제한 안내는 있으나 동적 잔여석·결제는 검사하지 않았다. 기존 연결·확인일 유지, 2027-01-28 재확인. |
+| 시티투어 버스 · 호치민 2곳 / 하노이 2곳 | [호치민 공식 상품](https://hopon-hopoff.vn/tour/1-round-ho-chi-minh-city-panoramic-bus-tour/)의 낮 중앙우체국·야간 92–96 Nguyễn Huệ, [하노이 공식 상품](https://hopon-hopoff.vn/tour/1-round-hanoi-panoramic-bus-tour/)의 호안끼엠·오페라하우스 집결 안내가 유지된다. 하노이 Meeting point는 금요일 19:30 이후 오페라하우스로 안내하므로 날짜별 집결 장소 확인 문구를 보존한다. 페이지 내 운행시간 표기는 일관되지 않아 특정 시간표를 지도에 새로 복사하지 않았으며 상품·예매 안내만 점검했다. 실제 날짜 선택·잔여석·결제는 미검증. 네 곳 기존 연결·확인일 유지, 2027-01-11 재확인. |
+
+운영 지도에 반영할 새로 검증된 경로 변경이나 새로 확정된 중요한 주소 불일치·끊어진 링크는 없다. 운영 코드·업체 데이터·기존 확인일은 유지하고 후보·미확인 사유·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제·이메일 발송을 하지 않았다.
+
+검증: `booking-inquiries.test.cjs`와 `booking-links.test.cjs`의 모바일/데스크톱 분기, URL·직접 연결·문의창·복사·뒤로가기·닫기·필터 보존 검사 및 Pages 빌드·diff 검사가 통과했다. 전체 CI나 실제 브라우저/기기 검증 통과로 확대해 보고하지 않는다. 이 기록 배포의 공개 결과는 해당 커밋의 Cloudflare Pages 검사에 남긴다.
+
 ## 2026-12-27
 
 기준 main: `7bfa0de4b70dee01af51c3faccc93a418f24404a`. 공개 업체 172곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록 1곳을 우선 조사했으며 기존 연결의 지점 불일치·그 밖의 미조사 업체는 없었다. 재확인 예정 미연결 9곳과 기존 경로 4곳도 점검했다. 데이터베이스는 읽기만 했다.
