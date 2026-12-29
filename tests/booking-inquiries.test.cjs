@@ -18,7 +18,17 @@ async function check(mobile){
     db=()=>contactFixture;
     Object.assign(state,{cat:'spa',sub:'발마사지',query:'keep',ratingFilter:'4'});
     const savedCriteria=JSON.stringify([state.cat,state.sub,state.query,state.ratingFilter]);
-    assert.equal(VERIFIED_BUSINESS_CONTACTS.length,41,'retain prior inquiries and add Mayonaka official channels');
+    assert.equal(VERIFIED_BUSINESS_CONTACTS.length,42,'retain prior inquiries and add 74 Banh Mi official order inquiry');
+    const banhmi74=VERIFIED_BUSINESS_CONTACTS.find(p=>p.id==='9d2807f0-6dc9-43ea-b76b-1061e61e3769');
+    assert.equal(banhmi74.name,'74 - Bánh Mì, Cafe & Tea');
+    assert.equal(banhmi74.category,'restaurant');
+    assert.equal(banhmi74.address,'74/7 Hai Bà Trưng, Bến Nghé, Quận 1, Hồ Chí Minh 700000 베트남');
+    assert.equal(banhmi74.sourceUrl,'https://hthousevn.com/delivery-catering/');
+    assert.equal(banhmi74.verifiedOn,'2026-12-29');
+    assert.deepEqual(banhmi74.channels.map(c=>[c.kind,c.url]),[['facebook','https://www.facebook.com/74banhmicafe'],['phone','tel:+842838251676']]);
+    assert(banhmi74.note.includes('공통 연락 번호'));
+    assert(banhmi74.note.includes('좌석 예약 가능 여부는 별도로 문의'));
+    assert(banhmi74.note.includes('문의만으로 예약이 확정되지는 않습니다'));
     const mayonaka=VERIFIED_BUSINESS_CONTACTS.find(p=>p.id==='8190a405-b068-4be3-bb6d-1517cb54064f');
     assert.equal(mayonaka.name,'Mayonaka Sushi');
     assert.equal(mayonaka.category,'restaurant');

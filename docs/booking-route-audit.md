@@ -1,5 +1,27 @@
 # 예약 경로 점검 기록
 
+## 2026-12-29
+
+기준 main: `bba4fd38af17c06d9bb0ca621afc75f3cd6a9ee8`. 공개 업체 173곳과 기존 연결 74곳의 id/name/category/address를 대조했다. 신규 등록 1곳을 우선 조사했으며 기존 연결 지점 불일치·그 밖의 미조사 업체는 없었다. 재확인 예정 미연결 7곳과 기존 경로 7곳도 점검했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| 74 - Bánh Mì, Cafe & Tea / `9d2807f0-6dc9-43ea-b76b-1061e61e3769` | **공식 주문 문의 추가.** 등록 74/7 Hai Bà Trưng와 [운영사 브랜드 안내](https://hthousevn.com/brands/)의 Hoa Túc Co., Ltd 소유·운영 관계를 대조했다. 해당 페이지가 직접 연결한 [운영사 소개 PDF](https://hthousevn.com/wp-content/uploads/2025/11/HTH_PRESENTATION-11.2025_DRAFT.pdf)는 검색 도구 열람 실패했으나 일반 HTTP로 받은 PDF 텍스트의 74 브랜드 구역에서 같은 주소·028 3825 1676·FB 74banhmicafe를 확인했다. [현재 운영사 주문 페이지](https://hthousevn.com/delivery-catering/)의 74 전용 ORDER NOW도 [동일 Facebook](https://www.facebook.com/74banhmicafe)으로 연결되며 공통 전화가 유지된다. 이 Facebook과 운영사 공통 전화만 예약 문의로 추가했다. 지점·수량·날짜·시간·수령 방법을 명시하고 좌석 예약은 별도 확인하도록 안내한다. Facebook 내부는 접근 제한이므로 실제 메시지·접수 성공은 미확인. 추정 Messenger·Zalo·다른 브랜드 주문 양식은 제외. 2027-01-12 재확인. |
+| Dong Pho Restaurant (57 Hồ Xuân Hương), Onsi Spa (등록 08 Nguyễn Thiện Thuật) | [Dong Pho 공식 연락 페이지](https://www.dongphorest.vn/contact-1)는 주소·일반 전화·이메일만 유지하며 예약 접수 목적은 미확인. [Onsi 공식 사이트](https://onsispa.com/)는 여전히 6/30 Nguyễn Thiện Thuật라 등록 08과의 기존 차이가 해소되지 않았다. 같은 상호의 번호만으로 연결하지 않고 두 곳 보류, 2027-01-12 또는 등록 정보 변경 시 재확인. 기존 주소 문제를 신규로 반복 알림하지 않는다. |
+| 꽌 94 (94 Đinh Tiên Hoàng), 1군 맛찬들 (6–8 Tôn Thất Tùng) | Quán 94의 제3자 지점 목록에서 나온 [Facebook 후보](https://www.facebook.com/367043186698682)는 열람 실패. 84번지 동명 업소와 구별할 운영자 예약 원문은 미확인. 맛찬들 [Facebook 후보](https://www.facebook.com/Matchandeulbbq.hcm)·[사이트 후보](https://matchandeulbbq.com)는 열람 실패이며 목록마다 다른 번호로 교체하지 않았다. 두 곳 보류, 2027-01-12 재확인. |
+| Pearl 93 KTV, 넘버원 KTV | Pearl은 제3자 업소록·예약 대행·소셜 복제 자료 외 운영자 지정 직접 채널을 대조하지 못했다. 넘버원도 등록 104 Ký Con을 언급한 광고·중개 안내는 있으나 운영 주체·일반 노래방 예약 서비스 범위를 확정하지 못했다. 해당 패키지·대행 상담을 연결하지 않고 두 곳 보류, 동일 후보 반복을 줄이기 위해 2027-01-29 또는 운영자 공식 안내 확보 시 재검토. |
+| 서울 불고기 (34 Trần Quang Khải) | [사이트 후보](https://seoulbulgoginhatrang.lovable.app/)의 같은 주소·Reservations 전화는 유지되지만 운영자가 지정한 사이트인지 확인하지 못했다. 연결된 [Instagram](https://www.instagram.com/seoulbulgogi_nhatrang)·[Facebook 공유 목적지](https://www.facebook.com/share/1B8zjeQPsx/)도 열람 실패. 사이트 존재만으로 공식 경로를 추가하지 않고 보류, 2027-01-12 재확인. |
+| NJ184 (184 Trần Hưng Đạo) | [기존 연락 페이지](https://nj184barbershop.com/lien-he)는 열람 실패. 검색에 보존된 [공식 홈페이지](https://nj184barbershop.com/)에는 같은 주소·0708 999 184 Đặt lịch가 유지되나 두 달 전 검색 본문으로 현재 접수·소셜 전체를 재검증한 것으로 보지 않았다. 별도 일반 대표번호로 바꾸지 않고 기존 연결·확인일 유지, 2027-01-05 재확인. |
+| Haidilao Crescent Mall | [쇼핑몰 공식 지점](https://www.crescentmall.com.vn/tenants/haidilao)은 같은 업소·6층을 유지한다. [기존 예약 화면](https://haidilaohotpot.vn/en/dat-ban)은 로딩 텍스트만 반환해 동적 지점 선택·날짜·시간·조건 전체는 미검증. 일반 지점 연락처나 대행 예약으로 대체하지 않고 기존 연결·확인일 유지, 2027-01-05 재확인. |
+| 삼원정 Mỹ Đình | [공식 홈페이지](https://samwonjung.vn/home)의 Booking → My Dinh는 기존 [inline 지점](https://inline.app/booking/samwonjung/mydinh)으로 연결되고 [공식 연락 안내](https://samwonjung.vn/contact)의 Lot 08-TT4·한국어/VN·EN 전화는 유지된다. inline 본문은 비어 전체 양식·날짜별 잔여석은 재검증하지 못했다. 기존 연결·확인일 유지, 2027-01-12 재확인. |
+| 갈비로만 (20 Trần Văn Lai), Cua Nghị Nguyễn 2 (150A Lý Thái Tổ) | [갈비로만 기존 Facebook](https://www.facebook.com/galbiroman20tt4tvl/)·[Cua Nghị Nguyễn 기존 Facebook](https://www.facebook.com/p/Cua-Ngh%E1%BB%8B-Nguy%E1%BB%85n-100075508165326/)은 공개 열람 실패. 현행 접수 안내는 미확인이며 기존 연결·확인일 유지, 2027-01-12 재확인. |
+| Phở Thìn Mỹ Đình | [운영사 공식 안내](https://phothinhanoi.vn/gioi-thieu)의 CT9 Mỹ Đình 1층·024 3200 6379가 기존 연결과 일치한다. 계정 내부·실제 전화 접수는 재검증하지 않았으며 기존 연결·확인일 유지, 2027-01-29 재확인. |
+| THREE TABOM SPA | [공식 사이트](https://www.threetabomspa.com/eng)의 The Garden Shopping Mall G+1층·+84 38 430 8587·Book Now가 연결한 [기존 Facebook](https://web.facebook.com/threetabomspa)은 동일하다. 도착 화면은 열람 실패로 대화 가능 여부는 미확인. 기존 연결·확인일 유지, 2027-01-29 재확인. |
+
+반영 후 직접 예약 33곳·문의 42곳(합계 75곳), 교통 예약 7곳. 기존 예약 경로·업체 데이터·회원 등록/후기·혜택 기능은 변경하지 않았다. 새로 확정된 중요한 주소 불일치·끊어진 링크는 없었다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제·이메일 발송을 하지 않았다.
+
+검증: 신규 지점의 정확한 id/name/category/address·공식 URL·문의/확정 구분과 기존 경로를 `booking-inquiries.test.cjs`·`booking-links.test.cjs`로 검사했다. 모바일/데스크톱 UI·지점 불일치 차단·현재 데이터 재검증·복사·뒤로가기·닫기·필터 보존 및 Pages 빌드·diff 검사가 통과했다. 실제 브라우저/기기·Facebook 내부·접수 성공이나 전체 CI 통과로 확대해 보고하지 않는다. 이 변경 배포의 공개 결과는 해당 커밋의 Cloudflare Pages 검사에 남긴다.
+
 ## 2026-12-28
 
 기준 main: `dc18adf664731e9219b064f87e8ec4ef33158f63`. 공개 업체 172곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정 미연결 7곳과 기존 업체 경로 9곳·교통 지점 5곳을 점검했다. 전날 조사한 럭키샷 등은 기록된 다음 확인일을 유지했다.

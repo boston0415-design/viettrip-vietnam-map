@@ -336,6 +336,20 @@ const VERIFIED_BUSINESS_BOOKINGS=Object.freeze([
 // Booking/contact channels are copied from the operator site, never inferred from a phone/name.
 const VERIFIED_BUSINESS_CONTACTS=Object.freeze([
   {
+    "id": "9d2807f0-6dc9-43ea-b76b-1061e61e3769",
+    "name": "74 - Bánh Mì, Cafe & Tea",
+    "category": "restaurant",
+    "address": "74/7 Hai Bà Trưng, Bến Nghé, Quận 1, Hồ Chí Minh 700000 베트남",
+    "mode": "inquiry",
+    "sourceUrl": "https://hthousevn.com/delivery-catering/",
+    "note": "HT House 운영사의 74 Bánh Mì 공식 주문 문의입니다. 공통 연락 번호로 문의할 때 74/7 Hai Bà Trưng의 74 Bánh Mì 지점이라고 알리고 수량·날짜·시간·수령 방법을 확인하세요. Facebook 내부 접수는 재검증하지 못했으며 로그인이 필요할 수 있습니다. 좌석 예약 가능 여부는 별도로 문의하세요. 문의만으로 예약이 확정되지는 않습니다.",
+    "channels": [
+      {"kind": "facebook", "url": "https://www.facebook.com/74banhmicafe"},
+      {"kind": "phone", "url": "tel:+842838251676", "display": "+84 28 3825 1676"}
+    ],
+    "verifiedOn": "2026-12-29"
+  },
+  {
     "id": "8190a405-b068-4be3-bb6d-1517cb54064f",
     "name": "Mayonaka Sushi",
     "category": "restaurant",
