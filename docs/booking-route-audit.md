@@ -22,6 +22,10 @@
 
 검증: 신규 지점의 정확한 id/name/category/address·공식 URL·문의/확정 구분과 기존 경로를 `booking-inquiries.test.cjs`·`booking-links.test.cjs`로 검사했다. 모바일/데스크톱 UI·지점 불일치 차단·현재 데이터 재검증·복사·뒤로가기·닫기·필터 보존 및 Pages 빌드·diff 검사가 통과했다. 실제 브라우저/기기·Facebook 내부·접수 성공이나 전체 CI 통과로 확대해 보고하지 않는다. 이 변경 배포의 공개 결과는 해당 커밋의 Cloudflare Pages 검사에 남긴다.
 
+배포: 변경 커밋 `76e635186ca9ce6b4513fe245fa09fee50bc7848`의 Cloudflare Pages와 `production-assets` 검사가 성공했다. 운영 HTML·버전 갱신된 예약 JS 및 해당 배포 미리보기의 예약 JS를 검증 소스와 바이트 대조했다.
+
+조치 필요: [전체 CI](https://github.com/boston0415-design/viettrip-vietnam-map/actions/runs/52423315879/job/162164497638)는 실패했다. 기존 12월 21일 기록의 업체 목록 문자열·공항 경로 개수 실패 외에 `route-place-search.test.cjs:8`의 검색어 변환 기대 불일치를 이번에 추가 확인했다. 기대값은 `sunrise cityview`, 실제는 `Sunrise CityView Nguyen Huu Tho Ho Chi Minh`이며 로컬에서도 재현된다. 해당 검색 코드·검사는 기준 main에서 변경하지 않았으므로 이번 예약 경로 추가가 원인이라고 단정하거나 실제 검색 서비스 장애로 확대하지 않는다. 예약 로컬 검사는 통과했지만 CI의 기존 검사 묶음은 건너뛰었으므로 전체 통과로 보고하지 않는다. 검색 검사·구현 정합성 조정은 이번 범위 밖이라 수정하지 않고 채팅으로 문제만 알린다.
+
 ## 2026-12-28
 
 기준 main: `dc18adf664731e9219b064f87e8ec4ef33158f63`. 공개 업체 172곳과 기존 예약·문의 연결 74곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정 미연결 7곳과 기존 업체 경로 9곳·교통 지점 5곳을 점검했다. 전날 조사한 럭키샷 등은 기록된 다음 확인일을 유지했다.
