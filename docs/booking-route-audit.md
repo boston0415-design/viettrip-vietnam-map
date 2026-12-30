@@ -1,5 +1,28 @@
 # 예약 경로 점검 기록
 
+## 2026-12-30
+
+기준 main: `4ae6beeffc850be28e86e44770ae127eaee5b459`. 공개 업체 173곳과 기존 예약·문의 연결 75곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정 미연결 9곳과 기존 경로 7곳을 점검했다. 전날 추가한 74 Bánh Mì와 다른 보류 업체는 기록된 다음 확인일을 유지했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| 베테랑 (126B Hồng Bàng) | [브랜드 공식 사이트](https://veteranbbq.com/)의 나트랑 지점 주소는 유지되지만 현재 예약·소셜 안내는 Hoàn Kiếm 하노이용이다. 하노이 번호·예약을 나트랑에 연결하지 않고 보류, 2027-01-13 재확인. |
+| EmoSpa (등록 Nam Kỳ Khởi Nghĩa) | [공식 지점 목록](https://www.emospa.vn/en/branches)은 CN2 · 193A/7 Nam Kỳ Khởi Nghĩa·예약 전화 0931 477 279를 유지한다. 등록 주소는 도로명만 있어 동일 지점을 확정하지 못했다. 기존 보류 유지, 2027-01-13 또는 등록 정보 변경 시 재확인. |
+| 비엔동 마사지 (275A Phạm Ngũ Lão) | [운영사 스파·사우나 안내](https://haithanhgroup.com/dich-vu-spa-va-xong-hoi/)의 Massage Viễn Đông 지점·0818 08 33 88은 유지되나 일반 지점 연락처 외 사전 마사지 예약 접수 안내는 확인하지 못했다. 호텔 객실 양식·다른 지점 번호를 대신 연결하지 않고 보류, 2027-01-13 재확인. |
+| Orchid Spa (160 Hoàng Hoa Thám), JD68 (09 Biệt Thự) | Orchid는 공개 지도·여행 소개에서 해당 지점을 확인했으나 [Facebook 후보](https://www.facebook.com/orchidspanhatrang)는 열람 실패. 제3자 160/161 주소·상이한 번호를 운영자 확정 이전 정보로 간주하지 않았다. JD68의 [기존 소개 후보](https://nightclub.com.vn/en/jd68-skybar-nt)는 여전히 지역 바 목록으로 이동하며 다른 자료도 제3자 소개·대행뿐이다. 두 곳 운영자 직접 예약 안내 미확인으로 보류, 2027-01-13 재확인. |
+| Palms Bistro (50 Lê Thánh Tôn), Ichibanken (161 Nguyễn Thiện Thuật) | [Palms Facebook 후보](https://www.facebook.com/PalmsBistroNhaTrang/)·[기존 Ichibanken 지점 후보](https://ichibanken.com/pages/restaurant)는 열람 실패. 새로 확보한 [Ichibanken 본사 공식 지점 목록](https://www.bestmore.jp/en/tenpo)에 나트랑 등록 주소와 +84 79 546 7028은 있으나 TEL 표기 외 예약 접수 목적은 미확인. 다른 베트남/일본 지점·일반 전화만으로 연결하지 않고 두 곳 보류, 2027-01-13 재확인. |
+| Dubai business Club (16 Mạc Thị Bưởi), BOSS Restaurant & KTV (27–29–31 Đường số 9A) | 지역 소개·광고·예약 대행·소셜 복제 자료 외 운영자 지정 직접 예약 경로를 검증하지 못했다. BOSS의 제3자 자료에 운영 여부·번호가 엇갈려 현재 영업 중단으로 단정하지 않았다. 일반 노래방 예약과 구분되지 않는 패키지·대행 상담은 추가하지 않고 두 곳 보류, 동일 후보 반복을 줄이기 위해 2027-01-30 또는 운영자 공식 안내 확보 시 재검토. |
+| 꽌부이 Original (19 Ngô Văn Năm) | [공식 지점 예약 양식](https://quan-bui.com/original/)의 같은 지점·이름·이메일·전화·날짜·시간·인원 입력과 직원 확정 안내가 유지된다. 페이지에 포함된 성공/오류 메시지는 실제 제출 결과가 아니며 신청·접수·잔여석은 시험하지 않았다. 기존 연결·확인일 유지, 2027-01-30 재확인. |
+| 더 데크 사이공 | [공식 사이트](https://www.thedecksaigon.com/)의 Reservation은 [기존 TableCheck](https://www.tablecheck.com/en/the-deck-saigon/reserve/landing)로 연결되며 상호·인원·날짜·시간 선택·예약 정책이 유지된다. 좌석 요청 가능 여부나 실제 예약 확정은 확인하지 않고 기존 연결·확인일 유지, 2027-01-30 재확인. |
+| Tam Quan CN7 (355 Lê Văn Lương), Phở Việt Nam (14 Phạm Hồng Thái) | [Tam Quan 공식 사이트](https://www.bunquayphuquoc.com.vn/)의 CN7 주소·038 985 6780·브랜드 Facebook 링크와 [Phở Việt Nam 공식 지점 안내](https://phovietnam.vn/mach-ban-quan-pho-dem-giua-trung-tam-quan-1)의 주소·028 3820 1237·[기존 Zalo 목적지](https://zalo.me/0943635050)가 유지된다. Zalo 도착 화면은 열람 실패이며 계정 내부·전화 접수는 미검증. 두 곳 기존 연결·확인일 유지, 2027-01-30 재확인. |
+| Nha Khoa Blossom (119–121 Võ Văn Tần) | [공식 연락 페이지](https://nhakhoablossom.vn/ve-blossom/thong-tin-lien-he/)의 직접 열람은 실패했으나 검색 보존 공식 본문은 같은 주소·028 2210 3280·상담 안내를 유지한다. 본문의 잘린 별도 번호로 교체하지 않았고 소셜 목적지·실제 상담 접수 전체는 재검증하지 않았다. 기존 연결·확인일 유지, 2027-01-06 재확인. |
+| Steak Love The Villa (290 Điện Biên Phủ) | [공식 지점 연락 안내](https://steaklove.vn/pages/lien-he)의 같은 지점·0944 565 557이 기존 번호와 일치한다. 공통 대표번호·다른 지점 번호로 바꾸지 않고 기존 연결·확인일 유지, 2027-01-30 재확인. |
+| Vinpearl Landmark 81, Autograph Collection | [Marriott 공식 지점](https://www.marriott.com/en-us/hotels/sgnak-vinpearl-landmark-81-autograph-collection/overview/)의 720A Điện Biên Phủ·호텔명·숙박 날짜/객실/인원 조회가 유지된다. 특정 날짜 객실·요금·조건·결제는 확인하지 않았으며 운영 주체가 특정되지 않은 별도 Landmark 건물 등록에는 이 경로를 적용하지 않았다. 기존 연결·확인일 유지, 2027-01-30 재확인. |
+
+운영 지도에 반영할 새로 검증된 경로 변경이나 새로 확정된 중요한 주소 불일치·끊어진 링크는 없다. 운영 코드·업체 데이터·기존 확인일은 유지하고 새 공식 후보·미확인 사유·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제·이메일 발송을 하지 않았다. 이전에 보고한 주소 보류·전체 CI 불일치를 신규 문제로 반복 알림하지 않는다.
+
+검증: `booking-inquiries.test.cjs`·`booking-links.test.cjs`의 모바일/데스크톱 분기·URL·직접 연결·문의창·복사·뒤로가기·닫기·필터 보존 및 Pages 빌드·diff 검사가 통과했다. 실제 브라우저/기기·외부 접수 성공이나 전체 CI 통과로 확대해 보고하지 않는다. 이 기록 배포의 공개 결과는 해당 커밋의 Cloudflare Pages 검사에 남긴다.
+
 ## 2026-12-29
 
 기준 main: `bba4fd38af17c06d9bb0ca621afc75f3cd6a9ee8`. 공개 업체 173곳과 기존 연결 74곳의 id/name/category/address를 대조했다. 신규 등록 1곳을 우선 조사했으며 기존 연결 지점 불일치·그 밖의 미조사 업체는 없었다. 재확인 예정 미연결 7곳과 기존 경로 7곳도 점검했다.
