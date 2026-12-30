@@ -26,6 +26,12 @@ jobs:
         run: |
           npm install --no-save --package-lock=false jsdom@26.1.0 playwright@1.55.0
           npx playwright install chromium # runner already has browser libraries; avoid external apt repository failures
+      - name: Map startup, search index and selection regression
+        run: |
+          node tests/map-startup.test.cjs
+          node tests/place-search-index.test.cjs
+          node tests/selection-performance.test.cjs
+          node tests/review-preservation.test.cjs
       - name: Exact AI answer sharing regression
         run: node tests/ai-answer-share.test.cjs
       - name: AI answer scrolling and chat navigation regression
@@ -177,12 +183,17 @@ jobs:
           console.log('PASS public Michelin share preview');
           // The exact legacy URL reported in Naver Cafe must render a unique
           // preview even while still serving the complete interactive map.
+          // Shared URLs must load the same interactive scripts as the main map.
+          const scripts=paths.filter(p=>p.startsWith('assets/packs/')&&p.endsWith('.js'));
+          const sources=await Promise.all(scripts.map(p=>fs.readFile('dist-pages/'+p,'utf8')));
+          if(!sources.some(src=>src.includes('/* assets/js/michelin-directory.js */')))throw new Error('Missing Michelin directory in map build');
+          const hasMapScripts=html=>scripts.every(p=>html.includes('src="./'+p+'"'));
           const legacy=new URL('?michelin=danang-la-maison-1888',base);
           for(const agent of ['NaverPreviewVerification/1.0','MessengerPreviewVerification/1.0']){
             const check=new URL(legacy);check.searchParams.set('deployment_check',process.env.GITHUB_SHA);
             const response=await fetch(check,{headers:{'User-Agent':agent,'Cache-Control':'no-cache'},signal:AbortSignal.timeout(15000),redirect:'manual'});
             const html=await response.text(),title=urlMeta(html,'og:title'),description=urlMeta(html,'og:description'),photo=urlMeta(html,'og:image');
-            if(response.status!==200||response.headers.get('x-map-link-preview')!=='michelin'||!title?.includes('La Maison 1888')||!title.includes('미쉐린 1스타')||!description?.includes('현대 프랑스 파인다이닝')||!photo?.includes('digital.ihg.com')||urlMeta(html,'og:url')!==legacy.href||!html.includes('michelin-directory.js')||(html.match(/property="og:title"/g)||[]).length!==1)throw new Error('Legacy Michelin metadata missing: '+response.status+' '+title+' '+description+' '+photo);
+            if(response.status!==200||response.headers.get('x-map-link-preview')!=='michelin'||!title?.includes('La Maison 1888')||!title.includes('미쉐린 1스타')||!description?.includes('현대 프랑스 파인다이닝')||!photo?.includes('digital.ihg.com')||urlMeta(html,'og:url')!==legacy.href||!hasMapScripts(html)||(html.match(/property="og:title"/g)||[]).length!==1)throw new Error('Legacy Michelin metadata missing: '+response.status+' '+title+' '+description+' '+photo);
             const image=await fetch(photo,{signal:AbortSignal.timeout(15000)});
             const mime=image.headers.get('content-type')||'';const bytes=(await image.arrayBuffer()).byteLength;
             if(!image.ok||!mime.startsWith('image/')||bytes<1000)throw new Error('Official La Maison photo not accessible: '+image.status+' '+mime+' '+bytes);
@@ -190,7 +201,7 @@ jobs:
           }
           const oldBusiness=new URL('?place=96880ccd-6015-44a1-bd7a-16185782ae70&navigate=1',base);
           const ob=await fetch(oldBusiness,{signal:AbortSignal.timeout(15000),redirect:'manual'});const oh=await ob.text();
-          if(ob.status!==200||ob.headers.get('x-map-link-preview')!=='business'||!urlMeta(oh,'og:title')?.includes('OM Nướng')||!urlMeta(oh,'og:image')?.includes('/share/photo/')||!oh.includes('michelin-directory.js'))throw new Error('Legacy business preview not available');
+          if(ob.status!==200||ob.headers.get('x-map-link-preview')!=='business'||!urlMeta(oh,'og:title')?.includes('OM Nướng')||!urlMeta(oh,'og:image')?.includes('/share/photo/')||!hasMapScripts(oh))throw new Error('Legacy business preview not available');
           console.log('PASS legacy business metadata and unchanged interactive map');
           NODE
       - uses: actions/upload-artifact@v4
