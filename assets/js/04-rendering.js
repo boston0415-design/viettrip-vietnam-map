@@ -551,6 +551,9 @@ function setDetailExpanded(expanded){
 }
 
 function closeDetailPanel(){
+  return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(closeDetailContents):closeDetailContents();
+}
+function closeDetailContents(){
   // Closing a place sheet must not end a separately active route.
   window.MapUX?.onDetailClosed();
   window.PlaceSearch?.clearExternal();
@@ -573,6 +576,9 @@ function closeDetailPanel(){
 }
 
 function renderDetail(){
+  return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderDetailContents):renderDetailContents();
+}
+function renderDetailContents(){
   window.GrabRide?.syncQuickButton?.();
   window.DestinationLine?.sync();
   if(!state.selected && window.PlaceSearch?.renderDetail())return;
@@ -650,6 +656,12 @@ function renderDetail(){
 function renderAll(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderAllContents):renderAllContents();}
 function renderAllContents(){renderCats();renderList();renderMarkers();refreshRegisteredCoverage();renderDetail();if(typeof syncMapFilterSummary==='function')syncMapFilterSummary();window.NearbyBusinesses?.sync();window.MapUX?.syncNearby();window.BrowseExperience?.sync();window.MapWeather?.sync();window.RoadConditions?.sync()}
 async function selectPlace(id,pan=true,showInfo=false){
+  // The list, detail and next/previous controls all read the same local data.
+  // Release the snapshot before any animation frame or future user action.
+  const select=()=>selectPlaceContents(id,pan);
+  return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(select):select();
+}
+function selectPlaceContents(id,pan){
   window.DestinationLine?.clear();
   window.MapUX?.onSelection(id);
   window.PlaceSearch?.clearExternal();

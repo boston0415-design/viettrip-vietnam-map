@@ -42,6 +42,10 @@
   function onSelection(){dismissSearch();if(!opening)browse=null;}
   function onDetailClosed(){if(!closing)browse=null;}
   function openBusiness(id,source='list'){
+    const open=()=>openFromList(id,source);
+    return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(open):open();
+  }
+  function openFromList(id,source){
     const available=collection();if(!available.some(p=>p.id===id))return;
     browse={source,ids:available.map(p=>p.id),scope:scope(),scroll:el('list')?.scrollTop||0,
       sideScroll:el('businessSide')?.scrollTop||0,railScroll:el('nearbyResultCards')?.scrollLeft||0};
@@ -72,7 +76,8 @@
     if(!validBrowse())return;
     const panel=el('detail'),header=panel?.querySelector('.detailHeader');if(!header)return;
     panel.querySelector('.browseNavigation')?.remove();
-    const ids=browse.ids.filter(id=>db().places.some(p=>p.id===id)),index=ids.indexOf(state.selected);
+    const available=new Set(db().places.map(p=>p.id));
+    const ids=browse.ids.filter(id=>available.has(id)),index=ids.indexOf(state.selected);
     if(index<0||ids.length<2)return;
     const nav=document.createElement('nav');nav.className='browseNavigation';nav.setAttribute('aria-label','업소 이어보기');
     nav.innerHTML=`<button type="button" data-browse-back>← ${browse.source==='nearby'?'주변목록':'업체목록'}</button><span>${index+1} / ${ids.length}</span><button type="button" data-browse-prev ${index===0?'disabled':''} aria-label="이전 업소">이전</button><button type="button" data-browse-next ${index===ids.length-1?'disabled':''} aria-label="다음 업소">다음</button>`;

@@ -501,7 +501,7 @@ $('#mapRetryBtn')?.addEventListener('click',()=>{
 
 bindAreaNavigation();
 renderCats();
-renderList();
+// bootstrapSharedDb renders the cached list synchronously before its first await.
 
 // 모바일/PC 모두 공용 DB를 먼저 읽는다. Google Maps 로딩과 독립적이다.
 bindAdminSessionEvents();

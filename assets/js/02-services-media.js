@@ -932,39 +932,26 @@ async function supaPatch(table,query,row){
 }
 
 
+async function fetchPublicPlaces(){
+  try{
+    return await supaGet('places_public','select=*&order=created_at.asc');
+  }catch(error){
+    console.warn('places_public load failed; trying public places fallback',error);
+    return supaGet('places',
+      'select=id,name,category,subcategory,area,address,lat,lng,description,initial_rating,member_benefit,benefit_text,photo_urls,tags,created_at,updated_at&order=created_at.asc');
+  }
+}
+
 async function fetchSharedDb(){
-  // 업체와 후기 로딩을 분리한다.
-  // 후기 API가 일시적으로 실패해도 업체 목록/지도 마커는 반드시 표시한다.
-  let places=[];
-  let reviews=[];
-  let reviewError=null;
-  let placeError=null;
-
-  try{
-    places=await supaGet('places_public','select=*&order=created_at.asc');
-  }catch(err){
-    placeError=err;
-    console.warn('places_public load failed; trying public places fallback',err);
-    try{
-      places=await supaGet(
-        'places',
-        'select=id,name,category,subcategory,area,address,lat,lng,description,initial_rating,member_benefit,benefit_text,photo_urls,tags,created_at,updated_at&order=created_at.asc'
-      );
-      placeError=null;
-    }catch(fallbackErr){
-      console.error('places fallback load failed',fallbackErr);
-      placeError=fallbackErr;
-    }
-  }
-
-  if(placeError)throw placeError;
-
-  try{
-    reviews=await supaGet('reviews_public','select=*&order=created_at.asc');
-  }catch(err){
-    console.warn('reviews load failed; retaining the last known review snapshot',err);
-    reviewError=err;
-  }
+  // The two reads are independent. A failed review read must never look
+  // like an authoritative empty feed, nor enable a legacy upload.
+  const [places,feed]=await Promise.all([
+    fetchPublicPlaces(),
+    supaGet('reviews_public','select=*&order=created_at.asc')
+      .then(rows=>({rows}),error=>({error:error||new Error('Review read failed')}))
+  ]);
+  const {rows:reviews,error:reviewError}=feed;
+  if(reviewError)console.warn('reviews load failed; retaining the last known review snapshot',reviewError);
 
   state.reviewsLoadFailed=!!reviewError;
   const result=dedupeDbData({
@@ -1066,7 +1053,7 @@ async function bootstrapSharedDb({force=false}={}){
     if(typeof renderList==='function')renderList();
     setDbStatus('공용 업체 불러오는 중…');
 
-    const local=dedupeDbData(db());
+    const local=db();
     let remote=null;
     let lastErr=null;
 
@@ -1106,7 +1093,7 @@ async function bootstrapSharedDb({force=false}={}){
       local.places.some(p=>!remotePlaceKeys.has(placeLocationKey(p))) ||
       local.reviews.some(r=>!remoteReviewIds.has(r.id));
 
-    if(hasMissingLocal){
+    if(hasMissingLocal&&remote.reviewsAvailable!==false){
       try{
         await uploadMissingLocal(local,remote);
         const finalDb=await fetchSharedDb();

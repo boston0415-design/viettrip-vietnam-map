@@ -7,16 +7,34 @@
   const syncClear=()=>{const button=byId('searchClear');if(button)button.hidden=!input()?.value;};
   const rowKey=row=>row.source+':'+(row.id||row.placeId);
   const position=p=>typeof googlePhotoPosition==='function'?googlePhotoPosition(p):null;
+  // db() can return newly parsed objects. Key derived search text by stable
+  // id, check all searchable fields and drop removed entries on each pass.
+  let searchIndex=new Map(),indexSearch,indexVocabulary,indexIntent;
   function localMatches(q){
     const key=text(q),words=key.split(' ');if(!key)return [];
-    return (db().places||[]).filter(p=>CONFIG.categories[p.category] && p.subcategory!=='프라이빗 룸')
-      .map(p=>{
-        const name=text(p.name),haystack=text([p.name,p.address,p.area,catLabel(p.category),p.subcategory,(p.tags||[]).join(' ')].join(' '));
-        const compact=key.replace(/ /g,'');
-        const aliasRank=window.NameSearch?.score(p.name,q,haystack)??-1;
-        const match=aliasRank>=0 || words.every(word=>haystack.includes(word)) || (compact.length>=3 && name.replace(/ /g,'').includes(compact));
-        return {p,match,rank:aliasRank>=0?aliasRank:name===key?0:name.startsWith(key)?1:name.includes(key)?2:5};
-      }).filter(x=>x.match).sort((a,b)=>a.rank-b.rank||String(a.p.name).localeCompare(String(b.p.name),'ko'))
+    const compact=key.replace(/ /g,''),search=window.NameSearch;
+    if(indexSearch!==search||indexVocabulary!==window.SearchVocabulary||indexIntent!==window.AIQueryIntent){
+      searchIndex.clear();
+      indexSearch=search;indexVocabulary=window.SearchVocabulary;indexIntent=window.AIQueryIntent;
+    }
+    const score=search?.matcher?.(q),next=new Map(),hits=[];
+    for(const p of db().places||[]){
+      if(!CONFIG.categories[p.category]||p.subcategory==='프라이빗 룸')continue;
+      const source=[p.name,p.address,p.area,catLabel(p.category),p.subcategory,(p.tags||[]).join(' ')].join(' ');
+      let entry=searchIndex.get(p.id);
+      if(!entry||entry.source!==source||entry.name!==p.name){
+        const haystack=text(source),prepared=score?search.prepareName(p.name,haystack):null;
+        entry={source,name:p.name,prepared,haystack,normalized:prepared?.normalized??text(p.name)};
+      }
+      next.set(p.id,entry);
+      const {normalized:name,haystack}=entry;
+      const aliasRank=score?score(entry.prepared):search?.score(p.name,q,haystack)??-1;
+      if(aliasRank>=0||words.every(word=>haystack.includes(word))||(compact.length>=3&&name.replace(/ /g,'').includes(compact))){
+        hits.push({p,rank:aliasRank>=0?aliasRank:name===key?0:name.startsWith(key)?1:name.includes(key)?2:5});
+      }
+    }
+    searchIndex=next;
+    return hits.sort((a,b)=>a.rank-b.rank||String(a.p.name).localeCompare(String(b.p.name),'ko'))
       .slice(0,8).map(({p})=>({id:p.id,name:p.name,address:[CITY_DATA[placeCityKey(p)]?.label,p.address||p.area].filter(Boolean).join(' · '),source:'member',placeId:p.googlePlaceId||googlePhotoSavedId(googlePhotoKey(p))||undefined}));
   }
   const cityView=q=>window.NameSearch?.cityViewIntent(q);

@@ -98,6 +98,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build the same production files as Cloudflare Pages
+        run: node scripts/build-pages.mjs
       - name: Verify published HTML and changed assets with read-only requests
         run: |
           node --input-type=module <<'NODE'
@@ -115,7 +117,8 @@ jobs:
           paths.push('assets/js/ai-map-search.js','assets/js/ai-map-answer.js','assets/js/ai-travel-search.js','assets/js/ai-airport-pickup.js','assets/js/interface-polish.js','assets/css/clean-map-layout.css');
           paths.push('assets/js/place-photos.js','assets/css/place-photos.css','assets/js/booking-links.js','assets/js/route-place-search.js','assets/js/transport-guide.js');
           paths.push('assets/js/ai-answer-share.js','assets/js/chat-comfort.js','assets/css/chat-messages.css');
-          const expected=new Map(await Promise.all(paths.map(async p=>[p,digest(await fs.readFile(p))])));
+          for(const pack of await fs.readdir('dist-pages/assets/packs'))paths.push('assets/packs/'+pack);
+          const expected=new Map(await Promise.all(paths.map(async p=>[p,digest(await fs.readFile('dist-pages/'+p))])));
           let verified=false;
           await fs.mkdir('test-results',{recursive:true});
           for(let attempt=1;attempt<=16;attempt++){

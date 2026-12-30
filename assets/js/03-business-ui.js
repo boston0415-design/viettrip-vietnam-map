@@ -170,10 +170,23 @@ function inferRestaurantTags(name=''){
 
 function tier(r){return r>=4.8?'best':r>=4.6?'good':''}
 function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-function stats(placeId){
-  const data=db();
-  const place=data.places.find(p=>p.id===placeId);
-  const rs=data.reviews.filter(r=>r.placeId===placeId);
+// Keep a render-local index: one review pass, preserving source order and
+// rating-only rows, without retaining member data between renders.
+function groupReviewsByPlace(){
+  const grouped=new Map();
+  for(const review of db().reviews){
+    let rows=grouped.get(review.placeId);
+    if(!rows)grouped.set(review.placeId,rows=[]);
+    rows.push(review);
+  }
+  return grouped;
+}
+function stats(placeId,place,rs){
+  if(!rs){
+    const data=db();
+    place=data.places.find(p=>p.id===placeId);
+    rs=data.reviews.filter(r=>r.placeId===placeId);
+  }
   const values=rs.filter(r=>r.rating!=null).map(r=>Number(r.rating)).filter(r=>Number.isFinite(r)&&r>=1&&r<=5);
   if(place?.initialRating!=null && Number.isFinite(Number(place.initialRating))) values.unshift(Number(place.initialRating));
   const reviews=rs.filter(r=>String(r.text||'').trim()).reverse();
@@ -184,10 +197,10 @@ function stats(placeId){
 function isBenefitPlace(place){
   return !!(place && place.memberBenefit);
 }
-function matchesBenefitFilter(place,filter){
+function matchesBenefitFilter(place,filter,placeReviews){
   if(filter==='all')return true;
   if(filter==='benefit')return isBenefitPlace(place);
-  if(filter==='recommended')return !!place.tags?.includes('강추업소')||db().reviews.some(r=>r.placeId===place.id&&r.recommended);
+  if(filter==='recommended')return !!place.tags?.includes('강추업소')||(placeReviews||db().reviews).some(r=>r.placeId===place.id&&r.recommended);
   return true;
 }
 function benefitBadgeText(place){
@@ -341,19 +354,20 @@ function matchesBusinessQuery(p,query){
   return window.NameSearch?.matches(p.name,query,text) || normalize(query).split(' ').filter(Boolean).every(token=>text.includes(token));
 }
 function items(options={}){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(()=>buildItems(options)):buildItems(options);}
-function buildItems({ratingFilter=state.ratingFilter,forList=false}={}){
+function buildItems({ratingFilter=state.ratingFilter,forList=false,reviewsByPlace}={}){
   const hiddenView=window.PersonalPlaces?.getView()==='hidden';
   if(hiddenView&&!forList)return [];
+  reviewsByPlace??=groupReviewsByPlace();
   let arr=(hiddenView?db().places:placesForCurrentCity())
     .filter(p=>CONFIG.categories[p.category] && p.subcategory!=='프라이빗 룸')
-    .map(p=>({...p,...stats(p.id)}));
+    .map(p=>({...p,...stats(p.id,p,reviewsByPlace.get(p.id)||[])}));
   if(!hiddenView){
   arr=arr.filter(matchesNavigationScope);
   if(state.cat!=='all')arr=arr.filter(p=>p.category===state.cat);
   if(state.sub!=='all')arr=arr.filter(p=>normalizedRestaurantSub(p.subcategory)===state.sub || p.subcategory===state.sub);
   if(state.cat==='restaurant' && state.restaurantTag!=='all')arr=arr.filter(p=>hasRestaurantTag(p,state.restaurantTag));
   if(ratingFilter!=='all')arr=arr.filter(p=>matchesRatingFilter(p.rating,ratingFilter));
-  if(state.benefitFilter!=='all')arr=arr.filter(p=>matchesBenefitFilter(p,state.benefitFilter));
+  if(state.benefitFilter!=='all')arr=arr.filter(p=>matchesBenefitFilter(p,state.benefitFilter,reviewsByPlace.get(p.id)||[]));
   if(state.query)arr=arr.filter(p=>matchesBusinessQuery(p,state.query));
   }
   if(state.nearby&&!hiddenView){
@@ -641,8 +655,8 @@ function personalPlaceActionsHtml(p){
 function selectedPlaceTags(){
   return [...($('#pCat').value==='restaurant'?selectedRestaurantTags():[]).filter(t=>t!=='강추업소'),...($('#pRecommended')?.checked?['강추업소']:[])];
 }
-function recommendationBadges(place){
-  const count=new Set(db().reviews.filter(r=>r.placeId===place.id&&r.recommended).map(r=>r.createdByHash||r.createdBy||r.id)).size;
+function recommendationBadges(place,placeReviews){
+  const count=new Set((placeReviews||db().reviews).filter(r=>r.placeId===place.id&&r.recommended).map(r=>r.createdByHash||r.createdBy||r.id)).size;
   return `${place.tags?.includes('강추업소')?'<span class="badge recommendationBadge">등록자 강추</span>':''}${count?`<span class="badge recommendationBadge">회원 강추 ${count}명</span>`:''}`;
 }
 function placeRegionLabel(place){
@@ -651,15 +665,17 @@ function placeRegionLabel(place){
   return area.includes(city)&&city?area:[city,area].filter(Boolean).join(' · ')||'지역 미등록';
 }
 function renderList(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderListContents):renderListContents();}
+let lastVenueList=null;
 function renderListContents(){
-  if(window.TravelQuick?.renderBusList?.())return;
-  const arr=items({forList:true});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;
-  $('#list').innerHTML=arr.length
+  if(window.TravelQuick?.renderBusList?.()){lastVenueList=null;return;}
+  const reviewsByPlace=groupReviewsByPlace();
+  const arr=items({forList:true,reviewsByPlace});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;
+  const list=$('#list'),markup=arr.length
     ? arr.map(p=>{
       const tags=restaurantTagsOf(p),compactTags=p.category==='restaurant'?tags.slice(0,2).map(t=>`<span class="restaurantTagBadge">${esc(t)}</span>`).join('')+(tags.length>2?`<span class="restaurantTagBadge">+${tags.length-2}</span>`:''):'';
       const category=catLabel(p.category),sub=p.subcategory&&p.subcategory!==category?(p.category==='restaurant'?normalizedRestaurantSub(p.subcategory):p.subcategory):'';
       const rating=p.rating==null?'—':p.rating.toFixed(1);
-      return `<article class="card venueListCard ${tier(p.rating)} ${p.memberBenefit?'hasBenefit':''} ${state.selected===p.id?'active':''}" data-id="${esc(p.id)}"><div class="cardtop"><div class="venueIcon" style="--venue-color:${mapIconColor(categoryRangeColor(p.category))}" aria-hidden="true">${businessGlyph(p.category,p.subcategory)}</div><div class="venueTitle"><button type="button" class="name businessReviewName" data-open-business="${esc(p.id)}" aria-label="${esc(p.name)} 상세 보기">${esc(p.name||'업소명 미입력')}</button><div class="venueMeta"><span class="businessRegion">${esc(placeRegionLabel(p))}</span><span class="venueCategory"> · ${esc(category)}${sub?' · '+esc(sub):''}</span></div><div class="meta" title="${esc(p.address||'')}"><span>${esc(p.address||'주소 미등록')}</span></div><div class="badges">${window.MichelinDirectory?.badgeHtml(p.id)||''}${benefitInlineBadgeHtml(p)}${recommendationBadges(p)}${compactTags}</div></div><div class="cardAside"><button type="button" class="cardReviewLink venueRatingLink" data-place-reviews="${esc(p.id)}" aria-label="${esc(p.name)} 평가 ${p.count}개, 후기 ${p.reviews.length}개 보기"><span class="rating${p.rating==null?' unrated':''}">${rating}</span><small>평가 ${p.count} · 후기 ${p.reviews.length}</small></button>${Number.isFinite(p.distanceMeters)?`<span class="nearbyDistance">직선 ${window.NearbyBusinesses.distanceLabel(p.distanceMeters)}</span>`:''}<div class="cardFooter">${personalPlaceActionsHtml(p)}<button type="button" class="cardMore" data-card-more="${esc(p.id)}" aria-label="${esc(p.name)} 추가 메뉴" aria-haspopup="dialog">···</button></div></div></div></article>`;
+      return `<article class="card venueListCard ${tier(p.rating)} ${p.memberBenefit?'hasBenefit':''}" data-id="${esc(p.id)}"><div class="cardtop"><div class="venueIcon" style="--venue-color:${mapIconColor(categoryRangeColor(p.category))}" aria-hidden="true">${businessGlyph(p.category,p.subcategory)}</div><div class="venueTitle"><button type="button" class="name businessReviewName" data-open-business="${esc(p.id)}" aria-label="${esc(p.name)} 상세 보기">${esc(p.name||'업소명 미입력')}</button><div class="venueMeta"><span class="businessRegion">${esc(placeRegionLabel(p))}</span><span class="venueCategory"> · ${esc(category)}${sub?' · '+esc(sub):''}</span></div><div class="meta" title="${esc(p.address||'')}"><span>${esc(p.address||'주소 미등록')}</span></div><div class="badges">${window.MichelinDirectory?.badgeHtml(p.id)||''}${benefitInlineBadgeHtml(p)}${recommendationBadges(p,reviewsByPlace.get(p.id)||[])}${compactTags}</div></div><div class="cardAside"><button type="button" class="cardReviewLink venueRatingLink" data-place-reviews="${esc(p.id)}" aria-label="${esc(p.name)} 평가 ${p.count}개, 후기 ${p.reviews.length}개 보기"><span class="rating${p.rating==null?' unrated':''}">${rating}</span><small>평가 ${p.count} · 후기 ${p.reviews.length}</small></button>${Number.isFinite(p.distanceMeters)?`<span class="nearbyDistance">직선 ${window.NearbyBusinesses.distanceLabel(p.distanceMeters)}</span>`:''}<div class="cardFooter">${personalPlaceActionsHtml(p)}<button type="button" class="cardMore" data-card-more="${esc(p.id)}" aria-label="${esc(p.name)} 추가 메뉴" aria-haspopup="dialog">···</button></div></div></div></article>`;
     }).join('')
     : state.sharedDbLoading
       ? '<div class="empty"><b>공용 업체 불러오는 중…</b><br>잠시만 기다려주세요.</div>'
@@ -668,10 +684,19 @@ function renderListContents(){
         : window.PersonalPlaces?.getView()==='favorites'
           ? '<div class="empty">현재 지역·분류에 즐겨찾기한 업체가 없습니다.<br>업체 카드의 ☆을 눌러 저장해 보세요.</div>'
           : state.nearby?'<div class="empty">이 반경과 조건에 맞는 등록 업소가 없습니다.<br>반경을 넓히거나 업종·평점·혜택 조건을 조정해 보세요.</div>':'<div class="empty">현재 조건에 맞는 업체가 없습니다.<br>업종·평점·혜택 조건을 조정해 보세요.</div>';
-  document.querySelectorAll('[data-id]').forEach(el=>el.onclick=(event)=>{
-    if(event.target.closest('[data-place-reviews],[data-personal-action],[data-card-more]'))return;
-    if(window.MapUX)window.MapUX.openBusiness(el.dataset.id,'list');
-    else{closeMobileBusinessList();selectPlace(el.dataset.id,true);}
+  // Selecting a pin changes only the highlight. Reuse cards (including
+  // keyboard focus and scroll position) while their complete content matches.
+  if(!lastVenueList||lastVenueList.markup!==markup||lastVenueList.first!==list.firstElementChild||list.childElementCount!==arr.length){
+    list.innerHTML=markup;
+    lastVenueList=arr.length?{markup,first:list.firstElementChild}:null;
+  }
+  document.querySelectorAll('#list .venueListCard[data-id]').forEach(el=>{
+    el.classList.toggle('active',state.selected!=null&&el.dataset.id===String(state.selected));
+    el.onclick=event=>{
+      if(event.target.closest('[data-place-reviews],[data-personal-action],[data-card-more]'))return;
+      if(window.MapUX)window.MapUX.openBusiness(el.dataset.id,'list');
+      else{closeMobileBusinessList();selectPlace(el.dataset.id,true);}
+    };
   });
   document.querySelectorAll('[data-personal-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.personalView===(window.PersonalPlaces?.getView()||'all'))));
   const hiddenCount=(db().places||[]).filter(p=>window.PersonalPlaces?.isHidden(p.id)).length;
