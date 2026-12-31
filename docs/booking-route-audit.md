@@ -1,5 +1,21 @@
 # 예약 경로 점검 기록
 
+## 2026-12-31
+
+기준 main: `005868a405e9a79ab59737d671085c404d1e9520`. 현재 공개 업체 173곳과 기존 예약·문의 연결 75곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 기한이 된 미연결 3곳과 기존 예약 경로 2곳을 점검했다. 나머지 업체는 기존 다음 확인일을 유지했다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| 돈탐 - Dontam Thảo Điền (44 Nguyễn Cừ) | [후보 Instagram](https://www.instagram.com/dontamtaodien/)은 공개 열람 실패. 지역 업소록·방문 소개의 같은 지점·0784 667 000·예약 권유는 있지만 운영자가 직접 게시한 예약 접수 원문은 확보하지 못했다. 제3자 번호나 추정 Zalo·WhatsApp·Messenger를 연결하지 않고 보류, 2027-01-14 재확인. |
+| RaRa Massage (21–23 Hưng Phước 2) | [호텔 공식 서비스 페이지](https://thestarhotel.com.vn/services/rara-massage-and-beauty/)·[별도 사이트 후보](https://rarabeauty.com.vn/)는 열람 실패. 소셜 복제 업소록에는 같은 주소·Booking 0763 535 350·카카오 ID가 있으나 운영자 원문으로 직접 대조하지 못했다. 광고·중개·호텔 객실 예약으로 대체하거나 ID에서 계정 URL을 만들지 않고 보류, 2027-01-14 재확인. |
+| Red Bison Grill (56 Phó Đức Chính) | [소개 후보](https://redbisongrill.my.canva.site/)의 Reservation 0901162860과 [브랜드 Linktree](https://linktr.ee/redbisongrill)가 직접 연결한 [Canva 페이지](https://theironbanksaigon.my.canva.site/website-red-bison-grill-sai-gon-i-m)를 대조했다. 후자는 검색 도구 열람 실패였으나 일반 HTTP로 받은 공개 HTML에 Reservation 0996 655 188과 tel:0901162860이 여전히 함께 있다. [Facebook](https://www.facebook.com/redbisongrill)은 접근 제한으로 현행 번호를 확정하지 못했다. 기존 번호 충돌 보류를 유지하고 제3자 업소록의 다른 번호도 채택하지 않았다. 새 문제로 중복 알림하지 않으며 2027-01-14 재확인. |
+| Phong Cua 2 (1067 Bình Quới) | [기존 지점 예약 URL](https://phongcua.com/Booking/Index/3)과 [공통 예약 양식](https://phongcua.com/Booking)의 같은 지점·이름·이메일·전화·날짜·시간·인원·지점 선택 항목이 유지된다. 일반 HTTP로 받은 지점 HTML에서도 예약 form과 요청 입력 항목을 확인했다. 사이트 구축 중 문구는 남아 있으며 스크립트 전체·실제 제출·잔여석·예약 확정은 미검증이다. 이를 끊어진 링크나 접수 성공으로 단정하지 않고 기존 연결·확인일 유지, 2027-01-07 재확인. |
+| 엘 가우초 하이바쯩점 (74/1 Hai Bà Trưng) | [공식 지점 페이지](https://elgaucho.asia/vn/en/location/hai-ba-trung)의 같은 주소·Reserve Now가 유지된다. [기존 예약 진입 URL](https://elgaucho.asia/vn/en/location/hai-ba-trung?booking=true)은 검색 도구 열람 실패였으나 일반 HTTP 요청은 리디렉션 없이 200을 반환했다. 동적 양식·로그인/인증 이후 조건·실제 예약은 미검증이며 HTTP 성공만으로 접수 가능 전체를 확정하지 않았다. 기존 연결·확인일 유지, 2027-01-14 재확인. |
+
+새로 검증된 경로 변경이나 새로 확정된 중요한 주소 불일치·끊어진 링크는 없다. 운영 코드·업체 데이터·기존 확인일은 유지하고 조사 결과·미확인 사유·다음 확인일만 기록했다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 통화·메시지·예약·결제·이메일 발송을 하지 않았다. 이전에 보고한 보류·전체 CI 불일치를 신규 문제로 반복 알림하지 않는다.
+
+검증: `booking-inquiries.test.cjs`·`booking-links.test.cjs`의 모바일/데스크톱 분기·URL·직접 연결·문의창·복사·뒤로가기·닫기·필터 보존과 Pages 빌드·diff 검사가 통과했다. 현재 main의 지문 기반 Pages 번들 출력을 기준으로 배포를 확인한다. 실제 브라우저/기기·외부 접수 성공이나 전체 CI 통과로 확대해 보고하지 않는다.
+
 ## 2026-12-30
 
 기준 main: `4ae6beeffc850be28e86e44770ae127eaee5b459`. 공개 업체 173곳과 기존 예약·문의 연결 75곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 재확인 예정 미연결 9곳과 기존 경로 7곳을 점검했다. 전날 추가한 74 Bánh Mì와 다른 보류 업체는 기록된 다음 확인일을 유지했다.
