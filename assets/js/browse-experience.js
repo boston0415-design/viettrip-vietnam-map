@@ -134,6 +134,7 @@
     window.MapUX?.syncNearby();
   }
   function current(){return {golfRegion:state.golfRegion||'',city:state.city,cat:state.cat,sub:state.sub,ratingFilter:state.ratingFilter,benefitFilter:state.benefitFilter,sort:state.sort,query:state.query,restaurantTag:state.restaurantTag};}
+  const categoryCity=()=>window.TravelQuick?.categoryCity?.()||state.city;
   function apply(d,{personalView='all',showResults=true,keepSpecial=false}={}){
     window.MapSearchTrail?.exit();window.PlaceSearch?.clearQuery?.();
     if(d.cat!=='golf'||d.city!=='all'||!d.golfRegion)d.golfRegion='';
@@ -162,10 +163,15 @@
     el('businessSide').scrollTop=0;el('list').scrollTop=0;
     if(filtered)return;
     // Fit multiple results without selecting or dismissing a business on map idle.
-    const rows=items().filter(validMapLocation);
+    const found=items().filter(validMapLocation);
+    const camera=d.cat!=='all'&&!d.query&&window.TravelQuick?.cameraCity?.();
+    const rows=camera?window.TravelQuick.localRows(found,camera):found;
+    if(camera&&!rows.length){window.TravelQuick.focusCity(camera);return;}
     if(changedCity&&!rows.length){fitSelectedCityView(d.city);return;}
     if(!window.TravelQuick?.isSpecial()&&state.map&&window.google?.maps?.LatLngBounds&&rows.length){
-      const bounds=new google.maps.LatLngBounds();rows.forEach(p=>bounds.extend({lat:Number(p.lat),lng:Number(p.lng)}));
+      const bounds=new google.maps.LatLngBounds();
+      if(camera)bounds.extend(CITY_DATA[camera].center);
+      rows.forEach(p=>bounds.extend({lat:Number(p.lat),lng:Number(p.lng)}));
       const map=state.map,exchange=d.cat==='exchange',maxZoom=exchange?13:rows.length===1?(d.cat==='golf'?14:16):null;
       if(maxZoom!=null&&google.maps.event?.addListenerOnce)google.maps.event.addListenerOnce(map,'idle',()=>{if(state.map===map&&state.cat===d.cat&&state.city===d.city&&map.getZoom()>maxZoom)map.setZoom(maxZoom);});
       map.fitBounds(bounds,{top:100,bottom:showResults&&isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:65,left:showResults&&!isMobileMapLayout()?420:30,right:60});
@@ -202,6 +208,7 @@
   el('browseFilterForm').onsubmit=e=>{
     e.preventDefault();const d=draft();
     if(d.city!==state.city)window.TravelQuick?.rememberCity(d.city);
+    else if(d.cat!==state.cat)d.city=categoryCity();
     if(el('browseCategory').value==='all')window.TravelQuick?.resetMode();
     apply(d,{personalView:window.PersonalPlaces?.getView()||'all'});
   };
@@ -210,7 +217,7 @@
     const key=e.target.dataset.browseFilter;if(!key)return;
     if(key==='city'&&window.TravelQuick?.changeCity?.(e.target.value))return;
     const d=current();if(key==='city')d.city=e.target.value;
-    if(key==='category'){d.cat=e.target.value;d.sub='all';d.restaurantTag='all';}
+    if(key==='category'){d.city=categoryCity();d.cat=e.target.value;d.sub='all';d.restaurantTag='all';}
     if(key==='rating')d.ratingFilter=e.target.value;apply(d,{personalView:window.PersonalPlaces?.getView()||'all'});
   });
   el('businessSide').querySelector('.browseListTabs').addEventListener('click',e=>{
@@ -231,7 +238,7 @@
   wrap.append(mapFilters);
   el('mapQuickCity').innerHTML=el('browseCity').innerHTML;el('mapQuickCategory').innerHTML=el('browseCategory').innerHTML;
   el('mapQuickCity').onchange=()=>window.TravelQuick?.changeCity?.(el('mapQuickCity').value)||apply({...current(),city:el('mapQuickCity').value},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false,keepSpecial:true});
-  el('mapQuickCategory').onchange=()=>apply({...current(),cat:el('mapQuickCategory').value,sub:'all',restaurantTag:'all'},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false});
+  el('mapQuickCategory').onchange=()=>apply({...current(),city:categoryCity(),cat:el('mapQuickCategory').value,sub:'all',restaurantTag:'all'},{personalView:window.PersonalPlaces?.getView()||'all',showResults:false});
   const mapNear=el('mapNearbyButton'),mapMenu=el('mapNearbyMenu');
   function openMapNearby(open){mapMenu.hidden=!open;mapNear.setAttribute('aria-expanded',String(open));}
   mapNear.onclick=()=>openMapNearby(mapMenu.hidden);

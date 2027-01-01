@@ -195,10 +195,11 @@
     retry.type='button';retry.textContent='다시 열기';retry.hidden=true;
     close.type='button';close.textContent='×';close.setAttribute('aria-label','공유 위치 안내 닫기');
     box.append(message,retry,close);document.querySelector('.mapwrap')?.append(box);
-    let canceled=false,busy=false,done=false,timer=null;
+    let canceled=false,busy=false,done=false,displayed=false;
     function cancel(event){
       if(done || event.target.closest('#businessShareNotice') || event.type==='keydown'&&event.key==='Tab')return;
       canceled=true;
+      if(displayed){box.hidden=true;return;}
       message.textContent='공유된 위치로 이동을 멈췄습니다. 다시 열기를 누르면 해당 업소로 이동합니다.';
       retry.hidden=false;
     }
@@ -207,53 +208,58 @@
       node.addEventListener('keydown',cancel);
       node.addEventListener('input',cancel);
     });
-    close.addEventListener('click',()=>{canceled=true;box.hidden=true;clearTimeout(timer)});
+    close.addEventListener('click',()=>{canceled=true;box.hidden=true});
     if(!validId(id)){
       done=true;message.textContent='올바른 업소 위치 링크가 아닙니다. 업소 상세창에서 링크를 다시 복사해 주세요.';
       return;
     }
     async function connect(refresh=false){
       if(busy)return;
-      busy=true;canceled=false;done=false;box.hidden=false;retry.hidden=true;retry.disabled=true;clearTimeout(timer);
-      message.textContent='공유된 업소 위치를 불러오는 중…';
+      busy=true;canceled=false;done=false;displayed=false;box.hidden=false;retry.hidden=true;retry.disabled=true;
+      message.textContent='업소 정보를 불러오는 중…';
       try{
-        const pending=sharedBootstrapPromise || (refresh || state.sharedDbLoading?bootstrapSharedDb():Promise.resolve());
-        const results=await Promise.allSettled([loadGoogle(),pending]);
-        // Map initialization may start another DB load after the first one completed.
-        const latest=sharedBootstrapPromise;
-        let dbFailed=results[1].status==='rejected';
-        if(latest && latest!==pending){
-          try{await latest;dbFailed=false}catch{dbFailed=true}
+        // Start both loads together. A slow map must not block the business details.
+        const mapReady=loadGoogle().then(()=>Boolean(state.map),()=>false);
+        const findPlace=()=>db().places.find(p=>p.id===id);
+        let place=findPlace(),dbFailed=Boolean(state.sharedDbError);
+        if(!place||refresh){
+          const pending=sharedBootstrapPromise || (refresh || state.sharedDbLoading?bootstrapSharedDb():null);
+          if(pending)try{await pending;dbFailed=false}catch{dbFailed=true}
+          place=findPlace();
         }
         if(canceled)return;
-        const place=db().places.find(p=>p.id===id);
         if(!place){
           message.textContent=dbFailed?'업소 정보를 불러오지 못했습니다. 연결을 확인하고 다시 열어주세요.':'공유된 업소를 찾을 수 없습니다. 삭제되었거나 아직 등록이 완료되지 않았을 수 있습니다.';
           retry.hidden=false;return;
         }
         window.PersonalPlaces?.setView('all');
         openedId=id;
-        switchCity(placeCityKey(place)||'all');
-        const hasMap=results[0].status==='fulfilled' && Boolean(state.map);
-        const hasPosition=Boolean(validMapLocation(place));
+        // Selecting a shared pin does not opt the visitor into a city filter.
         cancelPendingMapWork();
         await selectPlace(id,false,false);
-        if(canceled)return;
+        if(canceled||state.selected!==id)return;
+        displayed=true;box.hidden=true;
+        document.title=place.name+' · 베트남맵';
+        if(window.MobileSheets?.enabled())window.MobileSheets.businessStage('full');
+        const hasMap=await mapReady;
+        if(canceled||state.selected!==id)return;
+        const position=validMapLocation(findPlace()||place);
+        const hasPosition=Boolean(position);
         if(hasMap && hasPosition){
           state.map.setZoom(17);
-          state.map.setCenter(validMapLocation(place));
+          state.map.setCenter(position);
           positionSelectedPlaceInView();
         }
         done=true;
-        if(params.get('navigate')==='1' && hasMap && hasPosition && window.DestinationLine?.open){box.hidden=true;window.DestinationLine.open();return;}
-        if(!hasMap){message.textContent='업소 정보는 열었습니다. 지도를 연결하지 못해 위치는 다시 열기를 눌러 확인해 주세요.';retry.hidden=false}
-        else if(!hasPosition){message.textContent='업소 정보는 열었지만 등록된 위치 좌표가 없습니다.'}
-        else{
-          message.textContent=`${place.name} 위치를 열었습니다.`;
-          timer=setTimeout(()=>{box.hidden=true},4500);
+        if(hasMap&&hasPosition){
+          if(params.get('navigate')==='1')window.DestinationLine?.open?.();
+          return;
         }
+        box.hidden=false;
+        if(!hasMap){message.textContent='업소 정보는 열었습니다. 지도를 연결하지 못해 위치는 다시 열기를 눌러 확인해 주세요.';retry.hidden=false}
+        else message.textContent='업소 정보는 열었지만 등록된 위치 좌표가 없습니다.';
       }catch{
-        if(!canceled){message.textContent='공유된 위치를 열지 못했습니다. 연결을 확인하고 다시 열어주세요.';retry.hidden=false}
+        if(!canceled){box.hidden=false;message.textContent='공유된 위치를 열지 못했습니다. 연결을 확인하고 다시 열어주세요.';retry.hidden=false}
       }finally{busy=false;retry.disabled=false}
     }
     retry.addEventListener('click',()=>connect(true));

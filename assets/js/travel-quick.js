@@ -1,4 +1,4 @@
-/* Bottom industry filters share one city. Michelin pins use reviewed static coordinates. */
+/* Location controls the initial camera only. Only a chosen area filters the results. */
 (()=>{
  const byId=id=>document.getElementById(id),nav=byId('mapBottomNav'),wrap=document.querySelector('.mapwrap');
  if(!nav||!wrap)return;
@@ -7,11 +7,12 @@
  let enabled=null;
  // The initial "all" is a default, whereas "all" chosen in a picker is deliberate.
  // Never store device coordinates or show an approximate city fix as a user pin.
- let manualCity='',pendingCity=null,golfChoice=null;
+ let manualCity='',pendingCity=null,golfChoice=null,cameraActive=false,viewToken=0,observedMap=null,dragListener=null;
  function rememberCity(city){
-  pendingCity=null;golfChoice=null;
+  interruptCamera();golfChoice=null;
   manualCity=city==='all'||Object.hasOwn(CITY_DATA,city)?city:'';
  }
+ const categoryCity=()=>manualCity||'all';
  function cityAt(point){
   if(!point||typeof nearestCityKeyForLatLng!=='function')return null;
   return nearestCityKeyForLatLng(typeof point.lat==='function'?point.lat():point.lat,typeof point.lng==='function'?point.lng():point.lng);
@@ -20,20 +21,51 @@
   return cityAt(window.DeviceLocation?.currentCityFix?.()||window.DeviceLocation?.currentFix?.());
  }
  function fallbackCity(){
-  if(Object.hasOwn(CITY_DATA,state.city))return state.city;
   const map=state.map;
   return (map?.getZoom?.()>=8&&cityAt(map.getCenter?.()))||'hcmc';
  }
+ function cameraCity(){
+  if(state.city!=='all'||manualCity||state.golfRegion||golfChoice?.golfRegion||state.nearby||activeBusRoute||activeBus)return '';
+  return deviceCity()||fallbackCity();
+ }
+ function localRows(rows,city){
+  if(!city)return rows;
+  // Golf hubs and service areas extend well beyond city limits. Those pins
+  // remain on the map but must not pull the initial view out to a province.
+  const center=CITY_DATA[city]?.center,radius=CITY_RANGES[city]?.radius;
+  if(!center||!radius)return [];
+  return rows.filter(p=>geoDistanceMeters(center,p)<=radius);
+ }
+ function interruptCamera(){
+  pendingCity=null;cameraActive=false;fitNext=false;viewToken++;
+  cancelAnimationFrame(fitFrame);cancelAnimationFrame(routeFitFrame);
+ }
+ function observeMap(){
+  if(!state.map||observedMap===state.map)return;
+  dragListener?.remove?.();observedMap=state.map;
+  dragListener=state.map.addListener?.('dragstart',interruptCamera);
+ }
+ function prepareFit(){
+  observeMap();cameraActive=true;fitNext=true;viewToken++;
+ }
+ function detailOpen(){
+  return state.selected||byId('detail')?.classList.contains('show');
+ }
  function cityReady(){
   const pending=pendingCity;
-  if(!pending||manualCity||Date.now()>pending.until||!enabled?.size||state.city!==pending.city||state.selected||state.nearby||activeBusRoute||activeBus)return;
+  if(!pending||!cameraActive||manualCity||Date.now()>pending.until||!enabled?.size||state.city!=='all'||detailOpen()||state.nearby||activeBusRoute||activeBus)return;
   const city=deviceCity();if(!city)return;
   pendingCity=null;
-  if(city!==state.city)choose(new Set(enabled),{city});
+  // Never run choose() here. Permission can resolve after the list has opened.
+  if(city!==pending.city)fitCurrent();
  }
  document.addEventListener('device-city-ready',cityReady);
  // A late permission response must not interrupt another task or a map gesture.
- document.addEventListener('pointerdown',e=>{if(pendingCity&&!e.target?.closest?.('#travelQuickNav button:not(#quickGrab),#cleanMichelin'))pendingCity=null;},true);
+ document.addEventListener('pointerdown',e=>{
+  if(!e.target?.closest?.('#travelQuickNav button:not(#quickGrab),#cleanMichelin'))interruptCamera();
+ },true);
+ document.addEventListener('wheel',interruptCamera,{capture:true,passive:true});
+ document.addEventListener('keydown',e=>{if(!e.target?.closest?.('#travelQuickNav,#cleanMichelin'))interruptCamera();},true);
  document.addEventListener('change',e=>{
   if(e.target?.id==='listCity')rememberCity(e.target.value);
   else pendingCity=null;
@@ -85,7 +117,7 @@
   mode='';fitNext=false;renderedCity='';michelinIds=null;activeBus='';activeBusRoute='';activeBusStop=-1;
   byId('businessSide')?.removeAttribute('data-travel-mode');clearPins();choices.hidden=true;stopHint.hidden=true;
   if(replacing)return;
-  pendingCity=null;golfChoice=null;
+  interruptCamera();golfChoice=null;
   if(styledMap&&styledMap===state.map)styledMap.setOptions({styles:null});
   styledMap=null;bar.hidden=true;delete bar.dataset.mode;signal();
  }
@@ -223,20 +255,19 @@
   const next=new Set(enabled||[]);
   if(next.has(key))next.delete(key);else next.add(key);
   if(manualCity!==state.city||(!next.has('golf')&&(state.golfRegion||golfChoice?.golfRegion)))manualCity='';
-  if(!next.size){pendingCity=null;choose(next,{city:state.city});return;}
+  if(!next.size){interruptCamera();choose(next,{city:categoryCity()});return;}
   const detected=manualCity||deviceCity();
-  const city=detected||fallbackCity();
   const request=!detected&&(!pendingCity||Date.now()>pendingCity.until);
   if(detected)pendingCity=null;
-  if(request)pendingCity={city,until:Date.now()+15000};
-  choose(next,{city});
+  if(request)pendingCity={city:fallbackCity(),until:Date.now()+15000};
+  choose(next,{city:categoryCity()});
   // Paint a city immediately. Location permission and GPS must never block a tap.
   if(request)window.DeviceLocation?.requestCity?.();
  }
  function select(key,options={}){
   if(!def[key])return;
   const next=key==='michelin'&&has(key)?new Set(enabled):new Set([key]);
-  choose(next,{...options,city:options.city||manualCity||deviceCity()||fallbackCity()});
+  choose(next,{...options,city:options.city||categoryCity()});
  }
  function choose(next,{city,ids}={}){
   window.MapSearchTrail?.exit();window.MapUX?.dismissSearch();window.ChatDock?.close();window.DestinationLine?.clear();window.NearbyBusinesses?.clear({refresh:false});
@@ -258,7 +289,11 @@
   if(has('michelin')){
    michelinIds=ids===undefined?previousIds:Array.isArray(ids)?new Set(ids):null;
    if(!data&&!loading)loading=Promise.resolve(window.MichelinDirectory.getData()).then(result=>{
-     data=result.restaurants;loading=null;if(has('michelin')){fitNext=true;renderAll();}
+     data=result.restaurants;loading=null;
+     if(has('michelin')){
+      if(cameraActive&&!detailOpen()&&!activeBus&&!activeBusRoute)fitNext=true;
+      renderAll();
+     }
    }).catch(()=>{loading=null;if(has('michelin')){title.textContent='미쉐린 연결 오류';list.textContent='재시도';list.onclick=()=>choose(new Set(enabled),{city:state.city});}});
   }
   const spec=def[mode],golf=mode==='golf'?golfChoice:null;
@@ -334,9 +369,9 @@
  }
  function openBusList(){if(mode==='mixed'){busView='list';document.querySelector('.content')?.removeAttribute('data-bus-view');window.BrowseExperience?.openCurrentList();renderList();return;}busView='list';expandedStopRoute='';cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');window.BrowseExperience?.openCurrentList();renderBusList();byId('list').scrollTop=0;if(activeBusRoute){fitNext=true;renderMarkers();}}
  function openSpecialList(){if(has('bus')){openBusList();return true;}return false;}
- function focusCity(){
-  const map=state.map,city=CITY_DATA[state.city];
-  if(!map||!city||state.selected)return;
+ function focusCity(key=cameraCity()||state.city){
+  const map=state.map,city=CITY_DATA[key];
+  if(!map||!city||detailOpen())return;
   cancelPendingMapWork();
   if(map.moveCamera)map.moveCamera({center:city.center,zoom:city.zoom});
   else {map.setCenter?.(city.center);map.setZoom?.(city.zoom);}
@@ -344,15 +379,20 @@
  function fitBusinesses(visible,extras){
   if(!state.map)return;
   if(state.sharedDbLoading){
-   if(renderedCity!==state.city){renderedCity=state.city;focusCity();}
+   const key=cameraCity()||state.city;
+   if(renderedCity!==key){renderedCity=key;focusCity(key);}
    return;
   }
   fitNext=false;cancelAnimationFrame(fitFrame);
   fitFrame=requestAnimationFrame(()=>{
-   if(!mode||mode==='bus'||state.selected||!state.map)return;
-   const rows=[...visible,...extras.map(r=>r.p),...(has('bus')?shownBusRoutes().flatMap(r=>r.points):[])].filter(validMapLocation);
-   if(!rows.length||!window.google?.maps?.LatLngBounds){focusCity();return;}
+   if(!mode||mode==='bus'||detailOpen()||!state.map)return;
+   // Camera bounds are a separate collection. The full venue and overlay
+   // collections remain available when the user pans across the country.
+   const city=cameraCity();
+   const rows=localRows([...visible,...extras.map(r=>r.p),...(has('bus')?shownBusRoutes().flatMap(r=>r.points):[])].filter(validMapLocation),city);
+   if(!rows.length||!window.google?.maps?.LatLngBounds){focusCity(city||state.city);return;}
    const bounds=new google.maps.LatLngBounds();
+   if(city)bounds.extend(CITY_DATA[city].center);
    rows.forEach(p=>bounds.extend({lat:+p.lat,lng:+p.lng}));
    const side=byId('businessSide'),mobile=window.innerWidth<=900;
    const rect=side.getBoundingClientRect(),mapRect=state.map.getDiv().getBoundingClientRect();
@@ -362,16 +402,22 @@
    const top=mobile?Math.max(98,Math.ceil(bar.getBoundingClientRect().bottom-mapRect.top)+44):88;
    const pad={top,bottom:mobile?Math.max(25,Math.min(h+25,mapRect.height-top-85)):45,left:mobile?24:Math.max(30,w+20),right:mobile?62:30};
    cancelPendingMapWork();
-   const scope=enabled;
-   if(rows.length===1)google.maps.event?.addListenerOnce(state.map,'idle',()=>{if(enabled===scope&&!state.selected&&state.map.getZoom()>14)state.map.setZoom(14);});
+   const token=++viewToken,map=state.map;
+   if(rows.length===1)google.maps.event?.addListenerOnce(map,'idle',()=>{if(token===viewToken&&state.map===map&&!detailOpen()&&map.getZoom()>14)map.setZoom(14);});
    state.map.fitBounds(bounds,pad);
   });
  }
  function fitCurrent(){
-  if(!mode||mode==='bus'||mode==='empty')return;
+  if(!mode||mode==='empty'||detailOpen()||!state.map)return;
+  if(mode==='bus'){
+   if(!activeBus&&!activeBusRoute)fitBus(unnumberedBusRows(),[]);
+   return;
+  }
   const rows=items();fitNext=true;fitBusinesses(rows,extraRows(rows));
  }
  function renderSpecial(){
+  if(mode)observeMap();
+  if(mode&&detailOpen()&&cameraActive)interruptCamera();
   if(mode&&state.map?.setOptions&&styledMap!==state.map){state.map.setOptions({styles:[{featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',elementType:'labels.icon',stylers:[{visibility:'off'}]}]});styledMap=state.map;}
   if(mode==='empty'){fitNext=false;return true;}
   if(mode&&mode!=='bus'){
@@ -390,30 +436,35 @@
   if(mode!=='bus')return isSpecial();
   const routes=shownBusRoutes();updateBusBar();
   if(!window.google?.maps?.Marker||!state.map)return true;
-  const fit=fitNext||renderedCity!==state.city;renderedCity=state.city;fitNext=false;
+  const fit=fitNext;renderedCity=state.city;fitNext=false;
   const bounds=new google.maps.LatLngBounds();
   drawBusRoutes(bounds);
   const visibleRows=activeBusRoute?[]:activeBus?busRows().filter(p=>busKey(p)===activeBus):unnumberedBusRows();
   for(const p of visibleRows){
    const loc={lat:Number(p.lat),lng:Number(p.lng)};
    const pin=new google.maps.Marker({map:state.map,position:loc,title:p.name,zIndex:180,optimized:false,icon:{path:google.maps.SymbolPath.CIRCLE,scale:11,fillColor:'#356eaa',fillOpacity:1,strokeColor:'#fff',strokeWeight:2},label:{text:'B',color:'#fff',fontSize:'12px',fontWeight:'700'}});
-   pin.addListener('click',()=>{openBusList();focusBus(p,{scroll:true});});pins.push(pin);bounds.extend(loc);
+   pin.addListener('click',()=>{openBusList();focusBus(p,{scroll:true});});pins.push(pin);
   }
-  if(fit){
-   cancelAnimationFrame(fitFrame);
-   fitFrame=requestAnimationFrame(()=>{
-    if(mode!=='bus'||!state.map||state.selected||activeBusStop>=0)return;
-    if(!visibleRows.length&&!routes.length){focusCity();return;}
+  if(fit)fitBus(visibleRows,routes,bounds);
+  return true;
+ }
+ function fitBus(visibleRows,routes,routeBounds){
+  cancelAnimationFrame(fitFrame);
+  fitFrame=requestAnimationFrame(()=>{
+    if(mode!=='bus'||!state.map||detailOpen()||activeBusStop>=0)return;
+    const city=cameraCity(),rows=localRows(visibleRows,city);
+    if((!rows.length&&!routes.length)||!window.google?.maps?.LatLngBounds){focusCity(city||state.city);return;}
+    const bounds=routeBounds||new google.maps.LatLngBounds();
+    if(city)bounds.extend(CITY_DATA[city].center);
+    for(const p of rows)bounds.extend({lat:+p.lat,lng:+p.lng});
     cancelPendingMapWork();
     const mobile=window.innerWidth<=900,side=byId('businessSide'),show=busView==='list';
     const top=Math.max(125,Math.ceil(bar.getBoundingClientRect().bottom-wrap.getBoundingClientRect().top+28));
     const bottom=show&&mobile&&side?.classList.contains('mobileOpen')?Math.min(Math.round(wrap.clientHeight*.52)+35,Math.max(65,wrap.clientHeight-top-85)):65;
     const left=show&&!mobile&&!document.querySelector('.content')?.classList.contains('desktopListCollapsed')?Math.min(420,Math.max(35,(side?.getBoundingClientRect().width||385)+30)):35;
     state.map.fitBounds(bounds,{top,bottom,left,right:35});
-    if(!routes.length&&visibleRows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);
-   });
-  }
-  return true;
+    if(!routes.length&&rows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);
+  });
  }
  paintFilters();
  function changeCity(city){
@@ -425,7 +476,7 @@
   }else choose(new Set(enabled),{city});
   return true;
  }
- window.TravelQuick={forEachPin:fn=>{pins.forEach(fn);routeOverlays.forEach(fn);},reflect,matches,extraRows,renderExtras,toggle,selectionName,has,rememberCity,prepareFit:()=>{fitNext=true;},fitCurrent,
+ window.TravelQuick={forEachPin:fn=>{pins.forEach(fn);routeOverlays.forEach(fn);},reflect,matches,extraRows,renderExtras,toggle,selectionName,has,rememberCity,categoryCity,cameraCity,localRows,focusCity,prepareFit,fitCurrent,
   isFiltered:()=>enabled!==null,isMixed:()=>mode==='mixed',isEmpty:()=>mode==='empty',selectGolf:city=>select('golf',{city}),selectMichelin:()=>window.MichelinDirectory?.open(['hcmc','hanoi','danang'].includes(state.city)?state.city:'all'),selectMichelinMap:options=>{if(options?.city)rememberCity(options.city);select('michelin',options);},clearMode,resetMode,clearPins,renderSpecial,isSpecial,hasMode:()=>!!mode,isBusMode:()=>mode==='bus',busCount:()=>unnumberedBusRows().length,openBusPlace,routeCount:()=>busRoutes().length,renderBusList,changeCity,activeNavId:()=>def[mode]?.[0],openSpecialList};
  // Open a region link after the initial desktop/mobile navigation reset.
  const golfKey=new URLSearchParams(location.search).get('golf');

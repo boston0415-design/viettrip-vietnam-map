@@ -2,7 +2,7 @@
 const origin='https://viettrip-vietnam-map.pages.dev';
 const endpoint='https://oopxtadfimshydsskcyq.supabase.co';
 const anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vcHh0YWRmaW1zaHlkc3NrY3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NjcyMDYsImV4cCI6MjEwNTE0MzIwNn0.iPS9NPtWvxV6NSe1uL4vTb-76EC-FGdS_jyUU4IRuzo";
-const shareCode='20261219-preview6';
+const shareCode='20270101-direct1';
 const imageFallback=origin+'/assets/icons/vietmap-512.png?v=20261216-v2';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tidy=(value,max=140)=>{
@@ -79,34 +79,44 @@ async function lookup(id,signal){
  if(!placesResult.value.length)return null;
  return {place:placesResult.value[0],reviews:reviewsResult.status==='fulfilled'?reviewsResult.value:[],available:reviewsResult.status==='fulfilled'};
 }
+// Browser navigations can skip both preview lookups. Unfurlers still get the
+// business-specific Open Graph document at the original share URL.
+function isNavigation(request){
+ return request.headers.get('Sec-Fetch-Mode')==='navigate'||['document','iframe'].includes(request.headers.get('Sec-Fetch-Dest'));
+}
 export async function onRequest({request,params}){
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
  const id=String(params.id||'');
  if(!validId(id))return new Response('Invalid place',{status:400});
+ const map=origin+'/?place='+encodeURIComponent(id);
+ const inspect=new URL(request.url).searchParams.get('preview')==='1';
+ if(!inspect&&isNavigation(request)){
+  return new Response(null,{status:302,headers:{Location:map,'Cache-Control':'no-store','X-Share-Code':shareCode}});
+ }
  let result;
  try{result=await lookup(id,AbortSignal.timeout(6500));}catch{return new Response('잠시 후 다시 열어 주세요.',{status:503,headers:{'Cache-Control':'no-store'}});}
  if(!result)return new Response('등록된 장소를 찾을 수 없습니다.',{status:404,headers:{'Cache-Control':'no-store'}});
  const clean=new URL(request.url).pathname.startsWith('/share/business/');
  const canonical=origin+(clean?'/share/business/':'/share/place/')+encodeURIComponent(id)+(clean?'':'?v=3');
- const stableCard=clean||new URL(request.url).searchParams.get('v')==='3';
  const raw=preview(result.place,result.reviews,result.available),p=clean?enrich(raw,id):raw;
- const map=origin+'/?place='+encodeURIComponent(id)+'&navigate=1';
- return page({request,p,canonical,stableCard,map,reviewsAvailable:result.available});
+ return page({request,p,canonical,stableCard:inspect,map,reviewsAvailable:result.available});
 }
 function page({request,p,canonical,stableCard=true,map,reviewsAvailable=true,actionLabel='베트남맵에서 위치 보기'}){
  const title=escape(p.title),name=escape(p.name),description=escape(p.description),image=escape(p.image);
  const meta=(property,value)=>'<meta property="'+property+'" content="'+escape(value)+'">';
  const twitter=(name,value)=>'<meta name="'+name+'" content="'+escape(value)+'">';
- // A stable card is readable by both static and JavaScript-rendering crawlers.
- // Existing legacy links retain the direct-map behavior; new links show the card.
+ // Older in-app browsers without Fetch Metadata headers follow the link
+ // using location.replace. Do not paint a card or download its hero first.
  const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · 베트남맵</title>
 <link rel="canonical" href="${escape(canonical)}"><meta name="description" content="${description}"><meta name="robots" content="index,follow,max-image-preview:large">
 ${meta('og:type','website')}${meta('og:locale','ko_KR')}${meta('og:site_name','일상탈출 베트남맵')}${meta('og:title',p.title)}${meta('og:description',p.description)}${meta('og:image',p.image)}${meta('og:image:secure_url',p.image)}${p.imageType?meta('og:image:type',p.imageType):''}${meta('og:image:alt',p.hasPhoto?p.name+' 사진'+(p.imageSource?' · '+p.imageSource:''):'일상탈출 베트남맵')}${!p.hasPhoto?meta('og:image:width','512')+meta('og:image:height','512'):''}${meta('og:url',canonical)}
 ${twitter('twitter:card','summary_large_image')}${twitter('twitter:title',p.title)}${twitter('twitter:description',p.description)}${twitter('twitter:image',p.image)}${twitter('twitter:image:alt',p.hasPhoto?p.name+' 사진':'일상탈출 베트남맵')}
 <link rel="icon" href="/assets/icons/vietmap-192.png">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f0f4f8;color:#1e3042;font:15px/1.6 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 14px;display:grid;place-items:center}main{width:min(100%,460px);background:white;border:1px solid #dbe3eb;border-radius:18px;overflow:hidden;box-shadow:0 8px 35px #22394f14}.hero{width:100%;aspect-ratio:1.91;object-fit:cover;background:#edf2f5;display:block}.hero.logo{object-fit:contain;padding:16px;background:#e8f0ef}.body{padding:20px}.brand{font-size:12px;color:#627386;margin:0 0 6px;font-weight:600}h1{font-size:23px;line-height:1.3;margin:0 0 9px;overflow-wrap:anywhere;letter-spacing:-.045em}.rating{display:flex;align-items:center;gap:7px;font-size:13px;color:#526477;margin:0 0 8px}.rating strong{color:#9b6a0d;font-size:18px;font-weight:700}.labels{color:#526477;font-size:13px;margin:0 0 10px}.summary{font-size:15px;margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}.address{font-size:12px;color:#576b7b;margin:0 0 18px;overflow-wrap:anywhere}a{display:block;padding:12px 16px;border-radius:11px;background:#1d4ed8;color:white;text-align:center;text-decoration:none;font-weight:650}a:focus-visible{outline:2px solid #1d4ed8;outline-offset:3px}.source{display:inline;background:none;color:#526477;padding:0;border:0;font-size:11px;text-decoration:underline;font-weight:400}.sourceNote{margin:8px 0 14px;font-size:11px;color:#576b7b}</style></head>
-<body><main><img class="hero${p.hasPhoto?'':' logo'}" src="${image}" alt="${escape(p.hasPhoto?p.name+' 사진':'베트남맵')}"><div class="body"><p class="brand">일상탈출 베트남맵</p><h1>${name}</h1><p class="rating">${p.rating!==null?`<strong>★ ${escape(p.rating)}</strong><span>회원 평가 ${p.count}개</span>`:escape(p.ratingLabel||(reviewsAvailable?'아직 회원 평가 없음':'회원 평가 정보 확인 중'))}</p>${p.labels?`<p class="labels">${escape(p.labels)}</p>`:''}<p class="summary">${escape(p.detail)}</p>${p.address&&p.detail!==p.address?`<p class="address">${escape(p.address)}</p>`:''}${p.sourceUrl?`<p class="sourceNote">사진: <a class="source" href="${escape(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escape(p.imageSource)}</a></p>`:'' }<a id="openSharedBusiness" href="${escape(map)}">${escape(actionLabel)}</a></div></main>${stableCard?'':'<script defer src="/assets/js/share-open.js?v=20261217-og2"></script>'}</body></html>`;
- return new Response(request.method==='HEAD'?null:html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':reviewsAvailable?'public, max-age=60, s-maxage=300':'no-store','X-Content-Type-Options':'nosniff','X-Share-Code':shareCode,'Content-Security-Policy':"default-src 'none'; img-src https:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
+<body>`;
+ const content=stableCard?`<main><img class="hero${p.hasPhoto?'':' logo'}" src="${image}" alt="${escape(p.hasPhoto?p.name+' 사진':'베트남맵')}"><div class="body"><p class="brand">일상탈출 베트남맵</p><h1>${name}</h1><p class="rating">${p.rating!==null?`<strong>★ ${escape(p.rating)}</strong><span>회원 평가 ${p.count}개</span>`:escape(p.ratingLabel||(reviewsAvailable?'아직 회원 평가 없음':'회원 평가 정보 확인 중'))}</p>${p.labels?`<p class="labels">${escape(p.labels)}</p>`:''}<p class="summary">${escape(p.detail)}</p>${p.address&&p.detail!==p.address?`<p class="address">${escape(p.address)}</p>`:''}${p.sourceUrl?`<p class="sourceNote">사진: <a class="source" href="${escape(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escape(p.imageSource)}</a></p>`:'' }<a id="openSharedBusiness" href="${escape(map)}">${escape(actionLabel)}</a></div></main>`:
+ `<a id="openSharedBusiness" hidden href="${escape(map)}"></a><script src="/assets/js/share-open.js?v=20261217-og2"></script><noscript><a href="${escape(map)}">업소 상세 보기</a></noscript>`;
+ return new Response(request.method==='HEAD'?null:html+content+'</body></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':stableCard&&reviewsAvailable?'public, max-age=60, s-maxage=300':'no-store','X-Content-Type-Options':'nosniff','X-Share-Code':shareCode,'Content-Security-Policy':"default-src 'none'; img-src https:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 }
 
 /* Only known, publicly uploaded place/review photos can pass through this
@@ -210,6 +220,7 @@ export async function onRequestLegacyRoot(context){
  const isMic=/^(?:hcmc|hanoi|danang)-[a-zA-Z0-9_%.-]{1,195}$/.test(mic);
  const isPlace=!isMic&&validId(placeId);
  if(!isMic&&!isPlace)return context.next();
+ if(isPlace&&isNavigation(request))return context.next();
  const id=isMic?mic:placeId,kind=isMic?'michelin':'business',key=isMic?'michelin':'place';
  const canonical=origin+'/?'+key+'='+encodeURIComponent(id);
  const shareRequest=new Request(origin+'/share/'+kind+'/'+encodeURIComponent(id),{method:'GET'});
