@@ -15,6 +15,8 @@
 
 검증: `booking-inquiries.test.cjs`·`booking-links.test.cjs`의 모바일/데스크톱 분기·직접 예약/문의 구분·URL·지점 불일치 차단·현재 데이터 재검증·복사·뒤로가기·닫기·필터 보존과 Pages 빌드·diff 검사가 통과했다. 실제 브라우저/기기·외부 접수 성공이나 전체 CI 통과로 확대해 보고하지 않는다.
 
+배포: 점검 기록 커밋 `6af6528514965072dbce79ea3f63f1c193f5bcc7`의 [Cloudflare Pages 검사](https://github.com/boston0415-design/viettrip-vietnam-map/runs/164326679315)가 성공했다. [배포 미리보기](https://ba8f0605.viettrip-vietnam-map.pages.dev/)와 운영 주소의 빌드된 HTML·예약 JS·예약 코드를 포함하는 지문 기반 features 번들을 검증 소스/Pages 빌드와 바이트 대조했다. 이 문서만 변경했으며 기존 전체 CI 문제를 해결하거나 전체 CI를 다시 통과한 것으로 보고하지 않는다.
+
 ## 2026-12-31
 
 기준 main: `005868a405e9a79ab59737d671085c404d1e9520`. 현재 공개 업체 173곳과 기존 예약·문의 연결 75곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 기한이 된 미연결 3곳과 기존 예약 경로 2곳을 점검했다. 나머지 업체는 기존 다음 확인일을 유지했다.
