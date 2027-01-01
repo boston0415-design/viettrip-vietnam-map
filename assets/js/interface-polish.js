@@ -122,7 +122,9 @@
  const cityFor=p=>cityOf(p?.address)||cityOf(p?.city)||cityOf(p?.area)||cityOf(p?.name);
   function validPoint(place){
    const lat=Number(place?.lat),lng=Number(place?.lng);
-   return place?.lat!=null&&place?.lng!=null&&String(place.lat).trim()!==''&&String(place.lng).trim()!==''&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null;
+   if(place?.lat==null||place?.lng==null||String(place.lat).trim()===''||String(place.lng).trim()===''||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return null;
+   // Preserve a selected Google entrance across the preview and directions.
+   return place.placeId?{lat,lng,placeId:place.placeId}:{lat,lng};
   }
   function bookingUrl(place={}){
    const addressText=place?.address||place?.name||'';
@@ -141,28 +143,42 @@
    }
    function bookingUrlForSelection(){return bookingUrl(selectedDestination()||{});}
 
- // Reuse the same trip when the optional vehicle chooser follows a venue tap.
- // Only one in-memory request for identical coordinates, never an address search.
- let recentRoute=null;
- function forgetRoute(){recentRoute=null;}
- function roadTrip(start,end){
+ // A detail preview, the fare dialog and driving directions share one pending
+ // or completed request. Never retain address searches or round GPS coordinates.
+ const routeLifetime=25000;
+ let recentRoute=null,routeExpiry;
+ function forgetRoute(){clearTimeout(routeExpiry);recentRoute=null;}
+ function drivingTrip(start,end){
   const a=validPoint(start),b=validPoint(end),measure=window.DestinationLine?.measureTrip;
-  if(!a||!b||!measure)return withTimeout(measure?.(start,end),11000);
-  const key=[a.lat,a.lng,b.lat,b.lng].join('|');
-  if(recentRoute?.key===key&&recentRoute.measure===measure&&Date.now()-recentRoute.at<25000)return recentRoute.promise;
-  const request={key,at:Date.now(),measure};
-  request.promise=withTimeout(Promise.resolve().then(()=>measure(a,b)),11000).then(trip=>{
+  const endpoint=p=>p?.placeId?{placeId:p.placeId}:p;
+  if(!a||!b||!measure)return measure?.(endpoint(start),endpoint(end));
+  const key=JSON.stringify([a,b]),now=Date.now();
+  if(recentRoute?.key===key&&recentRoute.measure===measure&&now>=recentRoute.at&&now-recentRoute.at<routeLifetime)return recentRoute.promise;
+  forgetRoute();
+  const request={key,at:now,measure};
+  const work=Promise.resolve().then(()=>{
+    if(document.hidden||recentRoute!==request)throw Error('ABORTED');
+    return measure(endpoint(a),endpoint(b));
+  });
+  request.promise=withTimeout(work,18000).then(trip=>{
     if(!validTrip(trip))throw Error('NO_ROUTE');
-    return {meters:trip.meters,millis:trip.millis,originAddress:trip.originAddress,destinationAddress:trip.destinationAddress};
+    return trip;
   }).catch(error=>{if(recentRoute===request)forgetRoute();throw error;});
   recentRoute=request;
+  routeExpiry=setTimeout(forgetRoute,routeLifetime);
+  routeExpiry?.unref?.();
   return request.promise;
+ }
+ async function roadTrip(start,end){
+  const trip=await withTimeout(drivingTrip(start,end),11000);
+  if(!validTrip(trip))throw Error('NO_ROUTE');
+  return {meters:trip.meters,millis:trip.millis,originAddress:trip.originAddress,destinationAddress:trip.destinationAddress};
  }
  function formattedFare(fare){
   const f=n=>n.toLocaleString('ko-KR');
   return f(fare.low)+(fare.high>fare.low?' ~ '+f(fare.high):'')+' ₫';
  }
- window.GrabFarePreview={estimate,cityOf,approximate,roadTrip,cityFor,validPoint,validTrip,formattedFare,forgetRoute};
+ window.GrabFarePreview={estimate,cityOf,approximate,roadTrip,drivingTrip,cityFor,validPoint,validTrip,formattedFare,forgetRoute};
  document.addEventListener('DOMContentLoaded',()=>{
   const dialog=document.createElement('dialog');
   dialog.className='travellerDialog';dialog.id='grabDestinationDialog';

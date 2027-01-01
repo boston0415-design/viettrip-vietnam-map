@@ -90,14 +90,20 @@ function roundMapIcon(category,color,subcategory=''){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5" fill="${color}" stroke="white" stroke-width="1.5"/><g transform="translate(5,5) scale(.917)" color="white">${businessGlyphContent(category,subcategory)}</g></svg>`;
   return {url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),scaledSize:new google.maps.Size(32,32),anchor:new google.maps.Point(16,16)};
 }
+// The symbol and colour set is finite. Reuse encoded artwork, not mutable Maps objects.
+const businessMarkerUrls=new Map();
 function businessMarkerIcon(category,subcategory,selected=false){
   const color=mapIconColor(categoryRangeColor(category));
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="42" viewBox="0 0 40 42"><path d="M20 40c-3-3-16-14-16-23a16 16 0 0 1 32 0c0 9-13 20-16 23Z" fill="#173247" opacity=".16" transform="translate(0 1)"/><path d="M20 39c-3-3-16-13-16-22a16 16 0 0 1 32 0c0 9-13 19-16 22Z" fill="${color}" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><g transform="translate(9,6) scale(.92)" color="white">${businessGlyphContent(category,subcategory)}</g></svg>`;
-  if(selected){
-    const highlighted=svg.replace('viewBox="0 0 40 42"','viewBox="-3 -3 46 48"').replace('stroke="white" stroke-width="1.5"','stroke="#fff" stroke-width="2.8"').replace('fill="#173247" opacity=".16"','fill="#152d3d" opacity=".35"');
-    return {url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(highlighted),scaledSize:new google.maps.Size(48,50),anchor:new google.maps.Point(24,47),labelOrigin:new google.maps.Point(24,-9)};
+  const key=businessSymbolKey(category,subcategory)+'|'+color+'|'+selected;
+  let url=businessMarkerUrls.get(key);
+  if(!url){
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="42" viewBox="0 0 40 42"><path d="M20 40c-3-3-16-14-16-23a16 16 0 0 1 32 0c0 9-13 20-16 23Z" fill="#173247" opacity=".16" transform="translate(0 1)"/><path d="M20 39c-3-3-16-13-16-22a16 16 0 0 1 32 0c0 9-13 19-16 22Z" fill="${color}" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><g transform="translate(9,6) scale(.92)" color="white">${businessGlyphContent(category,subcategory)}</g></svg>`;
+    const artwork=selected?svg.replace('viewBox="0 0 40 42"','viewBox="-3 -3 46 48"').replace('stroke="white" stroke-width="1.5"','stroke="#fff" stroke-width="2.8"').replace('fill="#173247" opacity=".16"','fill="#152d3d" opacity=".35"'):svg;
+    url='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(artwork);
+    businessMarkerUrls.set(key,url);
   }
-  return {url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),scaledSize:new google.maps.Size(32,34),anchor:new google.maps.Point(16,32)};
+  if(selected)return {url,scaledSize:new google.maps.Size(48,50),anchor:new google.maps.Point(24,47),labelOrigin:new google.maps.Point(24,-9)};
+  return {url,scaledSize:new google.maps.Size(32,34),anchor:new google.maps.Point(16,32)};
 }
 
 function catLabel(id){return CONFIG.categories[id]?.label||id}
@@ -173,12 +179,14 @@ function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt
 // Keep a render-local index: one review pass, preserving source order and
 // rating-only rows, without retaining member data between renders.
 function groupReviewsByPlace(){
+  if(venueRender?.reviews)return venueRender.reviews;
   const grouped=new Map();
   for(const review of db().reviews){
     let rows=grouped.get(review.placeId);
     if(!rows)grouped.set(review.placeId,rows=[]);
     rows.push(review);
   }
+  if(venueRender)venueRender.reviews=grouped;
   return grouped;
 }
 function stats(placeId,place,rs){
@@ -241,7 +249,12 @@ function ratingFilterPlaces(filter=state.ratingFilter){
 }
 
 function benefitFilterPlaces(filter=state.benefitFilter){
-  return items().filter(p=>matchesBenefitFilter(p,filter)).filter(p=>validMapLocation(p));
+  // The current benefit filter is already applied by items(). Avoid reading
+  // the entire database again per venue for the recommended tab.
+  const visible=items().filter(p=>validMapLocation(p));
+  if(filter===state.benefitFilter)return visible;
+  const grouped=filter==='recommended'?groupReviewsByPlace():null;
+  return visible.filter(p=>matchesBenefitFilter(p,filter,grouped?.get(p.id)||[]));
 }
 
 async function focusBenefitFilterResults(filter=state.benefitFilter){
@@ -363,36 +376,62 @@ function matchesBusinessQuery(p,query){
   const text=normalize(`${offersFootMassage(p)?'발마사지 foot massage ':''}${p.name} ${p.area} ${p.address} ${catLabel(p.category)} ${p.subcategory} ${(p.tags||[]).join(' ')}`);
   return window.NameSearch?.matches(p.name,query,text) || normalize(query).split(' ').filter(Boolean).every(token=>text.includes(token));
 }
-function items(options={}){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(()=>buildItems(options)):buildItems(options);}
+// A synchronous paint reads one immutable filter scope. Mobile counts, filters,
+// nearby cards, coverage and pins all consume this same ordered collection.
+// Never carry rows, member reviews or distance data into the next paint.
+let venueRender=null;
+function withVenueRender(paint){
+  if(venueRender)return paint();
+  venueRender={};
+  try{return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(paint):paint();}
+  finally{venueRender=null;}
+}
+function items(options={}){
+  if(!venueRender)return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(()=>buildItems(options)):buildItems(options);
+  if((options.ratingFilter!==undefined&&options.ratingFilter!==state.ratingFilter)||
+     (options.reviewsByPlace&&options.reviewsByPlace!==venueRender.reviews))return buildItems(options);
+  // The hidden list is the only personal view where map and list differ.
+  if(!options.forList&&window.PersonalPlaces?.getView()==='hidden')return [];
+  return venueRender.rows??=buildItems(options);
+}
 function buildItems({ratingFilter=state.ratingFilter,forList=false,reviewsByPlace}={}){
   const hiddenView=window.PersonalPlaces?.getView()==='hidden';
   if(hiddenView&&!forList)return [];
   reviewsByPlace??=groupReviewsByPlace();
   let arr=(hiddenView?db().places:placesForCurrentCity())
-    .filter(p=>CONFIG.categories[p.category] && p.subcategory!=='프라이빗 룸')
-    .map(p=>({...p,...stats(p.id,p,reviewsByPlace.get(p.id)||[])}));
-  if(!hiddenView){
-  arr=arr.filter(matchesNavigationScope);
-  if(window.TravelQuick?.isFiltered())arr=arr.filter(window.TravelQuick.matches);
-  if(state.cat!=='all')arr=arr.filter(p=>p.category===state.cat);
-  if(state.cat==='golf')arr=arr.filter(p=>matchesGolfFilter(p,state));
-  else if(state.sub!=='all')arr=arr.filter(p=>matchesVenueSub(p,state.sub));
-  if(state.cat==='restaurant' && state.restaurantTag!=='all')arr=arr.filter(p=>hasRestaurantTag(p,state.restaurantTag));
-  if(ratingFilter!=='all')arr=arr.filter(p=>matchesRatingFilter(p.rating,ratingFilter));
-  if(state.benefitFilter!=='all')arr=arr.filter(p=>matchesBenefitFilter(p,state.benefitFilter,reviewsByPlace.get(p.id)||[]));
-  if(state.query)arr=arr.filter(p=>matchesBusinessQuery(p,state.query));
-  }
-  if(state.nearby&&!hiddenView){
-    arr=arr.map(p=>({...p,distanceMeters:validMapLocation(p)?geoDistanceMeters(state.nearby,p):Infinity}))
-      .filter(p=>p.distanceMeters<=state.nearby.radius);
-  }
+    .filter(p=>CONFIG.categories[p.category] && p.subcategory!=='프라이빗 룸');
   if(window.PersonalPlaces)arr=window.PersonalPlaces.filter(arr,forList);
-  if(state.sort==='distance'&&state.nearby&&!hiddenView)arr.sort((a,b)=>a.distanceMeters-b.distanceMeters||String(a.name).localeCompare(String(b.name),'ko'));
-  else if(state.sort==='newest')arr.sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0)||a.name.localeCompare(b.name,'ko'));
-  else if(state.sort==='reviews')arr.sort((a,b)=>b.reviews.length-a.reviews.length);
-  else if(state.sort==='name')arr.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-  else arr.sort((a,b)=>(b.rating??-1)-(a.rating??-1)||b.count-a.count);
-  return arr;
+  if(!hiddenView){
+    arr=arr.filter(matchesNavigationScope);
+    if(window.TravelQuick?.isFiltered())arr=arr.filter(window.TravelQuick.matches);
+    if(state.cat!=='all')arr=arr.filter(p=>p.category===state.cat);
+    if(state.cat==='golf')arr=arr.filter(p=>matchesGolfFilter(p,state));
+    else if(state.sub!=='all')arr=arr.filter(p=>matchesVenueSub(p,state.sub));
+    if(state.cat==='restaurant' && state.restaurantTag!=='all')arr=arr.filter(p=>hasRestaurantTag(p,state.restaurantTag));
+    if(state.benefitFilter!=='all')arr=arr.filter(p=>matchesBenefitFilter(p,state.benefitFilter,reviewsByPlace.get(p.id)||[]));
+    if(state.query)arr=arr.filter(p=>matchesBusinessQuery(p,state.query));
+  }
+  // Only allocate enriched rows and calculate ratings for surviving places.
+  const rows=[],nearby=!hiddenView&&state.nearby;
+  for(const p of arr){
+    const distance=nearby?(validMapLocation(p)?geoDistanceMeters(nearby,p):Infinity):null;
+    if(nearby&&!(distance<=nearby.radius))continue;
+    const score=stats(p.id,p,reviewsByPlace.get(p.id)||[]);
+    if(!hiddenView&&ratingFilter!=='all'&&!matchesRatingFilter(score.rating,ratingFilter))continue;
+    const row={...p,...score};
+    if(nearby)row.distanceMeters=distance;
+    rows.push(row);
+  }
+  if(state.sort==='distance'&&nearby)rows.sort((a,b)=>a.distanceMeters-b.distanceMeters||String(a.name).localeCompare(String(b.name),'ko'));
+  else if(state.sort==='newest'){
+    const date=new Map();
+    for(const row of rows)date.set(row,Date.parse(row.createdAt)||0);
+    rows.sort((a,b)=>date.get(b)-date.get(a)||a.name.localeCompare(b.name,'ko'));
+  }
+  else if(state.sort==='reviews')rows.sort((a,b)=>b.reviews.length-a.reviews.length);
+  else if(state.sort==='name')rows.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  else rows.sort((a,b)=>(b.rating??-1)-(a.rating??-1)||b.count-a.count);
+  return rows;
 }
 
 function clearSearchMarker(){
@@ -680,9 +719,42 @@ function placeRegionLabel(place){
   if(place.category==='golf'&&area)return area;
   return area.includes(city)&&city?area:[city,area].filter(Boolean).join(' · ')||'지역 미등록';
 }
-function renderList(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderListContents):renderListContents();}
+function renderList(){return withVenueRender(renderListContents);}
 let lastVenueList=null;
-function renderListContents(){
+// Full data or filter changes still take the normal render path. A pin tap,
+// next/previous or closing details changes only which existing card is active.
+function invalidateVenueList(){if(lastVenueList)lastVenueList.scope=null;}
+if(typeof document!=='undefined')document.addEventListener?.('map-data-saved',invalidateVenueList);
+if(typeof window!=='undefined')window.addEventListener?.('storage',e=>{if(e.key===null||e.key===DBKEY)invalidateVenueList();});
+function venueListScope(){
+  const quick=window.TravelQuick;
+  return JSON.stringify([state.city,state.navCategory,state.selectedNavItem,state.hospitalSpecialty,
+    state.cat,state.sub,state.golfRegion,state.restaurantTag,state.ratingFilter,state.benefitFilter,
+    state.query,state.sort,state.sharedDbLoading,state.nearby,window.PersonalPlaces?.getView(),
+    quick?.isFiltered?.(),quick?.isEmpty?.(),quick?.selectionName?.(),
+    quick?.isMixed?.()&&['exchange','restaurant','massage','hotel','golf','michelin','bus'].filter(k=>quick.has(k))]);
+}
+function syncVenueListFocus(){
+  const list=$('#list'),previous=lastVenueList;
+  if(!previous||list.firstElementChild!==previous.first||list.childElementCount!==previous.cards.size||
+     previous.scope!==venueListScope())return renderList();
+  markActiveVenueCard(previous);
+  window.MapUX?.syncNearby();
+}
+function markActiveVenueCard(view){
+  const active=state.selected==null?null:view.cards.get(String(state.selected));
+  if(view.active===active)return;
+  view.active?.classList.remove('active');
+  active?.classList.add('active');
+  view.active=active;
+}
+function openVenueListCard(event){
+  if(event.target.closest('[data-place-reviews],[data-personal-action],[data-card-more]'))return;
+  const id=event.currentTarget.dataset.id;
+  if(window.MapUX)window.MapUX.openBusiness(id,'list');
+  else{closeMobileBusinessList();selectPlace(id,true);}
+}
+function renderListContents(syncPanels=true){
   if(window.TravelQuick?.renderBusList?.()){lastVenueList=null;return;}
   const reviewsByPlace=groupReviewsByPlace();
   const arr=items({forList:true,reviewsByPlace});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;
@@ -704,28 +776,26 @@ function renderListContents(){
   // keyboard focus and scroll position) while their complete content matches.
   if(!lastVenueList||lastVenueList.markup!==markup||lastVenueList.first!==list.firstElementChild||list.childElementCount!==arr.length){
     list.innerHTML=markup;
-    lastVenueList=arr.length?{markup,first:list.firstElementChild}:null;
+    const cards=new Map();
+    for(const card of list.querySelectorAll('.venueListCard[data-id]')){
+      cards.set(card.dataset.id,card);
+      card.onclick=openVenueListCard;
+    }
+    lastVenueList={markup,first:list.firstElementChild,cards,active:null};
   }
+  lastVenueList.scope=venueListScope();
+  markActiveVenueCard(lastVenueList);
   if(window.TravelQuick?.has('michelin')||window.TravelQuick?.has('bus')){
     lastVenueList=null;
     window.TravelQuick.renderExtras(list,arr);
-  }
-  document.querySelectorAll('#list .venueListCard[data-id]').forEach(el=>{
-    el.classList.toggle('active',state.selected!=null&&el.dataset.id===String(state.selected));
-    el.onclick=event=>{
-      if(event.target.closest('[data-place-reviews],[data-personal-action],[data-card-more]'))return;
-      if(window.MapUX)window.MapUX.openBusiness(el.dataset.id,'list');
-      else{closeMobileBusinessList();selectPlace(el.dataset.id,true);}
-    };
-  });
+  }else if(!arr.length)lastVenueList=null;
   document.querySelectorAll('[data-personal-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.personalView===(window.PersonalPlaces?.getView()||'all'))));
   const hiddenCount=(db().places||[]).filter(p=>window.PersonalPlaces?.isHidden(p.id)).length;
   const countLabel=document.getElementById('hiddenPlacesCount');if(countLabel)countLabel.textContent=String(hiddenCount);
   const hiddenHelp=document.getElementById('hiddenPlacesHelp');if(hiddenHelp)hiddenHelp.hidden=window.PersonalPlaces?.getView()!=='hidden';
   renderRatingFilterState();
   syncMobileListCount();
-  window.MapUX?.syncNearby();
-  window.BrowseExperience?.sync();
+  if(syncPanels){window.MapUX?.syncNearby();window.BrowseExperience?.sync();}
 }
 function ratingStyle(r){
   if(r==null)return {color:'#94a3b8',scale:14,z:10,level:0};

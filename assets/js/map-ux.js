@@ -10,7 +10,8 @@
   const collection=()=>typeof items==='function'?items({forList:true}):[];
   const safePhoto=value=>{if(!value)return '';try{const u=new URL(value,location.href);return /^(https?:|blob:)$/.test(u.protocol)?u.href:''}catch{return ''}};
   function info(p){
-    const st=typeof stats==='function'?stats(p.id):{rating:null,count:0,reviews:[]};
+    // Nearby cards receive the stats already computed by items(). Search results do not.
+    const st=Array.isArray(p.reviews)&&p.count!=null?p:typeof stats==='function'?stats(p.id):{rating:null,count:0,reviews:[]};
     const category=[catLabel(p.category),p.subcategory].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · ');
     const score=Number.isFinite(st.rating)?`★ ${st.rating.toFixed(1)} · 회원 평가 ${st.count}개`:'회원 평가 없음';
     return {category,score};
@@ -101,6 +102,8 @@
     el('nearbyResizeGrip')?.setAttribute('aria-valuenow',nearbyMode==='collapsed'?'0':'1');
     const toggle=el('nearbyCollapse');if(toggle){toggle.textContent=nearbyMode==='collapsed'?'펼치기':'접기';toggle.setAttribute('aria-expanded',String(nearbyMode!=='collapsed'));}
     if(!origin){nearbyKey='';return;}
+    // Opening details hides both the tray and its reopen button. Refresh on return.
+    if(state.selected)return;
     const all=collection(),shown=all.slice(0,30);
     if(reopen)reopen.textContent=`주변 결과 ${all.length}곳 ▴`;
     el('nearbyResultsRadius').value=String(origin.radius);

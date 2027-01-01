@@ -42,7 +42,7 @@ function showFocusedPlaceOnMap(){
   return true;
 }
 let businessMarkerCache=new Map(),businessMarkerMap=null;
-function renderMarkers(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderBusinessMarkers):renderBusinessMarkers();}
+function renderMarkers(){return withVenueRender(renderBusinessMarkers);}
 function renderBusinessMarkers(){
   if(businessMarkerMap!==state.map){
     for(const pin of businessMarkerCache.values())pin.setMap(null);
@@ -553,10 +553,11 @@ function setDetailExpanded(expanded){
   positionSelectedPlaceInView();
 }
 
-function closeDetailPanel(){
+function closeDetailPanel(options){
+  if(options?.deferList)return closeDetailContents(true);
   return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(closeDetailContents):closeDetailContents();
 }
-function closeDetailContents(){
+function closeDetailContents(deferList=false){
   window.PlaceTrip?.close();
   // Closing a place sheet must not end a separately active route.
   window.MapUX?.onDetailClosed();
@@ -568,13 +569,13 @@ function closeDetailContents(){
   detailPlaceId=null;
   detailPositionFrame++;
   state.selected=null;mapFocusOnlyId=null;
-  if(sharedSelection)renderMarkers();else syncFocusedBusinessMarker();
+  if(!deferList){if(sharedSelection)renderMarkers();else syncFocusedBusinessMarker();}
   const d=$('#detail');
   if(d)d.classList.remove('show');
   $('#businessSide')?.removeAttribute?.('data-detail');
   if(window.MobileSheets){if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets.syncBusiness('list');else window.MobileSheets.closeBusiness();}
   $('.mapwrap')?.classList.remove('detailOpen');
-  renderList();
+  if(!deferList)syncVenueListFocus();
   closeSystemInfo();
   refreshMapAfterMobileLayout();
 }
@@ -658,8 +659,21 @@ function renderDetailContents(){
   if($('#adminDeleteBtn')) $('#adminDeleteBtn').onclick=()=>adminDeletePlace(p.id);
   if($('#clearDeleteRequestBtn')) $('#clearDeleteRequestBtn').onclick=()=>adminClearDeleteRequest(p.id);
 }
-function renderAll(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderAllContents):renderAllContents();}
-function renderAllContents(){renderCats();renderList();renderMarkers();refreshRegisteredCoverage();renderDetail();if(typeof syncMapFilterSummary==='function')syncMapFilterSummary();window.NearbyBusinesses?.sync();window.MapUX?.syncNearby();window.BrowseExperience?.sync();window.MapWeather?.sync();window.RoadConditions?.sync()}
+function renderAll(){return withVenueRender(renderAllContents);}
+function renderAllContents(){
+  renderCats();
+  // Update dependent panels just once, after the new detail state is known.
+  renderListContents(false);
+  renderMarkers();
+  refreshRegisteredCoverage();
+  renderDetail();
+  if(typeof syncMapFilterSummary==='function')syncMapFilterSummary();
+  window.NearbyBusinesses?.sync();
+  window.MapUX?.syncNearby();
+  window.BrowseExperience?.sync();
+  window.MapWeather?.sync();
+  window.RoadConditions?.sync();
+}
 async function selectPlace(id,pan=true,showInfo=false){
   // The list, detail and next/previous controls all read the same local data.
   // Release the snapshot before any animation frame or future user action.
@@ -679,7 +693,7 @@ function selectPlaceContents(id,pan){
   if(isMobileMapLayout())closeMobileBusinessList();
   mapFocusOnlyId=null;state.selected=id;
   if(previousSharedSelection || window.BusinessShare?.isSharedSelection({id}))renderMarkers();else syncFocusedBusinessMarker();
-  renderList();
+  syncVenueListFocus();
   renderDetail();
 
   const p=db().places.find(x=>x.id===id);

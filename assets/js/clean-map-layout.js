@@ -103,15 +103,27 @@
  const mapTools=byId('areaLegendTitle');if(mapTools)mapTools.title='주변 검색·지도 도구';
  const statistics=menu.querySelector('.communityStats');
  if(statistics){const syncStats=()=>{statistics.dataset.statsReady=String(['onlineUsers','totalVisits'].some(id=>/[0-9]/.test(byId(id)?.textContent||'')));};new MutationObserver(syncStats).observe(statistics,{childList:true,subtree:true,characterData:true});syncStats();}
- const reset=byId('browseClear');if(reset&&side){const resetBar=document.createElement('div');resetBar.className='listResetBar';resetBar.append(reset);side.querySelector('.browseQuickFilters')?.after(resetBar);}
+ // Reset belongs with the other filters. Keep one control, including its
+ // original listener, without making a separate row above the first business.
+ const reset=byId('browseClear');
+ if(reset&&side){
+  reset.setAttribute('aria-label','초기화');reset.title='필터 초기화';
+  const holder=document.createElement('span');holder.className='listResetBar';holder.append(reset);
+  byId('mobileFilterToggle').before(holder);
+ }
+ let lastActive='';
  function updateNav(){
    const chat=document.body.classList.contains('chatExpanded');
    const mobile=window.matchMedia?.('(max-width:900px)')?.matches??(window.innerWidth<=900);
    const list=side&&(mobile?side.classList.contains('mobileOpen')||side.dataset.detail==='true':!contentArea?.classList.contains('desktopListCollapsed')||side.dataset.detail==='true');
    const active=mobile&&window.MobileSheets?.mapView()?'cleanExplore':chat?(byId('aiTab')?.getAttribute('aria-selected')==='true'?'chatQuickAi':'chatQuickPeople'):(list?'browseShowList':'cleanExplore');
-   nav.querySelectorAll('button').forEach(n=>{if(n.id===active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
+   if(active!==lastActive){
+    nav.querySelector('[aria-current="page"]')?.removeAttribute('aria-current');
+    byId(active)?.setAttribute('aria-current','page');lastActive=active;
+   }
    const titleNode=[...byId('chatToggle')?.childNodes||[]].find(n=>n.nodeType===3);
-   if(titleNode)titleNode.textContent=byId('aiTab')?.getAttribute('aria-selected')==='true'?'AI 질문':'회원 채팅';
+   const label=byId('aiTab')?.getAttribute('aria-selected')==='true'?'AI 질문':'회원 채팅';
+   if(titleNode&&titleNode.textContent!==label)titleNode.textContent=label;
  }
  const navObserver=new MutationObserver(updateNav);
  navObserver.observe(document.body,{attributes:true,attributeFilter:['class']});

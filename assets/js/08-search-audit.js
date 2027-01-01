@@ -480,7 +480,7 @@ function fitAllRegisteredPlacesView(){
   return fitUnifiedBounds(bounds,{padding:82,maxZoom:16});
 }
 
-function switchCity(key){
+function switchCity(key,{deferRender=false}={}){
   clearSearchMarker();
   window.PlaceSearch?.dismiss();
   if(key!=='all' && !CITY_DATA[key])return;
@@ -518,12 +518,14 @@ function switchCity(key){
     }
     if(state.hoverInfo)state.hoverInfo.close();
 
-    if(key!=='all'){
+    if(!deferRender&&key!=='all'){
       fitSelectedCityView(key);
       showCityRange(key,`city:${key}`);
     }
   }
 
+  // A category change applies the new scope and draws the final result once.
+  if(deferRender)return;
   // 도시를 바꿀 때 업체 목록·마커·상세까지 전부 새 도시 기준으로 다시 그림.
   renderCityControls();
   renderRatingFilterState();

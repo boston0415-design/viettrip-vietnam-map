@@ -11,7 +11,7 @@
   if(Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||c.accuracy<=0||c.accuracy>20000000||t<started-1000||t<Date.now()-5000||t>Date.now()+1000)return null;
   return {lat:c.latitude,lng:c.longitude,accuracy:Math.ceil(c.accuracy),timestamp:t};
  }
- function read({signal,onUpdate=()=>{},onDone=()=>{},timeoutMs=DEADLINE}={}){
+ function readOnce({signal,onUpdate=()=>{},onDone=()=>{},timeoutMs=DEADLINE}={}){
   const geo=navigator.geolocation,started=Date.now();
   let watch=null,deadline=null,settle=null,done=false,bestArea=null,bestOutside=null,bestGood=null,lastGood=null,conflict=false;
   const stop=()=>{clearTimeout(deadline);clearTimeout(settle);if(watch!==null){try{geo?.clearWatch?.(watch);}catch{}watch=null;}signal?.removeEventListener('abort',abort);};
@@ -53,6 +53,51 @@
   }catch{finishCandidate();}
   return {cancel:abort};
  }
+ // The detail card and the directions panel often ask for the same fix in
+ // adjacent events. Share one live watch, with independent cancellation.
+ let session=null;
+ function stopSession(){
+  const job=session;session=null;
+  if(!job)return;
+  clearTimeout(job.timer);job.reader?.cancel();
+ }
+ function read({signal,onUpdate=()=>{},onDone=()=>{},timeoutMs=DEADLINE}={}){
+  if(signal?.aborted){onDone({kind:'aborted'});return {cancel(){}};}
+  if(timeoutMs!==DEADLINE)return readOnce({signal,onUpdate,onDone,timeoutMs});
+  const job=session||{listeners:new Set(),last:null};
+  clearTimeout(job.timer);
+  const listener={onUpdate,done:r=>{
+   if(!job.listeners.delete(listener))return;
+   signal?.removeEventListener('abort',cancel);
+   onDone(r);
+  }};
+  const cancel=()=>{
+   if(!job.listeners.has(listener))return;
+   listener.done({kind:'aborted'});
+   if(!job.listeners.size&&session===job){
+    if(document.hidden)stopSession();
+    else job.timer=setTimeout(()=>{if(session===job&&!job.listeners.size)stopSession();},400);
+   }
+  };
+  job.listeners.add(listener);
+  signal?.addEventListener('abort',cancel,{once:true});
+  if(session){
+   if(job.last)onUpdate(job.last);
+  }else{
+   session=job;
+   job.reader=readOnce({onUpdate:r=>{
+    if(session!==job)return;
+    job.last=r;
+    if(r.kind==='approximate')rememberCity(r.fix);
+    for(const sub of [...job.listeners])if(job.listeners.has(sub))sub.onUpdate(r);
+   },onDone:r=>{
+    if(session===job)session=null;
+    clearTimeout(job.timer);
+    for(const sub of [...job.listeners])sub.done(r);
+   }});
+  }
+  return {cancel};
+ }
  function acquire(options={}){return new Promise(resolve=>start({...options,onDone:resolve}));}
  function describe(result){
   switch(result?.kind){
@@ -69,6 +114,27 @@
  const RECENT=25000;
  let permission=null,passive=null,manual=0,generation=0,latest=null,expiry=null;
  const button=()=>typeof document==='undefined'?null:document.getElementById('locBtn');
+ // A city-level reading never becomes a pickup, a blue marker or a stored location.
+ let cityFix=null,cityExpiry=null,askedForCity=false;
+ function currentCityFix(){
+  if(document.hidden||permission?.state==='denied')return null;
+  return currentFix()||(cityFix&&Date.now()-cityFix.timestamp<90000?{...cityFix}:null);
+ }
+ function rememberCity(fix){
+  if(!fix||document.hidden||permission?.state==='denied'||!inArea(fix)||fix.accuracy>5000)return;
+  if(cityFix&&cityFix.timestamp>=fix.timestamp&&cityFix.accuracy<=fix.accuracy)return;
+  cityFix={...fix};
+  clearTimeout(cityExpiry);
+  cityExpiry=setTimeout(()=>{cityFix=null;},90000);
+  cityExpiry.unref?.();
+  document.dispatchEvent?.(new Event('device-city-ready'));
+ }
+ function requestCity(){
+  if(document.hidden||permission?.state==='denied'||currentCityFix()||passive||manual)return;
+  if(permission?.state!=='granted'&&askedForCity)return;
+  askedForCity=true;
+  preview(true);
+ }
  function currentFix(){
   if(!latest||typeof document==='undefined'||document.hidden||permission?.state==='denied'||Date.now()-latest.timestamp>RECENT)return null;
   return {...latest};
@@ -77,12 +143,12 @@
   const job=passive;passive=null;job?.cancel();
  }
  function reset(){
-  generation++;stopPassive();latest=null;clearTimeout(expiry);
+  generation++;stopPassive();stopSession();latest=cityFix=null;clearTimeout(expiry);clearTimeout(cityExpiry);
   if(typeof clearUserLocation==='function')clearUserLocation();
   button()?.removeAttribute('data-fix');
  }
  function remember(fix){
-  latest={...fix};
+  latest={...fix};rememberCity(fix);
   document.dispatchEvent?.(new Event('device-fix-ready'));
  }
  function styleDot(fix){
@@ -128,16 +194,17 @@
    if(result.kind==='precise')styleDot(result.fix);
   }});
  }
- function preview(){
-  if(document.hidden||permission?.state!=='granted'||passive||manual||currentFix())return;
-  if(typeof state==='undefined'||!state.map||typeof showUserLocation!=='function')return;
+ function preview(explicit=false){
+  if(document.hidden||(!explicit&&permission?.state!=='granted')||passive||manual||currentFix())return;
+  if(!explicit&&(typeof state==='undefined'||!state.map||typeof showUserLocation!=='function'))return;
   const job={cancel:()=>{}};passive=job;
   const task=read({onDone:result=>{
    if(passive!==job)return;
    passive=null;
-   if(document.hidden||permission.state!=='granted'||result.kind!=='precise')return;
+   if(document.hidden||permission?.state==='denied'||result.kind!=='precise')return;
+   rememberCity(result.fix);
    // Never change the selected city, category, search, sheet or zoom on load.
-   if(!state.map||state.nearby?.kind==='current')return;
+   if(typeof state==='undefined'||!state.map||state.nearby?.kind==='current')return;
    try{
     if(showUserLocation(result.fix,false)){
      remember(result.fix);
@@ -149,7 +216,7 @@
  }
  function permissionChanged(){
   if(permission.state==='granted')preview();
-  else {reset();document.dispatchEvent?.(new Event('device-fix-revoked'));}
+  else {askedForCity=false;reset();document.dispatchEvent?.(new Event('device-fix-revoked'));}
  }
  async function init(){
   const btn=button();if(!btn)return;
@@ -172,7 +239,7 @@
   permission.addEventListener?.('change',permissionChanged);
   preview();
  }
- window.DeviceLocation={start,acquire,currentFix,normalize,inArea,describe,label,MAX_ACCURACY};
+ window.DeviceLocation={start,acquire,currentFix,currentCityFix,requestCity,normalize,inArea,describe,label,MAX_ACCURACY};
  if(typeof document!=='undefined'){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();

@@ -154,13 +154,13 @@ body.cleanMap #businessSide>.browseQuickFilters.golfActive .golfChoice.isSet{bac
 body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=false]{color:#9e3850!important;background:transparent!important;border-color:transparent!important}
 body.cleanMap #mapBottomNav #travelQuickNav button[aria-pressed=true],
 body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=true]{
-  color:white!important;background:#096647!important;box-shadow:inset 0 0 0 1px #08563c!important;
-  border-color:transparent!important;font-weight:750!important;position:relative
+  color:var(--map-jade)!important;background:var(--map-mint)!important;box-shadow:inset 0 0 0 1px var(--map-mint-line)!important;
+  border-color:transparent!important;font-weight:700!important;position:relative
 }
 body.cleanMap #mapBottomNav #travelQuickNav button[aria-pressed=true]::before,
-body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=true]::before{background-color:white!important}
+body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=true]::before{background-color:var(--map-jade)!important}
 body.cleanMap #mapBottomNav #travelQuickNav button[aria-pressed=true]::after,
-body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=true]::after{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;background:#b6fadd;border-radius:50%}
+body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=true]::after{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;background:#409482;border-radius:50%}
 body.cleanMap #travelQuickStatus [hidden]:not(.busQuickChoices){display:none!important}
 body.cleanMap #travelQuickStatus strong{overflow:hidden;text-overflow:ellipsis}
 body.cleanMap #travelQuickStatus button{min-height:34px}
@@ -194,4 +194,144 @@ body.cleanMap #browseFilterDialog .browseFields [hidden]{display:none!important}
  body.cleanMap #mapBottomNav #travelQuickNav #quickGrab{order:2;margin-left:6px}
  body.cleanMap #mapBottomNav :is(#cleanTravelMaterials,#chatQuickPeople,#chatQuickAi){order:3}
  body.cleanMap #mapBottomNav #mapMenuButton{order:4}
+}
+
+/* Soft jade marks enabled map layers. Slate marks the currently open panel. */
+body.cleanMap{
+ --map-jade:#145c51;--map-mint:#e4f5ef;--map-mint-line:#a4d6c8;
+ --vm-primary:#1a665c;--vm-primary-dark:#124d49;--vm-tint:#edf6f4;
+ --vm-ink:#1c3345;--vm-muted:#52677a;--vm-border:#dde6e9;
+ --vm-route:#235579;--vm-route-soft:#edf4f9;--vm-route-line:#c8dae6;
+ --vm-neutral:#293f54;--vm-neutral-soft:#f1f5f7;--vm-neutral-line:#d8e2e7;
+ --vm-book:#126a59;--vm-book-soft:#eaf6f0;--vm-book-line:#b8decd;
+ --vm-offer:#83562d;--vm-offer-soft:#faf3e9;--vm-offer-line:#e5cfb5;
+ --vm-chat:#266678;--vm-chat-soft:#eaf5f6;--vm-chat-line:#c8e0e3;
+ --vm-ai:#645985;--vm-ai-soft:#f1eff8;--vm-ai-line:#dbd4ec;
+ --map-elevation:0 3px 14px #132f4312,0 1px 3px #132f430a;
+}
+body.cleanMap .top{border-bottom:1px solid var(--vm-border)!important;box-shadow:0 1px 8px #18374408!important}
+body.cleanMap .top .search{background:#f4f7f8!important;border-radius:14px!important}
+body.cleanMap .top #searchBtn{background:#203e53!important;border-radius:10px!important}
+body.cleanMap .top #searchInput{color:var(--vm-ink)!important;letter-spacing:-.01em}
+body.cleanMap #mapBottomNav{
+ background:#fff!important;border-top:1px solid #dce6e8!important;
+ box-shadow:0 -3px 14px #17374c0b!important;
+}
+body.cleanMap #mapBottomNav :is(#travelQuickNav button,#cleanMichelin,#browseShowList,#cleanExplore,#chatQuickPeople,#chatQuickAi,#cleanTravelMaterials,#mapMenuButton){
+ border-radius:10px!important;line-height:1.2!important;touch-action:manipulation;
+ font-variant-numeric:tabular-nums;letter-spacing:-.025em!important;
+}
+body.cleanMap #mapBottomNav #travelQuickNav button[aria-pressed=false],
+body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=false],
+body.cleanMap #mapBottomNav :is(#browseShowList,#cleanExplore,#cleanTravelMaterials,#chatQuickPeople,#chatQuickAi,#mapMenuButton):not([aria-current=page]){
+ color:#405768!important;
+}
+body.cleanMap #mapBottomNav #travelQuickNav button[aria-pressed=false]::before,
+body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=false]::before,
+body.cleanMap #mapBottomNav :is(#cleanExplore,#chatQuickAi,#cleanTravelMaterials,#chatQuickPeople,#quickGrab)::before{background-color:var(--nav-ink)!important}
+body.cleanMap #mapBottomNav #cleanMichelin{--nav-ink:#a63d54}
+body.cleanMap #mapBottomNav #quickRestaurant{--nav-ink:#995a2d}
+body.cleanMap #mapBottomNav #quickMassage{--nav-ink:#925070}
+body.cleanMap #mapBottomNav #quickGolf{--nav-ink:#347558}
+body.cleanMap #mapBottomNav #quickHotel{--nav-ink:#476296}
+body.cleanMap #mapBottomNav #quickExchange{--nav-ink:#84622e}
+body.cleanMap #mapBottomNav #quickBus{--nav-ink:#286484}
+body.cleanMap #mapBottomNav #travelQuickNav #quickGrab{color:#186554!important}
+body.cleanMap #mapBottomNav :is(#browseShowList,#cleanExplore)[aria-current="page"]{
+ background:#eef3f7!important;color:#213f58!important;box-shadow:inset 0 0 0 1px #cfdde7!important
+}
+@media(min-width:901px){
+ body.cleanMap #mapBottomNav{justify-content:center!important;gap:clamp(2px,.4vw,8px)!important;padding-inline:8px!important}
+ body.cleanMap #mapBottomNav :is(#travelQuickNav button,#cleanMichelin,#browseShowList,#cleanExplore,#chatQuickPeople,#chatQuickAi,#cleanTravelMaterials,#mapMenuButton){
+  font-size:clamp(13px,1.04vw,14px)!important;height:46px!important;min-height:46px!important;
+  min-width:0!important;gap:6px!important;padding:0 clamp(7px,.67vw,12px)!important;white-space:nowrap;
+ }
+ body.cleanMap #mapBottomNav #mapMenuButton{min-width:0!important}
+ body.cleanMap #mapBottomNav :is(#cleanMichelin,#quickGrab){margin-left:8px}
+ body.cleanMap #mapBottomNav :is(#cleanMichelin,#quickGrab)::after{pointer-events:none}
+}
+@media(min-width:901px) and (max-width:1120px){
+ body.cleanMap #mapBottomNav{gap:2px!important;padding-inline:5px!important}
+ body.cleanMap #mapBottomNav :is(#travelQuickNav button,#cleanMichelin,#browseShowList,#cleanExplore,#chatQuickPeople,#chatQuickAi,#cleanTravelMaterials,#mapMenuButton){
+  flex-direction:column!important;min-width:0!important;flex:1 1 0!important;font-size:12px!important;gap:3px!important;padding:2px!important
+ }
+ body.cleanMap #mapBottomNav #travelQuickNav button{flex:1 1 0!important}
+}
+@media(max-width:900px){
+ body.cleanMap #mapBottomNav{gap:2px 1px!important}
+ body.cleanMap #mapBottomNav :is(#travelQuickNav button,#cleanMichelin,#browseShowList,#cleanExplore,#chatQuickPeople,#chatQuickAi,#cleanTravelMaterials,#mapMenuButton){
+  width:100%!important;height:48px!important;min-height:48px!important;font-size:clamp(10.75px,3.12vw,12px)!important;
+  gap:3px!important;padding:2px 0!important;white-space:nowrap;letter-spacing:-.035em!important
+ }
+ body.cleanMap #mapBottomNav #travelQuickNav button::before,body.cleanMap #mapBottomNav>button::before{width:20px;height:20px}
+ body.cleanMap #mapBottomNav #travelQuickNav button[aria-pressed=true]::after,
+ body.cleanMap #mapBottomNav #cleanMichelin[aria-pressed=true]::after{width:5px;height:5px;top:6px;right:5px}
+ body.cleanMap .top #searchInput{font-size:16px!important}
+}
+
+/* All list actions stay on the anchored title row. */
+body.cleanMap #businessSide .mobileSideHead .listResetBar{background:none;padding:0;align-items:center}
+body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear{
+ display:grid;place-items:center;background:transparent;color:#536d79;border:1px solid #dae4e8;
+ min-width:40px;height:42px;min-height:42px;border-radius:10px;font-size:12px;font-weight:550;padding:0 7px;
+}
+body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear[hidden]{display:none!important}
+body.cleanMap #businessSide .mobileSideHead strong{color:var(--vm-ink);overflow:hidden;text-overflow:ellipsis}
+body.cleanMap #businessSide .mobileSideHead #browseListCount{color:#5c7180!important;font-size:12px!important;font-weight:500}
+body.cleanMap #businessSide:not(:has(>#detail.show))>.mobileSideHead :is(#compactNearby,#compactFilter){
+ font-size:12.5px!important;border-radius:10px!important;white-space:nowrap
+}
+body.cleanMap #businessSide #mobileListClose{border-color:transparent!important;background:#f2f5f7!important;color:#3e596a!important}
+body.cleanMap #businessSide>.browseQuickFilters select{font-size:13px!important;color:#254356!important}
+body.cleanMap #businessSide>.browseQuickFilters label.isSet,
+body.cleanMap #businessSide>.browseQuickFilters.golfActive .golfChoice.isSet{
+ background:#f0f9f6!important;border-color:#baded3!important;box-shadow:none!important
+}
+body.cleanMap #businessSide #list>.venueListCard{
+ content-visibility:auto;contain-intrinsic-block-size:auto 90px;padding-block:12px!important;
+ border-bottom-color:#e5ecee!important;
+}
+body.cleanMap #businessSide #list>.venueListCard.active{background:#f0f8f6!important;box-shadow:inset 3px 0 #85bdaf!important}
+body.cleanMap #businessSide .venueListCard .businessReviewName{font-size:16px!important;color:var(--vm-ink)!important;line-height:1.4!important}
+body.cleanMap #businessSide .venueListCard :is(.venueMeta,.meta){font-size:12.5px!important;color:#50667a!important}
+body.cleanMap #businessSide .venueListCard .venueRatingLink small,body.cleanMap #businessSide .venueListCard .nearbyDistance{font-size:11px!important;color:#526778!important}
+body.cleanMap #businessSide .venueListCard .badges>:is(.badge,.restaurantTagBadge){font-size:11.5px!important;padding:3px 6px!important}
+body.cleanMap #businessSide .venueListCard .rating{color:#2c465a!important}
+body.cleanMap #detail .detailHeader h2{color:#19384b!important}
+body.cleanMap #businessSide #detail>.placeTrip{background:#f0f8f6;border-color:#d4e8e3}
+body.cleanMap #detail .placeTrip .tripLabel{font-size:12px}
+body.cleanMap #detail .placeTrip .tripNotice{font-size:13px;line-height:1.4}
+body.cleanMap #detail .placeTrip .tripValue{color:#1e3e50;font-size:14.5px}
+body.cleanMap #detail .placeTrip .tripMetric:nth-child(3) .tripValue{color:#155f50}
+body.cleanMap #detail .detailQuickActions :is(a,button):not(#detailExpandBtn){font-size:14px!important;border-radius:11px!important}
+body.cleanMap #detail .businessAddress{color:#445e6d!important;line-height:1.55}
+body.cleanMap #compactSelectDialog .compactSelectOption{min-height:44px;font-size:13px}
+body.cleanMap #compactSelectDialog .compactSelectOption.isSelected{background:var(--map-mint);color:var(--map-jade);border-color:var(--map-mint-line)}
+body.cleanMap #compactSelectDialog .compactSelectGroup h3{font-size:12px;color:#536678}
+body.cleanMap #travelQuickStatus{box-shadow:var(--map-elevation);border-radius:13px;gap:5px;padding:5px 6px 5px 10px}
+body.cleanMap #travelQuickStatus:not([data-mode="bus"]) strong{font-size:13px;color:#213e51;margin-right:3px}
+body.cleanMap #travelQuickStatus:not([data-mode="bus"]) button{min-height:36px;color:#244a62;font-size:12.5px;border:1px solid #dce6ea;border-radius:9px;background:#f5f8fa}
+body.cleanMap #mapQuickControls #locBtn.cleanLocation{font-size:11.5px!important;color:#245778!important}
+body.cleanMap #mapQuickControls :is(.mapZoomPair,.cleanLocation){box-shadow:var(--map-elevation)!important}
+body.cleanMap #destinationLineHint.destinationRoute{box-shadow:var(--map-elevation)!important;border-radius:16px!important}
+body.cleanMap #destinationLineHint .routeCompactSummary strong{font-size:15px;color:#19384b;letter-spacing:-.02em}
+body.cleanMap #destinationLineHint .routeCompactSummary span{font-size:16px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+body.cleanMap #destinationLineHint.routeLoading .routeCompactSummary span{font-size:13px;font-weight:500;color:#466575!important}
+body.cleanMap #destinationLineHint .routeActions>:is(button,a){min-height:44px!important;font-size:13px!important;border-radius:10px!important}
+body.cleanMap #destinationLineHint .routeActions .routeEnd{color:#8e4248!important;background:#fff8f7!important;border-color:#eedbd9!important}
+body.cleanMap #destinationLineHint .routeEditorControls button{min-height:44px;font-size:13px}
+body.cleanMap #destinationLineHint .routeField input{font-size:16px}
+@media(max-width:380px){
+ body.cleanMap #businessSide:not(:has(>#detail.show))>.mobileSideHead{padding-inline:7px!important;gap:4px!important}
+ body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear{font-size:0;width:40px;padding:0}
+ body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear::before{content:'↺';font:500 21px/1 system-ui}
+ body.cleanMap #businessSide .mobileSideHead strong{font-size:15px!important}
+ body.cleanMap #businessSide:not(:has(>#detail.show))>.mobileSideHead :is(#compactNearby,#compactFilter){font-size:12px!important;padding-inline:5px!important}
+ body.cleanMap #businessSide>.browseQuickFilters select{font-size:12px!important}
+ body.cleanMap #businessSide .venueListCard .businessReviewName{font-size:15px!important}
+ body.cleanMap #businessSide .venueListCard :is(.venueMeta,.meta){font-size:12px!important}
+ body.cleanMap #destinationLineHint .routeActions>:is(button,a){font-size:12px!important;padding-inline:4px!important}
+ body.cleanMap #detail .detailQuickActions :is(a,button):not(#detailExpandBtn){font-size:12px!important}
+ body.cleanMap #detail .placeTrip .tripLabel,body.cleanMap #detail .placeTrip .tripNotice{font-size:11.5px}
+ body.cleanMap #detail .placeTrip .tripValue{font-size:13px}
 }
