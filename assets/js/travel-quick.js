@@ -156,6 +156,13 @@
    });
   });
  }
+ function reflect(d){
+  const match=navFilters.find(([,spec])=>spec[2]===d.cat&&(spec[3]==='all'||spec[3]===d.sub||d.cat==='golf'));
+  if(!match)return;
+  mode=match[0];enabled=new Set([mode]);bar.hidden=false;bar.dataset.mode=mode;clear.textContent='전체 보기';
+  list.hidden=false;list.textContent='목록';list.onclick=()=>window.BrowseExperience?.openCurrentList();
+  fitNext=true;signal();
+ }
  function toggle(key){
   const next=new Set(enabled||[]);
   if(next.has(key))next.delete(key);else next.add(key);
@@ -191,7 +198,7 @@
   if(d.ratingFilter!=='all'||d.benefitFilter!=='all'||(window.PersonalPlaces?.getView()||'all')!=='all')return [];
   const ids=new Set(places.map(p=>String(p.id)));
   const query=String(d.query||'').toLowerCase().trim();
-  const visible=p=>validMapLocation(p)&&(!query||(p.name+' '+p.address).toLowerCase().includes(query))&&(!state.nearby||geoDistanceMeters(state.nearby,p)<=state.nearby.radius);
+  const visible=p=>validMapLocation(p)&&(!query||(p.name+' '+p.address).toLowerCase().includes(query))&&(!state.nearby||d.city!==state.city||geoDistanceMeters(state.nearby,p)<=state.nearby.radius);
   const mic=has('michelin')?(data||[]).filter(p=>(d.city==='all'||p.city===d.city)&&(!michelinIds||michelinIds.has(p.id))&&(!p.memberId||(!ids.has(String(p.memberId))&&!window.PersonalPlaces?.isHidden(p.memberId)))&&visible(p)):[];
   const bus=has('bus')&&mode!=='bus'?(activeBusRoute?[]:busRows(d.city).filter(p=>visible(p)&&(!activeBus||busKey(p)===activeBus))):[];
   return [...mic.map(p=>({mic:true,p})),...bus.map(p=>({mic:false,p}))];
@@ -303,7 +310,7 @@
   return true;
  }
  paintFilters();
- window.TravelQuick={matches,extraRows,renderExtras,toggle,selectionName,has,fitCurrent:()=>{if(mode&&mode!=='bus'){fitNext=true;renderMarkers();}},
+ window.TravelQuick={reflect,matches,extraRows,renderExtras,toggle,selectionName,has,fitCurrent:()=>{if(mode&&mode!=='bus'){fitNext=true;renderMarkers();}},
   isFiltered:()=>enabled!==null,isMixed:()=>mode==='mixed',isEmpty:()=>mode==='empty',selectGolf:city=>select('golf',{city}),selectMichelin:()=>window.MichelinDirectory?.open(['hcmc','hanoi','danang'].includes(state.city)?state.city:'all'),selectMichelinMap:options=>select('michelin',options),clearMode,resetMode,clearPins,renderSpecial,isSpecial,hasMode:()=>!!mode,isBusMode:()=>mode==='bus',busCount:()=>unnumberedBusRows().length,openBusPlace,routeCount:()=>busRoutes().length,renderBusList,changeCity:city=>{if(!mode)return false;if(has('michelin'))michelinIds=null;if(mode==='golf'){byId('golfRegion').value=city;byId('golfRegion').dispatchEvent(new Event('change',{bubbles:true}));}else choose(new Set(enabled),{city});return true;},activeNavId:()=>def[mode]?.[0],openSpecialList};
  // Open a region link after the initial desktop/mobile navigation reset.
  const golfKey=new URLSearchParams(location.search).get('golf');

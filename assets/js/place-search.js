@@ -20,7 +20,7 @@
     const score=search?.matcher?.(q),next=new Map(),hits=[];
     for(const p of db().places||[]){
       if(!CONFIG.categories[p.category]||p.subcategory==='프라이빗 룸')continue;
-      const source=[p.name,p.address,p.area,catLabel(p.category),p.subcategory,(p.tags||[]).join(' ')].join(' ');
+      const source=[p.name,p.address,p.area,catLabel(p.category),p.subcategory,offersFootMassage(p)?'발마사지 foot massage':'',(p.tags||[]).join(' ')].join(' ');
       let entry=searchIndex.get(p.id);
       if(!entry||entry.source!==source||entry.name!==p.name){
         const haystack=text(source),prepared=score?search.prepareName(p.name,haystack):null;

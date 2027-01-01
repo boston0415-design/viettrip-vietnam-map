@@ -185,3 +185,13 @@ body.cleanMap #browseFilterDialog .browseFields [hidden]{display:none!important}
  body.cleanMap #mapBottomNav #travelQuickNav #quickGrab{grid-row:2!important;grid-column:3}
  body.cleanMap #mapBottomNav #mapMenuButton{grid-column:7!important}
 }
+#compactSelectDialog .compactSelectOption .optionCount{display:block;font-size:11px;font-weight:500;color:#526573;margin:2px 0 0}
+#compactSelectDialog .compactSelectOption.isSelected .optionCount{color:inherit}
+@media(min-width:901px){
+ body.cleanMap #mapBottomNav #travelQuickNav{display:contents!important}
+ body.cleanMap #mapBottomNav #travelQuickNav button{flex:0 0 auto!important}
+ body.cleanMap #mapBottomNav #cleanMichelin{margin-left:6px}
+ body.cleanMap #mapBottomNav #travelQuickNav #quickGrab{order:2;margin-left:6px}
+ body.cleanMap #mapBottomNav :is(#cleanTravelMaterials,#chatQuickPeople,#chatQuickAi){order:3}
+ body.cleanMap #mapBottomNav #mapMenuButton{order:4}
+}

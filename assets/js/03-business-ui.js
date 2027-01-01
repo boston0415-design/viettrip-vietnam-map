@@ -348,9 +348,19 @@ function renderRatingFilterState(){
   });
 }
 
+// Some venues have a general classification and explicitly list a separate foot massage.
+function offersFootMassage(p){
+  if(p.category!=='spa')return false;
+  if(p.subcategory==='발마사지'||p.tags?.includes('발마사지'))return true;
+  const services=String(p.description||'');
+  return /발\s*마사지|foot\s*massage/i.test(services)&&!/(?:발\s*마사지|foot\s*massage)\s*(?:없|미제공|불가|제외|중단|안\s*함)|no foot massage/i.test(services);
+}
+function matchesVenueSub(p,sub){
+  return sub==='all'||p.subcategory===sub||normalizedRestaurantSub(p.subcategory)===sub||(sub==='발마사지'&&offersFootMassage(p));
+}
 function matchesBusinessQuery(p,query){
   const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim();
-  const text=normalize(`${p.name} ${p.area} ${p.address} ${catLabel(p.category)} ${p.subcategory} ${(p.tags||[]).join(' ')}`);
+  const text=normalize(`${offersFootMassage(p)?'발마사지 foot massage ':''}${p.name} ${p.area} ${p.address} ${catLabel(p.category)} ${p.subcategory} ${(p.tags||[]).join(' ')}`);
   return window.NameSearch?.matches(p.name,query,text) || normalize(query).split(' ').filter(Boolean).every(token=>text.includes(token));
 }
 function items(options={}){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(()=>buildItems(options)):buildItems(options);}
@@ -366,7 +376,7 @@ function buildItems({ratingFilter=state.ratingFilter,forList=false,reviewsByPlac
   if(window.TravelQuick?.isFiltered())arr=arr.filter(window.TravelQuick.matches);
   if(state.cat!=='all')arr=arr.filter(p=>p.category===state.cat);
   if(state.cat==='golf')arr=arr.filter(p=>matchesGolfFilter(p,state));
-  else if(state.sub!=='all')arr=arr.filter(p=>normalizedRestaurantSub(p.subcategory)===state.sub || p.subcategory===state.sub);
+  else if(state.sub!=='all')arr=arr.filter(p=>matchesVenueSub(p,state.sub));
   if(state.cat==='restaurant' && state.restaurantTag!=='all')arr=arr.filter(p=>hasRestaurantTag(p,state.restaurantTag));
   if(ratingFilter!=='all')arr=arr.filter(p=>matchesRatingFilter(p.rating,ratingFilter));
   if(state.benefitFilter!=='all')arr=arr.filter(p=>matchesBenefitFilter(p,state.benefitFilter,reviewsByPlace.get(p.id)||[]));

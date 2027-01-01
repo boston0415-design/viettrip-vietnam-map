@@ -19,6 +19,10 @@
    const grid=document.createElement('div');grid.className='compactSelectGrid';if(options.length===1)grid.classList.add('single');else if(options.length===2)grid.classList.add('pair');
    for(const option of options){
     const b=document.createElement('button');b.type='button';b.textContent=option.label||option.textContent;
+    if(option.dataset.count!=null){
+     const count=document.createElement('small');count.className='optionCount';count.textContent=option.dataset.count+'곳';
+     count.setAttribute('aria-hidden','true');b.setAttribute('aria-description',count.textContent);b.append(count);
+    }
     b.disabled=option.disabled||option.parentElement.disabled===true;
     b.className='compactSelectOption'+(option.selected?' isSelected':'');b.setAttribute('aria-pressed',String(option.selected));
     b.onclick=()=>{
