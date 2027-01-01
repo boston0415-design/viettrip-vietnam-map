@@ -44,6 +44,12 @@
 
   function scopedPlaceCityKey(place){
     if(!place)return null;
+    // A club can serve two travel hubs. Prefer the named destination on its card.
+    if(place.category==='golf'){
+      const hub=Object.keys(CITY_DATA).find(k=>place.tags?.includes(CITY_DATA[k].label+'권'));
+      if(hub)return hub;
+      if(GOLF_ZONES.some(z=>place.tags?.includes(z)))return null;
+    }
     const explicit=typeof explicitPlaceCityKey==='function'?explicitPlaceCityKey(place):null;
     const pos=finiteLatLng(place);
 
@@ -69,6 +75,7 @@
   }
   if(typeof placeInCity==='function'){
     placeInCity=function(place,cityKey=state.city){
+      if(place?.category==='golf'&&CITY_DATA[cityKey]&&place.tags?.includes(CITY_DATA[cityKey].label+'권'))return true;
       return !!place && (cityKey==='all' || scopedPlaceCityKey(place)===cityKey);
     };
   }

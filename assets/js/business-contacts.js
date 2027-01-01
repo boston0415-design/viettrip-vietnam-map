@@ -1,6 +1,6 @@
 /* Contact links are branch-specific, public and never guessed. */
 (()=>{
- const labels={phone:'전화',zalo:'Zalo',kakao:'카카오톡',messenger:'메신저',facebook:'페이스북',whatsapp:'WhatsApp',website:'홈페이지'};
+ const labels={phone:'전화',zalo:'Zalo',kakao:'카카오톡',messenger:'메신저',facebook:'페이스북',whatsapp:'WhatsApp',website:'홈페이지',guide:'코스 안내'};
  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ');
  const identity=p=>String(p.id||p.michelinId||p.placeId||p.name);
  function phone(value){
@@ -17,6 +17,12 @@
  }
  function channels(p,raw={},official){
   raw=raw||{};const out=[];
+  const golf=p.category==='golf'?window.GolfContacts?.[p.id]:null;
+  if(golf&&p.name===golf.name){
+   if(golf.phone)out.push(phone(golf.phone));
+   const site=golf.url&&classify(golf.url);
+   if(site)out.push(golf.guide?{...site,kind:'guide'}:site);
+  }
   const curated=VERIFIED_BUSINESS_CONTACTS.find(x=>x.id===p.id&&['name','category','address'].every(k=>bookingIdentity(x[k])===bookingIdentity(p[k])));
   if(curated)out.push(...curated.channels.filter(c=>labels[c.kind]&&validBookingContact(c)));
   if(p.category==='hospital'&&/닥터펫|dr pet/.test(norm(p.name))&&/23 duong nguyen van linh|23 nguyen van linh/.test(norm(p.address))){

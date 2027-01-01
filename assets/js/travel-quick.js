@@ -2,21 +2,21 @@
 (()=>{
  const byId=id=>document.getElementById(id),nav=byId('mapBottomNav'),wrap=document.querySelector('.mapwrap');
  if(!nav||!wrap)return;
- let busView='list',expandedStopRoute='',routeFitFrame=0,mode='',pins=[],data=null,loading=null,fitNext=false,renderedCity='',michelinIds=null,activeBus='',activeBusRoute='',activeBusStop=-1,routeOverlays=[],styledMap=null,styledMode='';
- const def={exchange:['quickExchange','환전','exchange','all'],restaurant:['quickRestaurant','식당','restaurant','all'],massage:['quickMassage','마사지','spa','all'],hotel:['quickHotel','호텔','stay','호텔'],bus:['quickBus','버스'],michelin:['cleanMichelin','미쉐린']};
+ let golfFrame=0,busView='list',expandedStopRoute='',routeFitFrame=0,mode='',pins=[],data=null,loading=null,fitNext=false,renderedCity='',michelinIds=null,activeBus='',activeBusRoute='',activeBusStop=-1,routeOverlays=[],styledMap=null,styledMode='';
+ const def={exchange:['quickExchange','환전','exchange','all'],restaurant:['quickRestaurant','식당','restaurant','all'],massage:['quickMassage','마사지','spa','all'],golf:['quickGolf','골프장','golf',GOLF_FIELDS],hotel:['quickHotel','호텔','stay','호텔'],bus:['quickBus','버스'],michelin:['cleanMichelin','미쉐린']};
  const row=document.createElement('div');row.id='travelQuickNav';row.setAttribute('aria-label','여행 편의 메뉴');
  const bar=document.createElement('div');bar.id='travelQuickStatus';bar.hidden=true;
  const title=document.createElement('strong'),list=document.createElement('button'),clear=document.createElement('button');list.type=clear.type='button';clear.textContent='전체 지도';clear.onclick=()=>clearMode();
  const choices=document.createElement('div');choices.className='busQuickChoices';choices.setAttribute('role','group');choices.setAttribute('aria-label','버스 번호 선택');choices.hidden=true;
  const stopHint=document.createElement('span');stopHint.className='busQuickHint';stopHint.hidden=true;
  bar.append(title,choices,list,clear,stopHint);wrap.append(bar);
- for(const [key,id,label] of [['exchange','quickExchange','환전'],['restaurant','quickRestaurant','식당'],['massage','quickMassage','마사지'],['hotel','quickHotel','호텔'],['grab','quickGrab','그랩'],['bus','quickBus','버스']]){
+ for(const [key,id,label] of [['exchange','quickExchange','환전'],['restaurant','quickRestaurant','식당'],['massage','quickMassage','마사지'],['hotel','quickHotel','호텔'],['golf','quickGolf','골프장'],['grab','quickGrab','그랩'],['bus','quickBus','버스']]){
   const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=()=>key==='grab'?window.GrabRide?.launchFromCurrent():select(key);row.append(b);
  }
  nav.insertBefore(row,byId('mapMenuButton'));window.GrabRide?.syncQuickButton?.();
  function signal(){document.dispatchEvent(new Event('travel-quick-change'));}
  function clearPins(){for(const pin of pins)pin.setMap(null);pins=[];for(const overlay of routeOverlays)overlay.setMap(null);routeOverlays=[];}
- function resetMode(){busView='list';expandedStopRoute='';cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');if(mode&&state.map?.setOptions)state.map.setOptions({styles:null});styledMap=null;styledMode='';mode='';fitNext=false;renderedCity='';michelinIds=null;activeBus='';activeBusRoute='';activeBusStop=-1;byId('businessSide')?.removeAttribute('data-travel-mode');clearPins();bar.hidden=true;delete bar.dataset.mode;choices.hidden=true;stopHint.hidden=true;signal();}
+ function resetMode(){cancelAnimationFrame(golfFrame);state.golfRegion='';busView='list';expandedStopRoute='';cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');if(mode&&state.map?.setOptions)state.map.setOptions({styles:null});styledMap=null;styledMode='';mode='';fitNext=false;renderedCity='';michelinIds=null;activeBus='';activeBusRoute='';activeBusStop=-1;byId('businessSide')?.removeAttribute('data-travel-mode');clearPins();bar.hidden=true;delete bar.dataset.mode;choices.hidden=true;stopHint.hidden=true;signal();}
  function clearMode(){resetMode();window.BrowseExperience?.selectCategory('all');}
  function isSpecial(){return mode==='michelin'||mode==='bus';}
  function busRows(){
@@ -185,7 +185,24 @@
  function openSpecialList(){if(mode==='michelin'){window.MichelinDirectory?.open(state.city,{preserve:true});return true;}if(mode==='bus'){openBusList();return true;}return false;}
  function renderSpecial(){
   if(mode&&state.map?.setOptions&&(styledMap!==state.map||styledMode!==mode)){state.map.setOptions({styles:[{featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',elementType:'labels.icon',stylers:[{visibility:'off'}]}]});styledMap=state.map;styledMode=mode;}
-  if(!isSpecial()){if(mode)title.textContent=def[mode][1]+' '+items().length+'곳';return false;}
+  if(mode==='golf'&&state.cat==='golf'&&fitNext&&!state.sharedDbLoading&&state.map&&items().length){
+   fitNext=false;cancelAnimationFrame(golfFrame);
+   golfFrame=requestAnimationFrame(()=>{
+    if(mode!=='golf'||state.selected||!state.map||!window.google?.maps?.LatLngBounds)return;
+    const rows=items().filter(validMapLocation);if(!rows.length)return;
+    const bounds=new google.maps.LatLngBounds();
+    rows.forEach(p=>bounds.extend({lat:+p.lat,lng:+p.lng}));
+    const side=byId('businessSide'),mobile=window.innerWidth<=900;
+    const h=side?.classList.contains('mobileOpen')?Math.round(side.getBoundingClientRect().height):0;
+    const w=document.querySelector('.content')?.classList.contains('desktopListCollapsed')?0:Math.round(side.getBoundingClientRect().width);
+    const mapRect=state.map.getDiv().getBoundingClientRect(),top=mobile?104:88;
+    const pad={top,bottom:mobile?Math.max(25,Math.min(h+25,mapRect.height-top-85)):45,left:mobile?24:Math.max(30,w+20),right:30};
+    cancelPendingMapWork();
+    if(rows.length===1)google.maps.event?.addListenerOnce(state.map,'idle',()=>{if(mode==='golf'&&!state.selected&&state.map.getZoom()>14)state.map.setZoom(14);});
+    state.map.fitBounds(bounds,pad);
+   });
+  }
+  if(!isSpecial()){if(mode)title.textContent=def[mode][1]+(state.sharedDbLoading?' 불러오는 중…':' '+items().length+'곳');return false;}
   const rows=mode==='michelin'?(data||[]).filter(p=>(state.city==='all'||p.city===state.city)&&(!michelinIds||michelinIds.has(p.id))):busRows();
   const routes=mode==='bus'?shownBusRoutes():[];if(mode==='bus')updateBusBar();else title.textContent=mode==='michelin'&&!data?'미쉐린 불러오는 중…':def[mode][1]+' '+rows.length+'곳';
   if(!window.google?.maps?.Marker||!state.map)return true;
@@ -202,7 +219,13 @@
   if(fit&&(visibleRows.length||routes.length)){cancelPendingMapWork();const bus=mode==='bus',mobile=window.innerWidth<=900,side=byId('businessSide'),rect=side?.getBoundingClientRect();const top=bus?Math.max(125,Math.ceil(bar.getBoundingClientRect().bottom-wrap.getBoundingClientRect().top+28)):100;state.map.fitBounds(bounds,{top,bottom:bus&&busView==='list'&&mobile&&side?.classList.contains('mobileOpen')?Math.round(wrap.clientHeight*.52)+35:65,left:bus&&busView==='list'&&!mobile&&!document.querySelector('.content')?.classList.contains('desktopListCollapsed')?Math.min(420,Math.max(35,(rect?.width||385)+30)):35,right:35});if(!routes.length&&visibleRows.length===1&&state.map.getZoom()>16)state.map.setZoom(16);}
   return true;
  }
- window.TravelQuick={selectMichelin:()=>window.MichelinDirectory?.open(['hcmc','hanoi','danang'].includes(state.city)?state.city:'all'),selectMichelinMap:options=>select('michelin',options),clearMode,resetMode,clearPins,renderSpecial,isSpecial,hasMode:()=>!!mode,isBusMode:()=>mode==='bus',busCount:()=>unnumberedBusRows().length,openBusPlace,routeCount:()=>busRoutes().length,renderBusList,changeCity:city=>{if(!mode||mode==='michelin')return false;select(mode,{city});return true;},activeNavId:()=>def[mode]?.[0],openSpecialList};
+ window.TravelQuick={fitGolf:()=>{if(mode==='golf'){fitNext=true;renderSpecial();}},selectGolf:city=>select('golf',{city}),selectMichelin:()=>window.MichelinDirectory?.open(['hcmc','hanoi','danang'].includes(state.city)?state.city:'all'),selectMichelinMap:options=>select('michelin',options),clearMode,resetMode,clearPins,renderSpecial,isSpecial,hasMode:()=>!!mode,isBusMode:()=>mode==='bus',busCount:()=>unnumberedBusRows().length,openBusPlace,routeCount:()=>busRoutes().length,renderBusList,changeCity:city=>{if(!mode||mode==='michelin')return false;if(mode==='golf'){byId('golfRegion').value=city;byId('golfRegion').dispatchEvent(new Event('change',{bubbles:true}));}else select(mode,{city});return true;},activeNavId:()=>def[mode]?.[0],openSpecialList};
+ // Open a region link after the initial desktop/mobile navigation reset.
+ const golfKey=new URLSearchParams(location.search).get('golf');
+ if(golfKey==='all'||Object.hasOwn(CITY_DATA,golfKey)){
+  const start=()=>select('golf',{city:golfKey});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ }
  // The desktop list toggle must be able to reopen the explicit map-only bus view.
  byId('desktopListToggle')?.addEventListener('click',e=>{if(mode==='bus'&&busView==='map'){e.preventDefault();e.stopImmediatePropagation();openBusList();}},true);
  // Manual category selection supersedes a travel mode; city changes keep it.

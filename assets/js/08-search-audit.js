@@ -279,7 +279,7 @@ function renderHierarchyNav(){
       if(s.kind==='point'){
         return `<button type="button" aria-pressed="${state.selectedNavItem===s.value?'true':'false'}" class="navSub ${s.pointType==='그랩승차'?'grabPickup':''} ${state.selectedNavItem===s.value?'active':''}" data-nav-point="${s.value}">${s.pointType==='그랩승차'?'G · ':''}${s.label}</button>`;
       }
-      return `<button type="button" aria-pressed="${state.selectedNavItem===s.value?'true':'false'}" class="navSub ${state.selectedNavItem===s.value?'active':''}" data-nav-golf="${s.value}">${s.label}</button>`;
+      return `<button type="button" aria-pressed="${state.selectedNavItem===s.value?'true':'false'}" class="navSub ${state.selectedNavItem===s.value?'active':''}" data-nav-golf="${esc(s.value)}">${esc(s.label)}</button>`;
     }).join(''));
 
 
@@ -433,7 +433,7 @@ function fitSelectedCityView(key){
   const extra=EXTRA_DATA[key]||{};
   const areas=[...(city.areas||[]),...(extra.zones||[])];
   const points=extra.points||[];
-  const golf=(city.golf||[]);
+  const golf=state.cat==='golf'?currentGolf():[];
 
   const bounds=new google.maps.LatLngBounds();
   let hasGeometry=false;
@@ -610,7 +610,7 @@ function renderAreaList(){
       kind:'golf',
       name:g.name,
       type:'골프장',
-      desc:g.address,
+      desc:esc(g.address||""),
       icon:'⛳'
     });
   });
@@ -624,10 +624,10 @@ function renderAreaList(){
     <div class="areaSectionTitle">${city.label} · ${type} (${rows.length})</div>
     ${rows.map(r=>`
       <button class="areaRow" type="button"
-        ${r.kind==='area'?`data-area-row="${r.name}"`:r.kind==='golf'?`data-golf-row="${r.name}"`:`data-poi-row="${r.name}"`}>
+        ${r.kind==='area'?`data-area-row="${r.name}"`:r.kind==='golf'?`data-golf-row="${esc(r.name)}"`:`data-poi-row="${r.name}"`}>
         <div class="areaRowTop">
           ${r.kind==='area'?`<i class="sw" style="background:${r.color}66"></i>`:`<span>${r.icon||'•'}</span>`}
-          <span>${r.name}</span>
+          <span>${esc(r.name)}</span>
           <span class="areaType">${r.actualType||r.type}</span>
         </div>
         <div class="areaRowDesc">${r.desc||''}</div>

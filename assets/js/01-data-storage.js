@@ -11,12 +11,26 @@ const CONFIG={
     market:{label:'시장',subs:['전통시장','야시장']},
     attraction:{label:'관광명소',subs:['광장·거리','해변','랜드마크','역사·문화유적','공원']},
     bar:{label:'클럽·바',subs:['클럽','루프탑 바','펍']},
-    golf:{label:'골프장',subs:['골프장','실내 골프']},
+    golf:{label:'골프장',subs:['6홀','9홀','18홀','27홀','36홀','45홀','54홀','골프장','실내 골프','골프 연습장']},
     pharmacy:{label:'약국',subs:['약국']},
     public_office:{label:'공공기관',subs:['대사관·영사관','출입국관리','경찰서','행정기관','우체국','기타 공공기관']},
     hospital:{label:'병원',subs:['종합병원·일반진료','피부과','내과','정형외과','치과','안과','이비인후과','산부인과','소아과','비뇨의학과','건강검진','응급실','동물병원']}
   }
 };
+
+// The field-only option is a browse filter, never a saved venue type.
+const GOLF_FIELDS='필드 전체';
+const GOLF_ZONES=['남부','중부','북부'];
+function isGolfCourse(p){
+  return p.category==='golf'&&!['실내 골프','골프 연습장'].includes(p.subcategory);
+}
+const GOLF_FULL='18홀 이상',GOLF_SHORT='쇼트코스';
+function matchesGolfFilter(p,d){
+  if(d.golfRegion && (d.golfRegion.startsWith('area:') ? p.area!==d.golfRegion.slice(5) : !p.tags?.includes(d.golfRegion)))return false;
+  if(d.sub===GOLF_FULL)return parseInt(p.subcategory,10)>=18;
+  if(d.sub===GOLF_SHORT)return ['6홀','9홀'].includes(p.subcategory);
+  return d.sub==='all'||d.sub===p.subcategory||(d.sub===GOLF_FIELDS && isGolfCourse(p));
+}
 
 // Presentation taxonomy only. Keep every existing category and subcategory key.
 const BUSINESS_CATEGORY_GROUPS=[
@@ -79,18 +93,7 @@ const CITY_DATA={
       {name:'안동시장',type:'시장',desc:'5군의 대표적인 패션·도매 시장. 의류, 원단, 식품과 기념품 쇼핑에 많이 이용됨.',kind:'circle',center:{lat:10.75795,lng:106.67388},radius:180,zoom:18,color:'#8b5cf6'},
       {name:'박당부두 · 사이공강',type:'산책',desc:'응우옌후에 끝자락의 강변 산책 구역. 야경과 수상버스 접근이 편리함.',kind:'circle',center:{lat:10.77335,lng:106.70685},radius:180,zoom:18,color:'#06b6d4'}
     ],
-    golf:[
-      {name:'Tan Son Nhat Golf Course',address:'No. 6 Tan Son Street, Ho Chi Minh City',lat:10.828414,lng:106.652088},
-      {name:'Vietnam Golf & Country Club',address:'Long Thanh My, Thu Duc City, Ho Chi Minh City',lat:10.870000,lng:106.780000},
-      {name:'Twin Doves Golf Club',address:'368 Tran Ngoc Len, Binh Duong Ward, Ho Chi Minh City, Vietnam'},
-      {name:'Song Be Golf Resort',address:'77 Binh Duong Boulevard, Lai Thieu, Thuan An, Vietnam'},
-      {name:'Harmonie Golf Park',address:'469 Tran Ngoc Len, Thu Dau Mot, Vietnam'},
-      {name:'Royal Island Golf & Villas',address:'Bach Dang, Tan Uyen, Vietnam'},
-      {name:'Emerald Country Club',address:'Dai Phuoc Commune, Nhon Trach District, Dong Nai, Vietnam'},
-      {name:'Long Thanh Golf Club',address:'99A Phuoc Tan - Long Hung, Dong Nai, Vietnam',lat:10.862062,lng:106.895374},
-      {name:'West Lakes Golf & Villas',address:'145 Provincial Road 822, Hau Nghia, Tay Ninh, Vietnam'},
-      {name:'Dong Nai Golf Resort',address:'Trang Bom Town, Dong Nai Province, Vietnam'}
-    ]
+    golf:[]
   },
   hanoi:{
     label:'하노이', center:{lat:21.0285,lng:105.8542}, zoom:13,
@@ -102,11 +105,7 @@ const CITY_DATA={
       {name:'올드쿼터 야시장',type:'야시장',desc:'주말 저녁 항다오에서 동쑤언시장 방향으로 이어지는 야시장 구간.',kind:'point',center:{lat:21.03415,lng:105.85040},zoom:17,color:'#8b5cf6'},
       {name:'서호 · 웨스트레이크',type:'호수',desc:'카페, 레스토랑, 호텔과 산책 코스가 많은 하노이 대표 호수 지역.',kind:'circle',center:{lat:21.06020,lng:105.81710},radius:900,zoom:15,color:'#06b6d4'}
     ],
-    golf:[
-      {name:'Long Bien Golf Club',address:'Phúc Đồng, Long Biên, Hanoi',lat:21.037922,lng:105.895933},
-      {name:'Sky Lake Resort & Golf Club',address:'Chương Mỹ, Hanoi',lat:20.846343,lng:105.614129},
-      {name:'BRG Kings Island Golf Resort',address:'Đồng Mô, Sơn Tây, Hanoi',lat:21.060953,lng:105.472269}
-    ]
+    golf:[]
   },
   danang:{
     label:'다낭', center:{lat:16.0544,lng:108.2022}, zoom:12,
@@ -119,12 +118,7 @@ const CITY_DATA={
       {name:'선짜 야시장',type:'야시장',desc:'용다리 동쪽의 야시장. 먹거리와 쇼핑을 함께 즐기기 쉬운 지역.',kind:'circle',center:{lat:16.06195,lng:108.23530},radius:220,zoom:18,color:'#8b5cf6'},
       {name:'오행산 · 마블마운틴',type:'명소',desc:'다낭 남부의 대표 관광지. 동굴, 사원과 전망 포인트가 있음.',kind:'circle',center:{lat:16.00360,lng:108.26310},radius:350,zoom:16,color:'#10b981'}
     ],
-    golf:[
-      {name:'BRG Da Nang Golf Resort',address:'Ngũ Hành Sơn, Da Nang',lat:16.020800,lng:108.260200},
-      {name:'Montgomerie Links Vietnam',address:'Điện Ngọc, Quảng Nam',lat:15.964434,lng:108.286453},
-      {name:'Ba Na Hills Golf Club',address:'Hòa Ninh, Da Nang',lat:16.017261,lng:108.049971},
-      {name:'Hoiana Shores Golf Club',address:'Duy Xuyên, Quảng Nam',lat:15.821549,lng:108.404053}
-    ]
+    golf:[]
   },
   nhatrang:{
     label:'나트랑', center:{lat:12.2388,lng:109.1967}, zoom:13,
@@ -136,11 +130,7 @@ const CITY_DATA={
       {name:'혼쫑 곶',type:'명소',desc:'바위 해안과 바다 전망을 볼 수 있는 북쪽 관광지.',kind:'circle',center:{lat:12.27255,lng:109.20200},radius:240,zoom:17,color:'#3b82f6'},
       {name:'세일링클럽 일대',type:'밤거리',desc:'쩐푸 해변 남쪽의 바·클럽·레스토랑이 모인 야간 상권.',kind:'circle',center:{lat:12.23355,lng:109.19645},radius:230,zoom:18,color:'#ef4444'}
     ],
-    golf:[
-      {name:'KN Golf Links Cam Ranh',address:'Cam Nghĩa, Cam Ranh, Khánh Hòa',lat:11.96959,lng:109.24129},
-      {name:'Vinpearl Golf Nha Trang',address:'Hòn Tre Island, Nha Trang',lat:12.21251,lng:109.25808},
-      {name:'Diamond Bay Golf & Villas',address:'Phước Đồng, Nha Trang',lat:12.169862,lng:109.197680}
-    ]
+    golf:[]
   },
   phuquoc:{
     label:'푸꾸옥', center:{lat:10.2240,lng:103.9570}, zoom:11,
@@ -152,9 +142,7 @@ const CITY_DATA={
       {name:'사오비치',type:'해변',desc:'푸꾸옥 남동부의 대표 백사장 해변.',kind:'circle',center:{lat:10.05700,lng:104.03600},radius:650,zoom:16,color:'#06b6d4'},
       {name:'그랜드월드',type:'관광단지',desc:'북부 리조트·쇼핑·야간 엔터테인먼트가 모인 관광 단지.',kind:'circle',center:{lat:10.31900,lng:103.86900},radius:750,zoom:15,color:'#f59e0b'}
     ],
-    golf:[
-      {name:'Eschuri Vung Bau Golf',address:'Vũng Bầu, Phú Quốc',lat:10.30250,lng:103.86150}
-    ]
+    golf:[]
   },
   dalat:{
     label:'달랏', center:{lat:11.9404,lng:108.4583}, zoom:13,
@@ -165,10 +153,7 @@ const CITY_DATA={
       {name:'크레이지하우스',type:'명소',desc:'독특한 건축으로 유명한 달랏의 대표 관광명소.',kind:'circle',center:{lat:11.93490,lng:108.43000},radius:160,zoom:18,color:'#3b82f6'},
       {name:'뚜옌람 호수',type:'자연',desc:'케이블카, 리조트와 골프장이 있는 달랏 남부의 호수 관광지.',kind:'circle',center:{lat:11.90000,lng:108.44000},radius:1200,zoom:14,color:'#10b981'}
     ],
-    golf:[
-      {name:'Dalat Palace Golf Club',address:'Phu Dong Thien Vuong, Da Lat',lat:11.952405,lng:108.445122},
-      {name:'SAM Tuyen Lam Golf Club',address:'Tuyen Lam Lake, Da Lat',lat:11.880000,lng:108.460000}
-    ]
+    golf:[]
   },
   hoian:{
     label:'호이안', center:{lat:15.8801,lng:108.3380}, zoom:13,
@@ -179,10 +164,7 @@ const CITY_DATA={
       {name:'일본교 · 내원교',type:'명소',desc:'호이안 올드타운을 상징하는 대표 랜드마크.',kind:'circle',center:{lat:15.8771241,lng:108.3260312},radius:120,zoom:19,color:'#3b82f6'},
       {name:'안방비치',type:'해변',desc:'호이안에서 접근하기 쉬운 대표 해변과 해변 레스토랑 구역.',kind:'circle',center:{lat:15.91400,lng:108.33900},radius:500,zoom:16,color:'#06b6d4'}
     ],
-    golf:[
-      {name:'Hoiana Shores Golf Club',address:'Duy Xuyên, Quảng Nam',lat:15.821549,lng:108.404053},
-      {name:'Montgomerie Links Vietnam',address:'Điện Ngọc, Quảng Nam',lat:15.964434,lng:108.286453}
-    ]
+    golf:[]
   }
 ,
   vungtau:{
@@ -194,10 +176,7 @@ const CITY_DATA={
       {name:'호짬 비치 · 리조트존',type:'해변',desc:'호치민에서 주말 여행으로 많이 찾는 리조트·해변 지역. 주요 리조트와 골프장이 밀집.',kind:'circle',center:{lat:10.46360,lng:107.44390},radius:1800,zoom:14,color:'#06b6d4'},
       {name:'롱하이 해변',type:'해변',desc:'붕따우와 호짬 사이의 조용한 해변·리조트 지역.',kind:'circle',center:{lat:10.38500,lng:107.24000},radius:1000,zoom:15,color:'#10b981'}
     ],
-    golf:[
-      {name:'Vung Tau Paradise Golf Club',address:'01 Thuy Van Street, Vung Tau, Vietnam'},
-      {name:'The Bluffs Grand Ho Tram',address:'The Grand Ho Tram, Xuyen Moc, Ba Ria - Vung Tau, Vietnam'}
-    ]
+    golf:[]
   },
   muine:{
     label:'무이네', center:{lat:10.9330,lng:108.2870}, zoom:12,
@@ -207,10 +186,7 @@ const CITY_DATA={
       {name:'레드샌드듄',type:'명소',desc:'무이네 대표 사구 관광지. 일출·일몰 시간대 방문객이 많음.',kind:'circle',center:{lat:10.94865,lng:108.29630},radius:450,zoom:16,color:'#ef4444'},
       {name:'판티엣 중앙시장',type:'시장',desc:'판티엣 도심의 전통시장. 해산물과 로컬 식품 쇼핑에 이용.',kind:'circle',center:{lat:10.92880,lng:108.10450},radius:220,zoom:17,color:'#8b5cf6'}
     ],
-    golf:[
-      {name:'PGA NovaWorld Phan Thiet - Ocean Course',address:'NovaWorld Phan Thiet, Tien Thanh, Phan Thiet, Vietnam'},
-      {name:'PGA NovaWorld Phan Thiet - Garden Course',address:'NovaWorld Phan Thiet, Tien Thanh, Phan Thiet, Vietnam'}
-    ]
+    golf:[]
   }
 };
 

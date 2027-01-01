@@ -29,16 +29,51 @@
     const select=quick.querySelector(`[data-browse-filter="${key}"]`);select.innerHTML=el(id).innerHTML;
     // Retain the descriptive first option when labels are visually hidden.
   }
+  // Keep the same three controls and sheet height, including on short phone screens.
+  quick.insertAdjacentHTML('beforeend','<label hidden class="golfChoice"><small>골프 지역</small><select id="golfRegion" aria-label="골프 지역"></select></label><label hidden class="golfChoice"><small>홀 수·시설</small><select id="golfHoles" aria-label="홀 수·시설"></select></label>');
+  const region=el('golfRegion'),holes=el('golfHoles');
+  function syncGolf(){
+    const active=state.cat==='golf';
+    quick.classList.toggle('golfActive',active);
+    for(const key of ['city','category'])quick.querySelector('[data-browse-filter="'+key+'"]').parentElement.hidden=active;
+    region.parentElement.hidden=holes.parentElement.hidden=!active;
+    if(!active)return;
+    const clubs=db().places.filter(p=>p.category==='golf');
+    const hubs=['hcmc','danang','hanoi','nhatrang','vungtau','phuquoc','dalat','hoian','muine'];
+    const hubOptions=hubs.filter(k=>CITY_DATA[k]).map(k=>[k,({hcmc:'호치민권',hanoi:'하노이권',danang:'다낭·호이안',nhatrang:'나트랑·깜란',muine:'무이네·판티엣'})[k]||CITY_DATA[k].label]);
+    const group=(label,pairs)=>pairs.length?'<optgroup label="'+esc(label)+'">'+options(pairs)+'</optgroup>':'';
+    const areas=GOLF_ZONES.map(z=>{
+      const names=[...new Set(clubs.filter(p=>p.tags?.includes(z)&&p.area).map(p=>p.area))].sort((a,b)=>a.localeCompare(b,'ko'));
+      return group(z,names.map(a=>['area:'+a,a]));
+    }).join('');
+    const cities=options([['all','베트남 전체']])+group('주요 여행지와 근교',hubOptions)+group('권역',GOLF_ZONES.map(z=>[z,z+' 전체']))+areas;
+    const subs=options([[GOLF_FIELDS,GOLF_FIELDS],[GOLF_FULL,GOLF_FULL],[GOLF_SHORT,GOLF_SHORT],...CONFIG.categories.golf.subs.filter(h=>clubs.some(p=>p.subcategory===h)).map(h=>[h,h==='골프장'?'홀 수 미확인':h]),['all','모든 시설']]);
+    // Never detach the active option while the compact picker is open.
+    if(region._choices!==cities){region.innerHTML=cities;region._choices=cities;}
+    if(holes._choices!==subs){holes.innerHTML=subs;holes._choices=subs;}
+    region.value=state.golfRegion||state.city;holes.value=state.sub;
+    region.parentElement.classList.toggle('isSet',region.value!=='all');
+    holes.parentElement.classList.toggle('isSet',holes.value!=='all');
+  }
+  function changeGolf(){
+    const key=region.value,city=CITY_DATA[key]?key:'all';
+    const golfRegion=city==='all'&&key!=='all'?key:'';
+    window.NearbyBusinesses?.clear({refresh:false});
+    if(typeof clearFocusedMapPlace==='function')clearFocusedMapPlace();
+    apply({...current(),city,golfRegion,sub:holes.value||GOLF_FIELDS},{keepSpecial:true,personalView:window.PersonalPlaces?.getView()||'all'});
+  }
+  region.onchange=holes.onchange=changeGolf;
   function subOptions(value='all'){
     const category=el('browseCategory').value;
-    el('browseSub').innerHTML=businessSubcategoryOptions(category,'전체 세부 업종');el('browseSub').value=value;
+    el('browseSub').innerHTML=businessSubcategoryOptions(category,'전체 세부 업종');if(category==='golf')[GOLF_FIELDS,GOLF_FULL,GOLF_SHORT].forEach((s,i)=>el('browseSub').add(new Option(s,s),i+1));
+    el('browseSub').value=value;
     if(!el('browseSub').value)el('browseSub').value='all';
     el('browseSub').disabled=category==='all';el('browseTagField').hidden=category!=='restaurant';
   }
-  function draft(){return {city:el('browseCity').value,cat:el('browseCategory').value,sub:el('browseSub').value,ratingFilter:el('browseRating').value,benefitFilter:el('browseBenefit').value,sort:el('browseSort').value,query:el('browseQuery').value.trim(),restaurantTag:el('browseCategory').value==='restaurant'?el('browseTag').value:'all'};}
+  function draft(){return {golfRegion:state.golfRegion||'',city:el('browseCity').value,cat:el('browseCategory').value,sub:el('browseSub').value,ratingFilter:el('browseRating').value,benefitFilter:el('browseBenefit').value,sort:el('browseSort').value,query:el('browseQuery').value.trim(),restaurantTag:el('browseCategory').value==='restaurant'?el('browseTag').value:'all'};}
   function matching(d){
     let rows=db().places.filter(p=>CONFIG.categories[p.category]&&p.subcategory!=='프라이빗 룸'&&placeInCity(p,d.city));
-    rows=rows.filter(p=>(d.cat==='all'||p.category===d.cat)&&(d.sub==='all'||p.subcategory===d.sub||normalizedRestaurantSub(p.subcategory)===d.sub))
+    rows=rows.filter(p=>(d.cat==='all'||p.category===d.cat)&&(d.cat==='golf'?matchesGolfFilter(p,d):(d.sub==='all'||p.subcategory===d.sub||normalizedRestaurantSub(p.subcategory)===d.sub)))
       .filter(p=>matchesRatingFilter(stats(p.id).rating,d.ratingFilter)&&matchesBenefitFilter(p,d.benefitFilter))
       .filter(p=>d.cat!=='restaurant'||d.restaurantTag==='all'||hasRestaurantTag(p,d.restaurantTag))
       .filter(p=>!d.query||matchesBusinessQuery(p,d.query));
@@ -75,9 +110,11 @@
     }
     window.MapUX?.syncNearby();
   }
-  function current(){return {city:state.city,cat:state.cat,sub:state.sub,ratingFilter:state.ratingFilter,benefitFilter:state.benefitFilter,sort:state.sort,query:state.query,restaurantTag:state.restaurantTag};}
+  function current(){return {golfRegion:state.golfRegion||'',city:state.city,cat:state.cat,sub:state.sub,ratingFilter:state.ratingFilter,benefitFilter:state.benefitFilter,sort:state.sort,query:state.query,restaurantTag:state.restaurantTag};}
   function apply(d,{personalView='all',showResults=true,keepSpecial=false}={}){
     window.MapSearchTrail?.exit();window.PlaceSearch?.clearQuery?.();
+    if(d.cat!=='golf'||d.city!=='all'||!d.golfRegion)d.golfRegion='';
+    if(d.cat==='golf'&&window.TravelQuick?.activeNavId()==='quickGolf')keepSpecial=true;
     if(!keepSpecial)window.TravelQuick?.resetMode();else if(window.TravelQuick?.isSpecial())window.TravelQuick.clearPins();
     if(d.city!==state.city)switchCity(d.city);
     cancelPendingMapWork();clearSelectionRanges();clearAreaLabels();clearSelectedSystemIcons();clearSearchMarker();closeSystemInfo();closeDetailPanel();
@@ -90,9 +127,10 @@
     el('businessSide').scrollTop=0;el('list').scrollTop=0;sync();
     // Fit multiple results without selecting or dismissing a business on map idle.
     const rows=items().filter(validMapLocation);
+    if(d.cat==='golf'&&window.TravelQuick?.activeNavId()==='quickGolf'){window.TravelQuick.fitGolf();return;}
     if(!window.TravelQuick?.isSpecial()&&state.map&&window.google?.maps?.LatLngBounds&&rows.length){
       const bounds=new google.maps.LatLngBounds();rows.forEach(p=>bounds.extend({lat:Number(p.lat),lng:Number(p.lng)}));
-      const map=state.map,exchange=d.cat==='exchange',maxZoom=exchange?13:rows.length===1?16:null;
+      const map=state.map,exchange=d.cat==='exchange',maxZoom=exchange?13:rows.length===1?(d.cat==='golf'?14:16):null;
       if(maxZoom!=null&&google.maps.event?.addListenerOnce)google.maps.event.addListenerOnce(map,'idle',()=>{if(state.map===map&&state.cat===d.cat&&state.city===d.city&&map.getZoom()>maxZoom)map.setZoom(maxZoom);});
       map.fitBounds(bounds,{top:100,bottom:showResults&&isMobileMapLayout()?Math.round(el('businessSide').getBoundingClientRect().height)+30:65,left:showResults&&!isMobileMapLayout()?420:30,right:60});
       if(maxZoom!=null&&!google.maps.event?.addListenerOnce&&map.getZoom()>maxZoom)map.setZoom(maxZoom);
@@ -100,6 +138,7 @@
   }
   function resetForm(){subOptions();for(const id of ['browseRating','browseTag'])el(id).value='all';el('browseSort').value=state.nearby?'distance':'newest';preview();}
   function sync(){
+    syncGolf();
     const values={city:state.city,category:state.cat,rating:state.ratingFilter};
     quick.querySelectorAll('[data-browse-filter]').forEach(select=>{select.value=values[select.dataset.browseFilter];select.parentElement.classList.toggle('isSet',select.value!=='all');});
     if(el('mapQuickCity'))el('mapQuickCity').value=state.city;
@@ -114,7 +153,7 @@
     const count=items({forList:true}).length;el('browseShowList').innerHTML=`<span class="navLabel">업소<span class="navLongLabel"> 목록 </span></span><span class="navCount">${count}곳</span>`;el('browseShowList').setAttribute('aria-label',`업소 목록 ${count}곳`);
     el('browseConditions').textContent=[state.sub!=='all'?state.sub:'',state.query?`“${state.query}”`:'',state.nearby?'주변 검색':''].filter(Boolean).join(' · ');
     el('browseClear').hidden=state.sub==='all'&&state.ratingFilter==='all'&&(!state.restaurantTag||state.restaurantTag==='all')&&!state.query&&!state.navCategory&&!state.nearby&&state.sort==='newest';
-    const bus=window.TravelQuick?.isBusMode?.(),sideTitle=side.querySelector('.mobileSideHead strong');if(sideTitle?.firstChild?.nodeType===3)sideTitle.firstChild.nodeValue=bus?'버스':'업소 목록';
+    const bus=window.TravelQuick?.isBusMode?.(),sideTitle=side.querySelector('.mobileSideHead strong');if(sideTitle?.firstChild?.nodeType===3)sideTitle.firstChild.nodeValue=bus?'버스':state.cat==='golf'?'골프장':'업소 목록';
     if(el('browseListCount'))el('browseListCount').textContent=bus?(window.TravelQuick.routeCount()?`${window.TravelQuick.routeCount()}개 노선`:`${window.TravelQuick.busCount()}곳`):`${count}곳`;
   }
   el('browseFilterClose').onclick=()=>dialog.close();el('browseReset').onclick=resetForm;el('browseShowList').onclick=()=>openAll();
@@ -163,5 +202,5 @@
   document.addEventListener('map-data-saved',sync);
   function openCurrentList(){showList();if(isMobileMapLayout())window.MobileSheets?.businessStage('middle');}
    function openAll(){window.MapSearchTrail?.exit();window.NearbyBusinesses?.clear({refresh:false});window.DestinationLine?.clear();window.MapUX?.dismissSearch();apply({city:state.city,cat:'all',sub:'all',ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'});if(isMobileMapLayout())window.MobileSheets?.businessStage('middle');}
-   window.BrowseExperience={open,sync,matching,openAll,openCurrentList,selectCategory(cat='all',sub='all',options={}){const showResults=Boolean(options.showResults);apply({...current(),city:options.city||state.city,cat,sub,ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:'newest'},{showResults,keepSpecial:true});if(showResults&&isMobileMapLayout())window.MobileSheets?.businessStage('middle');}};sync();
+   window.BrowseExperience={open,sync,matching,openAll,openCurrentList,selectCategory(cat='all',sub='all',options={}){const showResults=Boolean(options.showResults);apply({...current(),golfRegion:'',city:options.city||state.city,cat,sub,ratingFilter:'all',benefitFilter:'all',restaurantTag:'all',query:'',sort:cat==='golf'?'name':'newest'},{showResults,keepSpecial:true});if(showResults&&isMobileMapLayout())window.MobileSheets?.businessStage('middle');}};sync();
 })();

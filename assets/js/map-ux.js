@@ -5,7 +5,7 @@
   let browse=null,opening=false,closing=false,nearbyKey='',nearbyHTML='';
   let nearbyMode='expanded',nearbyOrigin=null;
   let activeSearch=null;
-  const scope=()=>JSON.stringify([state.city,state.cat,state.sub,state.sort,state.query,state.benefitFilter,state.ratingFilter,state.restaurantTag,state.nearby,window.PersonalPlaces?.getView()]);
+  const scope=()=>JSON.stringify([state.city,state.cat,state.sub,state.golfRegion,state.sort,state.query,state.benefitFilter,state.ratingFilter,state.restaurantTag,state.nearby,window.PersonalPlaces?.getView()]);
   const mobile=()=>typeof isMobileMapLayout==='function'&&isMobileMapLayout();
   const collection=()=>typeof items==='function'?items({forList:true}):[];
   const safePhoto=value=>{if(!value)return '';try{const u=new URL(value,location.href);return /^(https?:|blob:)$/.test(u.protocol)?u.href:''}catch{return ''}};

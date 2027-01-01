@@ -364,7 +364,8 @@ function buildItems({ratingFilter=state.ratingFilter,forList=false,reviewsByPlac
   if(!hiddenView){
   arr=arr.filter(matchesNavigationScope);
   if(state.cat!=='all')arr=arr.filter(p=>p.category===state.cat);
-  if(state.sub!=='all')arr=arr.filter(p=>normalizedRestaurantSub(p.subcategory)===state.sub || p.subcategory===state.sub);
+  if(state.cat==='golf')arr=arr.filter(p=>matchesGolfFilter(p,state));
+  else if(state.sub!=='all')arr=arr.filter(p=>normalizedRestaurantSub(p.subcategory)===state.sub || p.subcategory===state.sub);
   if(state.cat==='restaurant' && state.restaurantTag!=='all')arr=arr.filter(p=>hasRestaurantTag(p,state.restaurantTag));
   if(ratingFilter!=='all')arr=arr.filter(p=>matchesRatingFilter(p.rating,ratingFilter));
   if(state.benefitFilter!=='all')arr=arr.filter(p=>matchesBenefitFilter(p,state.benefitFilter,reviewsByPlace.get(p.id)||[]));
@@ -653,7 +654,10 @@ function personalPlaceActionsHtml(p){
   return `<div class="cardPersonalActions"><button type="button" class="cardRecommend" data-personal-action="recommend" data-place-id="${esc(p.id)}" aria-label="${esc(p.name)} 강추 선택·수정">${icon('<path d="M7 10v11H3V10h4Zm0 0 4-7a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-1 8a2 2 0 0 1-2 2H7"/>')}<span>강추</span></button><button type="button" data-personal-action="favorite" data-place-id="${esc(p.id)}" class="${favorite?'isFavorite':''}" aria-pressed="${favorite}" aria-label="${esc(p.name)} 즐겨찾기 ${favorite?'해제':'추가'}" title="즐겨찾기 ${favorite?'해제':'추가'}">${icon(star)}</button><button type="button" data-personal-action="hide" data-place-id="${esc(p.id)}" aria-label="${esc(p.name)} ${hidden?'숨기기 해제':'내 목록에서 숨기기'}" title="${hidden?'숨기기 해제':'내 목록에서 숨기기'}">${icon(eye)}</button></div>`;
 }
 function selectedPlaceTags(){
-  return [...($('#pCat').value==='restaurant'?selectedRestaurantTags():[]).filter(t=>t!=='강추업소'),...($('#pRecommended')?.checked?['강추업소']:[])];
+  const category=$('#pCat').value;
+  const original=category==='golf'&&state.editPlaceId?db().places.find(p=>p.id===state.editPlaceId&&p.category==='golf'):null;
+  const tags=category==='restaurant'?selectedRestaurantTags():(original?.tags||[]);
+  return [...tags.filter(t=>t!=='강추업소'),...($('#pRecommended')?.checked?['강추업소']:[])];
 }
 function recommendationBadges(place,placeReviews){
   const count=new Set((placeReviews||db().reviews).filter(r=>r.placeId===place.id&&r.recommended).map(r=>r.createdByHash||r.createdBy||r.id)).size;
@@ -662,6 +666,7 @@ function recommendationBadges(place,placeReviews){
 function placeRegionLabel(place){
   const city=CITY_DATA[placeCityKey(place)]?.label||'';
   const area=String(place.area||'').trim();
+  if(place.category==='golf'&&area)return area;
   return area.includes(city)&&city?area:[city,area].filter(Boolean).join(' · ')||'지역 미등록';
 }
 function renderList(){return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(renderListContents):renderListContents();}

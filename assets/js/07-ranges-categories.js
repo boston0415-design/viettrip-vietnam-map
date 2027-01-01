@@ -140,29 +140,6 @@ function resolvePoiLocationPromise(p,timeoutMs=3200){
   });
 }
 
-function resolveGolfLocationPromise(g,timeoutMs=5000){
-  return new Promise(resolve=>{
-    let finished=false;
-
-    const finish=(loc)=>{
-      if(finished)return;
-      finished=true;
-      clearTimeout(timer);
-      resolve(loc||null);
-    };
-
-    const timer=setTimeout(()=>finish(null),timeoutMs);
-
-    try{
-      resolveGolfLocation(g,loc=>finish(loc));
-    }catch(err){
-      console.warn('Golf resolve failed',g?.name,err);
-      finish(null);
-    }
-  });
-}
-
-
 function fitLocations(locations){
   if(!state.map || !locations.length)return;
   const b=makeBounds();
@@ -474,88 +451,10 @@ function showPointCategory(type){
 }
 
 
-function addGolfRangeRing(location,g=null){
-  return addSelectionCircle(location,businessCircleRadius('golf'),categoryRangeColor('golf'),.08,.7,{...g,type:'골프장',...location});
-}
-
-function createGolfMarker(g,location,clearExisting=true){
-  if(clearExisting) clearSelectedSystemIcons();
-
-  const marker=new google.maps.Marker({
-    map:state.map,
-    position:location,
-    title:g.name,
-    zIndex:80,
-    icon:golfSvg(false),
-  });
-
-  bindMapFeatureInfo(marker,{...g,type:'골프장',...location},location);
-
-  marker._golfName=g.name;
-  state.golfMarkers.push(marker);
-  return marker;
-}
-
-async function showGolfCategory(){
-  cancelPendingMapWork();
-  closeSystemInfo();
-  clearSelectionRanges();
-  clearAreaLabels();
-  clearSelectedSystemIcons();
-  if(state.clickInfo){state.clickInfo.close();state.clickInfo=null}
-
-  const golf=currentGolf();
-  state.rangeSelectionKey=`golf:${state.city}:all`;
-  if(!golf.length && !items().some(p=>p.category==='golf')){
-    setDbStatus('이 지역의 골프장 정보가 아직 없습니다.');
-    return;
-  }
-
-  setDbStatus(`골프장 ${golf.length}곳 위치 확인 중…`);
-
-  const token=(state.mapActionToken||0)+1;
-  state.mapActionToken=token;
-
-  const resolved=await Promise.all(
-    golf.map(async g=>({g,location:await resolveGolfLocationPromise(g)}))
-  );
-
-  if(state.mapActionToken!==token)return;
-
-  const bounds=makeBounds();
-  let shown=0;
-  const missing=[];
-
-  resolved.forEach(({g,location})=>{
-    if(!location){
-      missing.push(g.name);
-      return;
-    }
-
-    createGolfMarker(g,location,false);
-    addGolfRangeRing(location,g);
-
-    // Fit exactly the same geographic radius that is rendered.
-    extendBoundsByCircle(bounds,location,businessCircleRadius('golf'));
-    shown++;
-  });
-
-  shown+=extendRegisteredBounds(bounds,'golf');
-  state.rangeSelectionKey=`golf:${state.city}:all`;
-  refreshRegisteredCoverage();
-  if(shown){
-    fitUnifiedBounds(bounds,{padding:82,maxZoom:16});
-    setDbStatus(
-      missing.length
-        ? `골프장 ${shown}곳 표시 · 위치 미확인 ${missing.length}곳`
-        : `골프장 ${shown}곳 표시`,
-      true
-    );
-  }else{
-    setDbStatus('골프장 위치를 찾지 못했습니다.');
-  }
-
-  state.rangeSelectionKey=`golf:${state.city}:all`;
+function showGolfCategory(){
+  closeAreaPanel();
+  if(window.TravelQuick)return window.TravelQuick.selectGolf(state.city);
+  focusBusinessCategory('golf','all');
 }
 
 function focusBusinessCategory(categoryId,subId='all'){
@@ -604,101 +503,11 @@ function focusBusinessCategory(categoryId,subId='all'){
   }
 }
 
-function resolveGolfLocation(g,done){
-  if(validMapLocation(g)){
-    done({lat:Number(g.lat),lng:Number(g.lng)});
-    return;
-  }
-
-  const query=[g.name,g.address,'Vietnam'].filter(Boolean).join(' ');
-
-  const tryPlaces=()=>{
-    if(!(google.maps.places && google.maps.places.PlacesService && state.map)){
-      done(null);
-      return;
-    }
-
-    const service=new google.maps.places.PlacesService(state.map);
-    service.textSearch(
-      {query,region:'VN'},
-      (places,status)=>{
-        if(
-          status===google.maps.places.PlacesServiceStatus.OK &&
-          places &&
-          places[0]?.geometry?.location
-        ){
-          const loc=places[0].geometry.location;
-          done({lat:loc.lat(),lng:loc.lng()});
-        }else{
-          done(null);
-        }
-      }
-    );
-  };
-
-  if(!g.address || !google.maps.Geocoder){
-    tryPlaces();
-    return;
-  }
-
-  const geocoder=new google.maps.Geocoder();
-  geocoder.geocode(
-    {address:g.address,region:'VN'},
-    (results,status)=>{
-      if(status==='OK' && results && results[0]){
-        const loc=results[0].geometry.location;
-        done({lat:loc.lat(),lng:loc.lng()});
-      }else{
-        tryPlaces();
-      }
-    }
-  );
-}
-
-async function jumpToGolf(name){
-  cancelPendingMapWork();
-  clearSelectionRanges();
-  clearAreaLabels();
-
-  const g=currentGolf().find(x=>x.name===name);
-  if(!g){
-    setDbStatus(`"${name}" 골프장 데이터를 찾지 못했습니다.`);
-    return;
-  }
-  if(!state.map){
-    setDbStatus('지도가 아직 준비되지 않았습니다.');
-    return;
-  }
-
-  selectSystemFeature('골프장',name);
-
-  clearSelectedSystemIcons();
-  hideHover();
-  if(state.clickInfo){state.clickInfo.close();state.clickInfo=null}
-
-  setDbStatus(`${g.name} 위치 확인 중…`);
-
-  const token=(state.mapActionToken||0)+1;
-  state.mapActionToken=token;
-  const location=await resolveGolfLocationPromise(g);
-
-  if(state.mapActionToken!==token)return;
-
-  if(!location){
-    setDbStatus(`${g.name} 위치를 찾지 못했습니다.`);
-    alert(`${g.name} 위치를 지도에서 찾지 못했습니다.`);
-    return;
-  }
-
-  const marker=createGolfMarker(g,location,false);
-  addGolfRangeRing(location,g);
-  state.rangeSelectionKey=`golf:${state.city}:${g.name}`;
-
-  fitCircleGeometry(location,businessCircleRadius('golf'),{padding:82,maxZoom:16});
-  closeAreaPanel();
-  setDbStatus(`${g.name} 선택됨`,true);
-
-
+function jumpToGolf(name){
+  const golf=currentGolf().find(p=>p.name===name);
+  if(!golf)return;
+  showGolfCategory();
+  return window.MapUX?.openBusiness(golf.id,'list');
 }
 
 function jumpToPoi(name){

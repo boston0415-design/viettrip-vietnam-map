@@ -32,7 +32,7 @@ body.cleanMap .quickBusRow{display:block;width:100%;text-align:left;border:0;bor
 @media(max-width:900px){
  body.cleanMap{--vm-nav:calc(105px + env(safe-area-inset-bottom))!important}
  body.cleanMap #mapBottomNav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:48px 48px;gap:2px 0!important;padding:3px 4px calc(3px + env(safe-area-inset-bottom))!important;align-items:stretch!important}
- body.cleanMap #mapBottomNav #travelQuickNav{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0;gap:0;align-items:stretch}
+ body.cleanMap #mapBottomNav #travelQuickNav{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0;gap:0;align-items:stretch}
  body.cleanMap #mapBottomNav #travelQuickNav button{height:48px!important;min-height:48px!important;min-width:0!important;font-size:10.5px!important;padding:3px 1px!important;gap:2px!important}
  body.cleanMap #mapBottomNav>button{grid-row:2;height:48px!important;min-height:48px!important;gap:2px!important;font-size:10.5px!important;padding:3px 1px!important}
  body.cleanMap #mapBottomNav>button::before,body.cleanMap #mapBottomNav #travelQuickNav button::before{width:20px;height:20px}
@@ -134,3 +134,19 @@ body.cleanMap .busStopsDisclosure>summary{cursor:pointer;font-weight:600;padding
 body.cleanMap .busStopsDisclosure>summary:focus-visible{outline:2px solid #1d63c1;outline-offset:-2px;border-radius:8px}
 body.cleanMap .busStopsDisclosure .busRouteDetail{margin-right:8px}
 @media(max-width:900px){body.cleanMap .busStopsDisclosure>summary{min-height:44px}}
+
+/* The field shortcut keeps all seven actions on one phone row. */
+body.cleanMap #mapBottomNav #quickGolf{--nav-ink:#29733d;--nav-tint:#edf8ee;--nav-line:#bdddbf;--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M9 17V2l11 4-11 4M6 14c-2.4.5-4 1.6-4 3 0 2.2 4.2 4 9.5 4s9.5-1.8 9.5-4c0-1.6-2.9-3.1-6.7-3.7'/%3E%3Ccircle cx='16' cy='17' r='1'/%3E%3C/svg%3E")}
+body.cleanMap #businessSide>.browseQuickFilters.golfActive{grid-template-columns:minmax(0,1.22fr) minmax(0,.96fr) minmax(0,.98fr)!important}
+body.cleanMap #businessSide>.browseQuickFilters.golfActive .golfChoice{order:-1}
+body.cleanMap #businessSide>.browseQuickFilters.golfActive .golfChoice.isSet{background:#f2faf3!important;border-color:#bedec8!important}
+@media(min-width:901px){
+ body.cleanMap #mapBottomNav #travelQuickNav button{flex:0 0 auto!important;white-space:nowrap!important}
+}
+@media(min-width:901px) and (max-width:1130px){
+ body.cleanMap #mapBottomNav{gap:2px!important;padding-inline:4px!important}
+ body.cleanMap #mapBottomNav>button,body.cleanMap #mapBottomNav #travelQuickNav button{padding-inline:5px!important;gap:3px!important;font-size:12px!important}
+ body.cleanMap #mapBottomNav #travelQuickNav{gap:1px!important;padding-inline:3px!important}
+ body.cleanMap #mapBottomNav button::before{width:17px!important;height:17px!important}
+ body.cleanMap #mapBottomNav #mapMenuButton{min-width:64px!important}
+}

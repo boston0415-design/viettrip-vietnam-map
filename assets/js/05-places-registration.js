@@ -256,7 +256,7 @@ function placesForCurrentCity(){
 function currentCity(){return state.city==='all'?ALL_CITIES_VIEW:CITY_DATA[state.city]||CITY_DATA.hcmc}
 function extraCity(){return EXTRA_DATA[state.city]||{zones:[],points:[]}}
 function currentAreas(){return [...(currentCity().areas||[]),...(extraCity().zones||[])]}
-function currentGolf(){return currentCity().golf||[]}
+function currentGolf(){return placesForCurrentCity().filter(isGolfCourse).sort((a,b)=>a.name.localeCompare(b.name,'ko'));}
 function currentPoints(){return extraCity().points||[]}
 function normalizeAreaType(a){
   const t=String(a.type||'');
