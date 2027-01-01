@@ -18,7 +18,29 @@
   const explicit=road?/^(hem|ngo|ngach|kiet|alley)(?:\s|$)/.test(namedRoad):/(?:^|\s)(?:hem|ngo|ngach)\s+\d/.test(normalize(primary));
   return {path:(step.path||[]).map(point).filter(Boolean),alley:explicit,instruction};
  }
- function erase(){lines.forEach(l=>l.setMap(null));lines=[];fullPath=[];alleyPath=[];if(endMarker)endMarker.setMap(null);endMarker=null;if(startMarker)startMarker.setMap(null);startMarker=null;}
+ // Keep the chosen layers intact while removing unrelated markers from the
+ // driving view. No database read, feature reconstruction or filter reset.
+ const parked=new Set();
+ function syncRoutePins(){
+  if(!fullPath.length)return;
+  const park=pin=>{
+   if(!pin?.setVisible||parked.has(pin)||pin.getVisible?.()===false)return;
+   parked.add(pin);pin.setVisible(false);
+  };
+  for(const pin of state.markers||[])park(pin);
+  window.TravelQuick?.forEachPin?.(park);
+ }
+ function restorePins(){for(const pin of parked)pin.setVisible(true);parked.clear();}
+ function endpointMarker(position,title,text,color){
+  const maps=google.maps,options={map:state.map,position,title,label:text,zIndex:10010,clickable:false};
+  if(maps.Point){
+   options.icon={path:'M 0,0 L -5,-8 H -16 Q -22,-8 -22,-14 V -29 Q -22,-35 -16,-35 H 16 Q 22,-35 22,-29 V -14 Q 22,-8 16,-8 H 5 Z',
+    fillColor:color,fillOpacity:1,strokeColor:'#fff',strokeWeight:2,anchor:new maps.Point(0,0),labelOrigin:new maps.Point(0,-22)};
+   options.label={text,color:'#fff',fontWeight:'700',fontSize:'12px'};
+  }
+  return new maps.Marker(options);
+ }
+ function erase(){restorePins();lines.forEach(l=>l.setMap(null));lines=[];fullPath=[];alleyPath=[];if(endMarker)endMarker.setMap(null);endMarker=null;if(startMarker)startMarker.setMap(null);startMarker=null;}
  function clear(){
   if(!active)return;
   serial++;active.locationAbort?.abort();active=null;erase();
@@ -42,6 +64,11 @@
   if(!path.length||!state.map)return;
   const bounds=new google.maps.LatLngBounds();path.forEach(p=>bounds.extend(p));
   const box=document.getElementById('destinationLineHint')?.getBoundingClientRect(),map=document.getElementById('map')?.getBoundingClientRect(),padding={top:72,right:45,bottom:45,left:40};
+  const tools=document.getElementById('mapQuickControls')?.getBoundingClientRect();
+  if(map&&tools?.width&&tools.left>map.left){
+   padding.right=Math.min(Math.ceil(map.right-tools.left)+36,Math.round(map.width*.32));
+  }
+  if(map&&map.height>380)padding.top=105;
   // The controls sit at the bottom; fit the actual visible road geometry above them.
   if(box&&map&&box.height>0&&map.height>0){if(innerWidth>900&&active?.expanded)padding.left=Math.min(box.right-map.left+28,map.width*.45);else padding.bottom=Math.min(Math.max(60,map.bottom-box.top+18),map.height*.65);}
   if(typeof cancelPendingMapWork==='function')cancelPendingMapWork();state.map.fitBounds(bounds,padding);
@@ -69,8 +96,11 @@
    else Object.assign(options,{strokeColor:'#2878e8',strokeWeight:5,strokeOpacity:1});
    lines.push(new google.maps.Polyline(options));
   }
-  if(google.maps.Marker)startMarker=new google.maps.Marker({map:state.map,position:path[0],title:active.origin?.name||'출발 도로 위치',label:'출발',zIndex:9999});
-  if(google.maps.Marker)endMarker=new google.maps.Marker({map:state.map,position:point(active.place)||path.at(-1),title:active.place.name||'목적지',label:'도착',zIndex:9999});
+  syncRoutePins();
+  if(google.maps.Marker){
+   startMarker=endpointMarker(path[0],active.origin?.name||'출발 도로 위치','출발','#285c7d');
+   endMarker=endpointMarker(point(active.place)||path.at(-1),active.place.name||'목적지','도착','#126756');
+  }
  }
  function element(tag,text){const el=document.createElement(tag);if(text)el.textContent=text;return el;}
  function invalidate(){if(!active)return;serial++;active.locationAbort?.abort();active.locationAbort=null;active.resolvedOrigin=null;active.loading=false;active.steps=[];erase();status('장소·주소를 입력하고 Enter를 누르세요.');}
@@ -266,5 +296,5 @@
  });
  window.addEventListener('pagehide',retireLocation);
  document.addEventListener('click',e=>{if(active&&e.target.closest?.('#chatLauncher'))clear();const link=e.target.closest?.('#detail [data-map-route]');if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;if(open())e.preventDefault();});
- window.DestinationLine={sync,clear,fit,open,openFor,minimize,stepInfo,measureTrip:(origin,end)=>route(origin,end,'DRIVING')};
+ window.DestinationLine={sync,syncRoutePins,clear,fit,open,openFor,minimize,stepInfo,measureTrip:(origin,end)=>route(origin,end,'DRIVING')};
 })();

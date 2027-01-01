@@ -246,7 +246,7 @@ body.cleanMap #mapBottomNav :is(#browseShowList,#cleanExplore)[aria-current="pag
   font-size:clamp(13px,1.04vw,14px)!important;height:46px!important;min-height:46px!important;
   min-width:0!important;gap:6px!important;padding:0 clamp(7px,.67vw,12px)!important;white-space:nowrap;
  }
- body.cleanMap #mapBottomNav #mapMenuButton{min-width:0!important}
+ body.cleanMap #mapBottomNav #mapMenuButton{min-width:0!important;margin-left:5px!important}
  body.cleanMap #mapBottomNav :is(#cleanMichelin,#quickGrab){margin-left:8px}
  body.cleanMap #mapBottomNav :is(#cleanMichelin,#quickGrab)::after{pointer-events:none}
 }
@@ -323,8 +323,7 @@ body.cleanMap #destinationLineHint .routeEditorControls button{min-height:44px;f
 body.cleanMap #destinationLineHint .routeField input{font-size:16px}
 @media(max-width:380px){
  body.cleanMap #businessSide:not(:has(>#detail.show))>.mobileSideHead{padding-inline:7px!important;gap:4px!important}
- body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear{font-size:0;width:40px;padding:0}
- body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear::before{content:'↺';font:500 21px/1 system-ui}
+ body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear{font-size:12px!important;min-width:43px!important;padding:0 4px!important}
  body.cleanMap #businessSide .mobileSideHead strong{font-size:15px!important}
  body.cleanMap #businessSide:not(:has(>#detail.show))>.mobileSideHead :is(#compactNearby,#compactFilter){font-size:12px!important;padding-inline:5px!important}
  body.cleanMap #businessSide>.browseQuickFilters select{font-size:12px!important}
@@ -334,4 +333,15 @@ body.cleanMap #destinationLineHint .routeField input{font-size:16px}
  body.cleanMap #detail .detailQuickActions :is(a,button):not(#detailExpandBtn){font-size:12px!important}
  body.cleanMap #detail .placeTrip .tripLabel,body.cleanMap #detail .placeTrip .tripNotice{font-size:11.5px}
  body.cleanMap #detail .placeTrip .tripValue{font-size:13px}
+}
+
+/* Keep map controls and the route line clear of each other. */
+body.cleanMap .mapwrap:has(>#destinationLineHint.routeReady) #travelQuickStatus{display:none!important}
+body.cleanMap .mapwrap:has(>#destinationLineHint) #addBtn.mapRegisterAction{display:none!important}
+body.cleanMap #businessSide .mobileSideHead .listResetBar #browseClear{height:42px!important;min-height:42px!important}
+body.cleanMap #businessSide .venueListCard .badges{column-gap:3px!important;row-gap:4px!important}
+body.cleanMap #businessSide .venueListCard .badges>:is(.badge,.restaurantTagBadge){padding-inline:4px!important}
+body.cleanMap #businessSide .venueListCard .badges>.restaurantTagBadge:last-child{white-space:nowrap}
+@media(max-width:360px){
+ body.cleanMap #businessSide .venueListCard .badges>:is(.badge,.restaurantTagBadge){font-size:11px!important}
 }

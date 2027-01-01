@@ -425,7 +425,7 @@
   }else choose(new Set(enabled),{city});
   return true;
  }
- window.TravelQuick={reflect,matches,extraRows,renderExtras,toggle,selectionName,has,rememberCity,prepareFit:()=>{fitNext=true;},fitCurrent,
+ window.TravelQuick={forEachPin:fn=>{pins.forEach(fn);routeOverlays.forEach(fn);},reflect,matches,extraRows,renderExtras,toggle,selectionName,has,rememberCity,prepareFit:()=>{fitNext=true;},fitCurrent,
   isFiltered:()=>enabled!==null,isMixed:()=>mode==='mixed',isEmpty:()=>mode==='empty',selectGolf:city=>select('golf',{city}),selectMichelin:()=>window.MichelinDirectory?.open(['hcmc','hanoi','danang'].includes(state.city)?state.city:'all'),selectMichelinMap:options=>{if(options?.city)rememberCity(options.city);select('michelin',options);},clearMode,resetMode,clearPins,renderSpecial,isSpecial,hasMode:()=>!!mode,isBusMode:()=>mode==='bus',busCount:()=>unnumberedBusRows().length,openBusPlace,routeCount:()=>busRoutes().length,renderBusList,changeCity,activeNavId:()=>def[mode]?.[0],openSpecialList};
  // Open a region link after the initial desktop/mobile navigation reset.
  const golfKey=new URLSearchParams(location.search).get('golf');

@@ -51,7 +51,7 @@ function renderBusinessMarkers(){
   const hideBusinessMarkers=()=>{for(const pin of state.markers)pin.setMap(null);state.markers=[];};
   clearPremiumEffects();window.TravelQuick?.clearPins();
   if(!state.map||document.body.classList.contains('routeNavigating')){hideBusinessMarkers();return;}
-  if(window.TravelQuick?.renderSpecial()){hideBusinessMarkers();return;}
+  if(window.TravelQuick?.renderSpecial()){hideBusinessMarkers();window.DestinationLine?.syncRoutePins?.();return;}
   const visible=items(),points=[...(window.BusinessShare?.includeSelectedPlace(visible)||visible)];
   const places=db().places,focused=mapFocusOnlyId&&places.find(p=>p.id===mapFocusOnlyId);
   if(focused&&!points.some(p=>p.id===focused.id))points.push(focused);
@@ -86,6 +86,7 @@ function renderBusinessMarkers(){
   const keep=new Set([...places.map(p=>p.id),...points.map(p=>p.id)]);
   for(const [id,pin] of businessMarkerCache){if(!keep.has(id)){pin.setMap(null);businessMarkerCache.delete(id);}}
   syncFocusedBusinessMarker();
+  window.DestinationLine?.syncRoutePins?.();
 }
 
 async function verifyAdminKey(key){
