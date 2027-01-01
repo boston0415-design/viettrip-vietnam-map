@@ -240,7 +240,6 @@
         if(canceled||state.selected!==id)return;
         displayed=true;box.hidden=true;
         document.title=place.name+' · 베트남맵';
-        if(window.MobileSheets?.enabled())window.MobileSheets.businessStage('full');
         const hasMap=await mapReady;
         if(canceled||state.selected!==id)return;
         const position=validMapLocation(findPlace()||place);

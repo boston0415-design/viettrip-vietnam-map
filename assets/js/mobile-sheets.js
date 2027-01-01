@@ -201,7 +201,12 @@
   if(changed||force)handles.get(p)?.cancel();
   businessKind=kind;detailKey=kind==='detail'?String(id):'';
   p.dataset.mobileSheetKind=kind;
-  if(changed||force||!p.dataset.mobileSheetStage)return businessStage(kind==='detail'?'compact':'middle');
+  if(changed||force||!p.dataset.mobileSheetStage){
+   // A resize or a map redraw can open the mobile panel before the resize
+   // listener runs. Pick the initial height here, then preserve manual drags.
+   if(kind==='list')return businessStage('middle');
+   return businessStage(window.BusinessShare?.isSharedSelection?.({id})?'full':'compact');
+  }
   label(p,kind==='detail'?'업소 상세':'업소 목록');return true;
  }
  function closeBusiness(){
@@ -269,7 +274,6 @@
     const detail=byId('detail'),isDetail=detail?.classList.contains('show');
     const selected=typeof state!=='undefined'&&state.selected;
     syncBusiness(isDetail?'detail':'list',isDetail?selected||detail.querySelector('h2')?.textContent:'');
-    if(isDetail&&selected&&window.BusinessShare?.isSharedSelection?.({id:selected}))businessStage('full');
    }
    if(document.body.classList.contains('chatExpanded')&&!byId('chatDock')?.dataset.mobileSheetStage)openChat();
   }
