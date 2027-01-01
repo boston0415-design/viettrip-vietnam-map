@@ -112,6 +112,12 @@ function placeLocationKey(p){
   const lat=Number(p.lat), lng=Number(p.lng);
   return `${normalizePlaceName(p.name)}|${Number.isFinite(lat)?lat.toFixed(5):''}|${Number.isFinite(lng)?lng.toFixed(5):''}`;
 }
+// A corrected golf pin keeps its UUID. Don't show the older GPS fix as a second
+// course or send it through the legacy uploader. Reviews still resolve by UUID.
+function withoutCachedGolfPins(local,remote){
+  const ids=new Set(remote.filter(p=>p.category==='golf'&&p.id).map(p=>p.id));
+  return local.filter(p=>!ids.has(p.id));
+}
 function dedupeDbData(data){
   const places=[];
   const placeIdMap=new Map();
@@ -978,7 +984,7 @@ async function uploadMissingLocal(local,remote){
   );
   const localToRemoteId=new Map();
 
-  for(const p of local.places){
+  for(const p of withoutCachedGolfPins(local.places,remote.places)){
     const key=placeLocationKey(p);
     const existing=remoteByKey.get(key);
     if(existing){
@@ -1072,8 +1078,9 @@ async function bootstrapSharedDb({force=false}={}){
     if(!remote)throw lastErr||new Error('공용 DB를 불러오지 못했습니다.');
 
     // 서버 데이터는 즉시 보이고, 이 기기에 남아 있던 미동기화 로컬 데이터도 잃지 않는다.
+    const localPlaces=withoutCachedGolfPins(local.places,remote.places);
     const mergedImmediate=dedupeDbData({
-      places:[...remote.places,...local.places],
+      places:[...remote.places,...localPlaces],
       reviews:[...remote.reviews,...local.reviews]
     });
 
@@ -1090,7 +1097,7 @@ async function bootstrapSharedDb({force=false}={}){
     const remotePlaceKeys=new Set(remote.places.map(placeLocationKey));
     const remoteReviewIds=new Set(remote.reviews.map(r=>r.id));
     const hasMissingLocal=
-      local.places.some(p=>!remotePlaceKeys.has(placeLocationKey(p))) ||
+      localPlaces.some(p=>!remotePlaceKeys.has(placeLocationKey(p))) ||
       local.reviews.some(r=>!remoteReviewIds.has(r.id));
 
     if(hasMissingLocal&&remote.reviewsAvailable!==false){

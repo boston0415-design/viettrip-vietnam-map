@@ -143,7 +143,7 @@
 
       const current=typeof db==='function'?db():{places:[],reviews:[]};
       const merged=dedupeDbData({
-        places:[...places,...(current.places||[])],
+        places:[...places,...withoutCachedGolfPins(current.places||[],places)],
         reviews:reviews.length?reviews:(current.reviews||[])
       });
       saveDb(merged);
