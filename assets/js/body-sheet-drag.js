@@ -4,8 +4,8 @@
   const bindings=new WeakMap();
   const headers='.detailResizeHandle,.detailHeader,.menuResizeGrip,.menuResizeHeader';
   const controls='button,a,img,summary,[role="button"],input,select,textarea,label,[contenteditable]:not([contenteditable="false"]),video,audio,iframe,[role="slider"],[data-no-sheet-drag]';
-  function bindAnywhere(panel,options){
-    let gesture=null,suppressUntil=0,momentum=null;
+  function createMomentum(panel){
+    let momentum=null;
     const stopMomentum=()=>{if(momentum!==null)cancelAnimationFrame(momentum);momentum=null;};
     function coast(scroller,velocity){
       stopMomentum();
@@ -20,6 +20,11 @@
       }
       momentum=requestAnimationFrame(tick);
     }
+    return {stopMomentum,coast};
+  }
+  function bindAnywhere(panel,options){
+    let gesture=null,suppressUntil=0;
+    const {stopMomentum,coast}=createMomentum(panel);
     panel.classList.add('sheetDragSurface');
     const editor='input,textarea,select,[contenteditable]:not([contenteditable="false"]),video,audio,iframe,[data-native-input]';
     const scrollNode=()=>options.scrollElement?.()||panel;
@@ -39,7 +44,9 @@
       suppressUntil=0;stopMomentum();
       if(options.enabled?.()===false)return;
       const target=event.target.closest?.('*');
-      if(gesture||!point||event.defaultPrevented||!target||target.closest(editor)||target.closest('.googlePhotoGrid,.placePhotos,.reviewPhotos,.communityReviewPhotos'))return;
+      if(gesture||!point||event.defaultPrevented||!target||target.closest(editor))return;
+      // A photo rail in a venue detail takes horizontal swipes only.
+      if(!target.closest('#detail.show')&&target.closest('.googlePhotoGrid,.placePhotos,.reviewPhotos,.communityReviewPhotos'))return;
       const rect=panel.getBoundingClientRect();
       if(kind==='pointer'&&panel.offsetWidth>panel.clientWidth+2&&point.clientX>=rect.right-(panel.offsetWidth-panel.clientWidth))return;
       options.prepare?.();
@@ -193,5 +200,5 @@
     window.addEventListener('resize',cancel);
     bindings.set(panel,{end:cancel});
   }
-  window.BodySheetDrag={bind,cancel:panel=>bindings.get(panel)?.end()};
+  window.BodySheetDrag={bind,createMomentum,cancel:panel=>bindings.get(panel)?.end()};
 })();

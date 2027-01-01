@@ -1,5 +1,5 @@
-/* Mobile map sheets use three-step handles and the non-interactive header area.
-   Full header and boundary gestures resize; controls, galleries and native reading scroll stay independent. Desktop is unchanged. */
+/* Mobile sheets snap one stage at a time. A vertical drag over a venue
+   can cross from reading the detail to folding it without lifting a finger. */
 (()=>{
  'use strict';
  const stages=['compact','middle','full'],names={compact:'간단 보기',middle:'중간 보기',full:'전체 보기'};
@@ -55,11 +55,20 @@
   button.setAttribute('aria-controls',panel.id==='businessSide'?'detail list':panel.id==='chatDock'?'chatContent':'nearbyResultsBody');
   panel.prepend(button);
   let gesture=null,suppressUntil=0;
+  const inertia=()=>handles.get(panel)?.inertia;
+  const stopScroll=()=>inertia()?.stopMomentum();
+  function discard(){
+   const g=gesture;gesture=null;
+   if(g?.frame!=null)cancelAnimationFrame(g.frame);
+   if(g?.kind==='pointer'&&panel.hasPointerCapture?.(g.id))panel.releasePointerCapture(g.id);
+   clearDrag(panel);
+  }
   const step=delta=>change(clampStage(index(panel.dataset.mobileSheetStage||'middle')+delta));
   const cycle=()=>change(stages[(index(panel.dataset.mobileSheetStage||'middle')+1)%stages.length]);
   const headerSelector=panel.id==='businessSide'?'.mobileSideHead,.detailHeader':panel.id==='chatDock'?'.chatHead':'.nearbyResultsHead';
   const controlSelector='button,a,input,select,textarea,label,summary,[contenteditable],[role="button"],[role="link"],[role="tab"],[role="checkbox"],[data-no-sheet-drag]';
-  const editor='input,select,textarea,[contenteditable],.googlePhotoGrid,.placePhotos,.reviewPhotos,.communityReviewPhotos,.micPhotos,[data-native-input]';
+  const editor='input,select,textarea,[contenteditable]:not([contenteditable="false"]),[data-native-input],video,audio,iframe';
+  const rails='.googlePhotoGrid,.placePhotos,.reviewPhotos,.communityReviewPhotos,.micPhotos,.micPhotoStrip';
   function header(target){return target?.closest?.('.mobileSheetGrip,'+headerSelector+',.detailQuickActions,.chatTabs,.browseQuickFilters');}
   function surface(target){if(target?.closest?.('.mobileSheetGrip')===button)return button;const h=target?.closest?.(headerSelector);return h&&!target.closest(controlSelector)?h:null;}
   function active(){return enabled()&&!!panel.dataset.mobileSheetStage;}
@@ -70,47 +79,116 @@
    return null;
   }
   function begin(target,x,y,id,kind){
-   if(!active()||gesture||!target?.closest||target.closest(editor))return;
-   suppressUntil=0;gesture={id,kind,x,y,height:panel.getBoundingClientRect().height,header:!!header(target),scroller:scrollParent(target),locked:'',target};
+   if(!active()||gesture||!target?.closest)return;
+   suppressUntil=0;stopScroll();
+   if(target.closest(editor))return;
+   const detail=panel.id==='businessSide'&&panel.dataset.mobileSheetKind==='detail';
+   if(!detail&&target.closest(rails))return;
+   const scroller=detail?target.closest('.detailScroll'):scrollParent(target);
+   if(kind==='pointer'&&scroller&&scroller.offsetWidth>scroller.clientWidth+2&&
+      x>=scroller.getBoundingClientRect().left+scroller.clientWidth)return;
+   gesture={id,kind,x,y,detail,stage:index(panel.dataset.mobileSheetStage),target,
+    height:panel.getBoundingClientRect().height,header:!!header(target),scroller,locked:'',
+    startScroll:Math.max(0,scroller?.scrollTop||0),lastTime:performance.now(),speed:0,resize:0};
+  }
+  function paint(g,delta){
+   g.resize=delta;
+   if(g.frame!=null)return;
+   g.frame=requestAnimationFrame(()=>{
+    if(gesture!==g)return;
+    g.frame=null;
+    if(!g.resize){clearDrag(panel);return;}
+    const value=Math.round(Math.max(g.min,Math.min(g.max,g.height+g.resize)));
+    panel.classList.add('mobileSheetDragging');
+    panel.style.setProperty('--mobile-sheet-drag-height',value+'px');
+   });
   }
   function move(x,y,id,kind,event){
-   const g=gesture;if(!g||g.id!==id||g.kind!==kind)return;
-   const delta=g.y-y,dx=(g.x||0)-(x||0);
+   const g=gesture;if(!g||g.id!==id||g.kind!==kind||g.locked==='native')return;
+   const delta=g.y-y,dx=g.x-x;
    if(!g.locked){
     if(Math.max(Math.abs(delta),Math.abs(dx))<7)return;
-    if(Math.abs(dx)>Math.abs(delta)*.85){g.locked='native';return;}
-    const stage=index(panel.dataset.mobileSheetStage||'middle'),atTop=!g.scroller||g.scroller.scrollTop<=1;
-    if(g.header||(atTop&&(delta>0?stage<2:stage>0)))g.locked='resize';else{g.locked='native';return;}
+    if(Math.abs(dx)>=Math.abs(delta)){g.locked='native';return;}
+    if(g.detail){
+     // Resolve vertical motion here, including drags starting on image links.
+     g.locked='detail';
+    }else{
+     const atTop=!g.scroller||g.scroller.scrollTop<=1;
+     if(g.header||(atTop&&(delta>0?g.stage<2:g.stage>0)))g.locked='resize';
+     else{g.locked='native';return;}
+    }
+    g.min=g.detail?128:64;g.max=Math.max(g.min,available(panel)-12);
+    if(kind==='pointer')try{panel.setPointerCapture?.(id);}catch{}
    }
-   if(g.locked!=='resize')return;
    if(event.cancelable)event.preventDefault();
-   panel.classList.add('mobileSheetDragging');
-   const min=panel.id==='businessSide'&&panel.dataset.mobileSheetKind==='detail'?128:64,max=Math.max(min,available(panel)-12);
-   panel.style.setProperty('--mobile-sheet-drag-height',Math.round(Math.max(min,Math.min(max,g.height+delta)))+'px');
+   if(!g.detail){paint(g,delta);return;}
+   g.lastY=y;
+   let resize=delta;
+   if(g.scroller&&!g.header&&(g.stage===2||delta<0)){
+    // Distance already used to read back to the top must not count towards a fold.
+    const node=g.scroller,now=performance.now(),offset=g.startScroll+delta;
+    const before=node.scrollTop,top=Math.max(0,Math.min(offset,node.scrollHeight-node.clientHeight));
+    if(before!==top)node.scrollTop=top;
+    g.speed=(top-before)/Math.max(8,now-g.lastTime);g.lastTime=now;
+    resize=Math.min(0,offset);
+   }
+   if(g.stage===0&&resize<0||g.stage===2&&resize>0)resize=0;
+   if(resize||g.resize)paint(g,resize);
   }
   function finish(y,id,kind,cancel=false,event){
    const g=gesture;if(!g||g.id!==id||g.kind!==kind)return;
-   gesture=null;clearDrag(panel);
-   if(g.locked==='resize'){suppressUntil=Date.now()+450;if(event?.cancelable)event.preventDefault();
-    const delta=g.y-y;if(!cancel&&Math.abs(delta)>=22)step(delta>0?1:-1);}
+   // Fast releases sometimes report a final coordinate beyond the last move.
+   if(!cancel&&g.locked==='detail'&&Number.isFinite(y)&&y!==g.lastY){
+    move(g.x,y,id,kind,event||{cancelable:false});
+   }
+   discard();
+   if(g.locked!=='resize'&&g.locked!=='detail')return;
+   suppressUntil=Date.now()+450;
+   if(event?.cancelable)event.preventDefault();
+   if(cancel)return;
+   const delta=g.detail?g.resize:g.y-y;
+   if(Math.abs(delta)>=22)step(delta>0?1:-1);
+   else if(!delta&&g.detail&&g.scroller&&kind==='touch'&&performance.now()-g.lastTime<100){
+    // Momentum scrolls text only. A fling cannot fold the sheet by itself.
+    inertia()?.coast(g.scroller,g.speed);
+   }
   }
-  panel.addEventListener('touchstart',e=>{if(e.touches?.length!==1){gesture=null;clearDrag(panel);return;}const t=e.changedTouches[0];begin(e.target,t.clientX,t.clientY,t.identifier,'touch');},{passive:true});
-  panel.addEventListener('touchmove',e=>{if(e.touches?.length!==1){gesture=null;clearDrag(panel);return;}const t=[...(e.changedTouches||[])].find(t=>t.identifier===gesture?.id);if(t)move(t.clientX,t.clientY,t.identifier,'touch',e);},{passive:false});
-  panel.addEventListener('touchend',e=>{const t=[...(e.changedTouches||[])].find(t=>t.identifier===gesture?.id);if(t)finish(t.clientY,t.identifier,'touch',false,e);},{passive:false});
-  panel.addEventListener('touchcancel',()=>{if(gesture?.kind==='touch'){gesture=null;clearDrag(panel);}});
+  panel.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1){discard();stopScroll();return;}
+   const t=e.changedTouches[0];begin(e.target,t.clientX,t.clientY,t.identifier,'touch');
+  },{passive:true});
+  panel.addEventListener('touchmove',e=>{
+   if(e.touches.length!==1){discard();return;}
+   if(gesture?.kind!=='touch')return;
+   const t=Array.from(e.changedTouches).find(t=>t.identifier===gesture.id);
+   if(t)move(t.clientX,t.clientY,t.identifier,'touch',e);
+  },{passive:false});
+  panel.addEventListener('touchend',e=>{
+   if(gesture?.kind!=='touch')return;
+   const t=Array.from(e.changedTouches).find(t=>t.identifier===gesture.id);
+   if(t)finish(t.clientY,t.identifier,'touch',false,e);
+  },{passive:false});
+  panel.addEventListener('touchcancel',()=>{if(gesture?.kind==='touch')discard();});
+  panel.addEventListener('wheel',stopScroll,{passive:true});
+  panel.addEventListener('dragstart',e=>{if(gesture?.detail)e.preventDefault();});
   panel.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.button===0&&e.isPrimary!==false)begin(e.target,e.clientX,e.clientY,e.pointerId,'pointer');});
   window.addEventListener('pointermove',e=>move(e.clientX,e.clientY,e.pointerId,'pointer',e));
   window.addEventListener('pointerup',e=>finish(e.clientY,e.pointerId,'pointer'));
   window.addEventListener('pointercancel',e=>finish(e.clientY,e.pointerId,'pointer',true));
-  panel.addEventListener('click',e=>{if(e.detail!==0&&Date.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
+  // The photo viewer listens on document capture. Stop the compatibility click first.
+  window.addEventListener('click',e=>{
+   if(e.detail!==0&&Date.now()<suppressUntil&&panel.contains(e.target)){
+    e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;
+   }
+  },true);
   panel.addEventListener('click',e=>{if(active()&&surface(e.target))cycle();});
   button.addEventListener('keydown',event=>{
    if(!enabled())return;
    if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();step(event.key==='ArrowUp'?1:-1);}
    if(event.key==='Home'||event.key==='End'){event.preventDefault();change(event.key==='Home'?'compact':'full');}
   });
-  const cancel=()=>{gesture=null;suppressUntil=0;clearDrag(panel);};
-  handles.set(panel,{button,cancel});label(panel,kind);return button;
+  const cancel=()=>{stopScroll();discard();suppressUntil=0;};
+  handles.set(panel,{button,cancel,inertia:window.BodySheetDrag?.createMomentum?.(panel)});label(panel,kind);return button;
  }
  function businessStage(stage){
   const p=byId('businessSide');if(!p?.classList.contains('mobileOpen'))return false;
@@ -120,6 +198,7 @@
   const p=byId('businessSide');if(!p||!enabled())return false;
   attach(p,'업소 목록',businessStage);
   const changed=businessKind!==kind||(kind==='detail'&&detailKey!==String(id));
+  if(changed||force)handles.get(p)?.cancel();
   businessKind=kind;detailKey=kind==='detail'?String(id):'';
   p.dataset.mobileSheetKind=kind;
   if(changed||force||!p.dataset.mobileSheetStage)return businessStage(kind==='detail'?'compact':'middle');

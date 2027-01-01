@@ -4,11 +4,14 @@
  function limits(p){
    const container=p.closest('.content')||p.closest('.modalback');
    const available=container?.getBoundingClientRect().height||window.visualViewport?.height||innerHeight;
-   const bottomGap=p.id==='businessSide'&&container?Math.max(0,container.getBoundingClientRect().bottom-p.getBoundingClientRect().bottom):0;
-   let max=Math.max(80,available-(p.id==='businessSide'?14+bottomGap:32));
+   // A resized business sheet still has the same two 12px viewport insets.
+   // Its own current height must never determine the next maximum.
+   const business=p.id==='businessSide';
+   let max=Math.max(80,available-(business?24:32));
    if(container&&['areaLegend','areaPanel'].includes(p.id))max=Math.max(80,Math.min(max,p.getBoundingClientRect().bottom-container.getBoundingClientRect().top-12));
    const detailHeader=p.querySelector?.('#detail.show .detailHeader')?.getBoundingClientRect().height||0;
-   return {min:Math.min(p.id==='businessSide'?Math.max(110,detailHeader+76):150,max),max};
+   const minimum=detailHeader?Math.max(240,detailHeader+166):110;
+   return {min:Math.min(business?minimum:150,max),max};
  }
  function size(p,value){
    const record=records.get(p),b=record.bounds||limits(p),h=Math.round(Math.max(b.min,Math.min(b.max,value)));

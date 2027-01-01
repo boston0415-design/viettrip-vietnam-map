@@ -149,3 +149,23 @@
   body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage]:has(>#detail.show) #detail>.detailQuickActions.hasBooking svg{display:none!important}
  }
 }
+
+/* Vertical motion on a venue sheet belongs to the sheet until the finger
+   lifts. Preserve native horizontal panning inside the nested image rails. */
+@media(max-width:900px){
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"] #detail.show,
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"] #detail.show .detailScroll,
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"] #detail.show :is(.googlePhotoGrid,.placePhotos,.reviewPhotos,.communityReviewPhotos,.micPhotos,.micPhotoStrip){
+  touch-action:pan-x pinch-zoom!important;
+ }
+ body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"].mobileSheetDragging #detail.show *{
+  user-select:none!important;-webkit-user-select:none!important;
+ }
+}
+body.cleanMap #businessSide #detail.show :is(.googlePhotoGrid,.placePhotos,.reviewPhotos,.micPhotos,.micPhotoStrip) :is(a,img){
+ -webkit-user-drag:none;user-select:none;-webkit-user-select:none;
+}
+@media(min-width:901px){
+ body.cleanMap #businessSide.menuSized{top:auto!important;bottom:12px!important}
+ body.cleanMap #businessSide.menuSized:has(>#detail.show){min-height:min(240px,calc(100% - 24px))!important}
+}
