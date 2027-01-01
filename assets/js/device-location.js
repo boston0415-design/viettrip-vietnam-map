@@ -83,6 +83,7 @@
  }
  function remember(fix){
   latest={...fix};
+  document.dispatchEvent?.(new Event('device-fix-ready'));
  }
  function styleDot(fix){
   if(typeof state==='undefined'||!state.userMarker||state.userLocationInfo?.timestamp!==fix.timestamp)return;
@@ -148,7 +149,7 @@
  }
  function permissionChanged(){
   if(permission.state==='granted')preview();
-  else reset();
+  else {reset();document.dispatchEvent?.(new Event('device-fix-revoked'));}
  }
  async function init(){
   const btn=button();if(!btn)return;

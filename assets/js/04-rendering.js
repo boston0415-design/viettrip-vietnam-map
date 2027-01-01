@@ -538,6 +538,9 @@ function syncDetailPanelLayout(){
   $('.mapwrap')?.classList.add('detailOpen');
   if(typeof syncGooglePlacePhotos==='function')syncGooglePlacePhotos();
   window.DetailSheetResize?.sync();
+  // Insert after the native scroll wrapper is prepared. The compact sheet hides its body.
+  const shownPlace=state.selected ? db().places.find(p=>p.id===state.selected) : window.PlaceSearch?.currentPlace?.();
+  window.PlaceTrip?.show(panel,shownPlace);
   if(panel.parentElement?.id==='businessSide')window.MobileSheets?.syncBusiness('detail',state.selected||window.PlaceSearch?.currentPlace?.()?.placeId||panel.querySelector('h2')?.textContent||'');
 }
 
@@ -554,6 +557,7 @@ function closeDetailPanel(){
   return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(closeDetailContents):closeDetailContents();
 }
 function closeDetailContents(){
+  window.PlaceTrip?.close();
   // Closing a place sheet must not end a separately active route.
   window.MapUX?.onDetailClosed();
   window.PlaceSearch?.clearExternal();
@@ -588,6 +592,7 @@ function renderDetailContents(){
   }
   if(!p){
     if(typeof clearGooglePlacePhotos==='function')clearGooglePlacePhotos();
+    window.PlaceTrip?.close();
     d.classList.remove('show');
     $('#businessSide')?.removeAttribute?.('data-detail');
     if(window.MobileSheets){if($('#businessSide')?.classList.contains('mobileOpen'))window.MobileSheets.syncBusiness('list');else window.MobileSheets.closeBusiness();}
@@ -662,6 +667,8 @@ async function selectPlace(id,pan=true,showInfo=false){
   return typeof withMapReadSnapshot==='function'?withMapReadSnapshot(select):select();
 }
 function selectPlaceContents(id,pan){
+  // A deliberate repeat tap should refresh an expired pickup, unlike a layout redraw.
+  if(id===state.selected&&!window.DeviceLocation?.currentFix?.())window.PlaceTrip?.close();
   window.DestinationLine?.clear();
   window.MapUX?.onSelection(id);
   window.PlaceSearch?.clearExternal();

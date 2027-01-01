@@ -143,6 +143,7 @@
   function shareablePlace(){const p=external?.place;if(!p)return null;return {...p,googleRating:external.raw?.rating,googleReviewCount:external.raw?.user_ratings_total};}
   function clearExternal(){
     if(!external)return;
+    window.PlaceTrip?.close();
     external=null;state.searchCandidate=null;
     window.DetailSheetResize?.reset();
     if(state.searchMarker){state.searchMarker.setMap(null);state.searchMarker=null;}
@@ -274,7 +275,7 @@
     for(const html of raw.html_attributions||[])byId('externalAttributions').append(googlePhotoAttribution(html));
     byId('detailCloseBtn').onclick=()=>{closeDetailPanel();entry.back?.();};
     byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
-    byId('detailMapFocusBtn').onclick=()=>{if(window.MobileSheets?.toggleBusinessDetail())return;if(!confirmed)return;entry.mapOnly=true;panel.classList.remove('show');byId('businessSide')?.removeAttribute('data-detail');document.querySelector('.mapwrap')?.classList.remove('detailOpen');window.ListLayout?.setCollapsed(true);state.map?.setCenter(position(p));};
+    byId('detailMapFocusBtn').onclick=()=>{if(window.MobileSheets?.toggleBusinessDetail())return;if(!confirmed)return;entry.mapOnly=true;window.PlaceTrip?.close();panel.classList.remove('show');byId('businessSide')?.removeAttribute('data-detail');document.querySelector('.mapwrap')?.classList.remove('detailOpen');window.ListLayout?.setCollapsed(true);state.map?.setCenter(position(p));};
     if(byId('retryMichelin'))byId('retryMichelin').onclick=()=>openMichelin(entry.michelin,entry.back);
     syncDetailPanelLayout();return true;
   }

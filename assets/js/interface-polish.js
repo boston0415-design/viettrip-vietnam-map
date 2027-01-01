@@ -141,7 +141,28 @@
    }
    function bookingUrlForSelection(){return bookingUrl(selectedDestination()||{});}
 
- window.GrabFarePreview={estimate,cityOf,approximate};
+ // Reuse the same trip when the optional vehicle chooser follows a venue tap.
+ // Only one in-memory request for identical coordinates, never an address search.
+ let recentRoute=null;
+ function forgetRoute(){recentRoute=null;}
+ function roadTrip(start,end){
+  const a=validPoint(start),b=validPoint(end),measure=window.DestinationLine?.measureTrip;
+  if(!a||!b||!measure)return withTimeout(measure?.(start,end),11000);
+  const key=[a.lat,a.lng,b.lat,b.lng].join('|');
+  if(recentRoute?.key===key&&recentRoute.measure===measure&&Date.now()-recentRoute.at<25000)return recentRoute.promise;
+  const request={key,at:Date.now(),measure};
+  request.promise=withTimeout(Promise.resolve().then(()=>measure(a,b)),11000).then(trip=>{
+    if(!validTrip(trip))throw Error('NO_ROUTE');
+    return {meters:trip.meters,millis:trip.millis,originAddress:trip.originAddress,destinationAddress:trip.destinationAddress};
+  }).catch(error=>{if(recentRoute===request)forgetRoute();throw error;});
+  recentRoute=request;
+  return request.promise;
+ }
+ function formattedFare(fare){
+  const f=n=>n.toLocaleString('ko-KR');
+  return f(fare.low)+(fare.high>fare.low?' ~ '+f(fare.high):'')+' ₫';
+ }
+ window.GrabFarePreview={estimate,cityOf,approximate,roadTrip,cityFor,validPoint,validTrip,formattedFare,forgetRoute};
  document.addEventListener('DOMContentLoaded',()=>{
   const dialog=document.createElement('dialog');
   dialog.className='travellerDialog';dialog.id='grabDestinationDialog';
@@ -172,7 +193,7 @@
    const opt=document.createElement('option');opt.value=id;opt.textContent=tariffs[id].name;region.append(opt);
   }
   let startPlace=null,endPlace=null,serial=0,controller=null,last=null,type='car';
-  let originSearch,endSearch;
+  let originSearch,endSearch,manualResult=null;
   const current=token=>dialog.open&&serial===token;
   function updateLink(){
    const text=address.value.trim();
@@ -194,8 +215,7 @@
     btn.hidden=!quote[k];btn.setAttribute('aria-pressed',String(type===k));
    }
    const fare=quote[type];if(!fare)return;
-   const f=n=>n.toLocaleString('ko-KR');
-   price.textContent='약 '+f(fare.low)+(fare.high>fare.low?' ~ '+f(fare.high):'')+' ₫';
+   price.textContent='약 '+formattedFare(fare);
    cars.hidden=price.hidden=false;
    limit.textContent=(cross?'도시 간 이동은 별도 요금이 적용될 수 있습니다. ':'')+(type==='bike'?'바이크도 차량 경로 기준이며 실제 이동 경로는 다를 수 있습니다. ':'')+'공시 요금 기준 · 할증·공항비·통행료·할인 제외';
   }
@@ -249,7 +269,7 @@
     }
     result.textContent='자동차 도로 경로를 확인하고 있습니다…';
     let trip;
-    try{trip=await withTimeout(window.DestinationLine?.measureTrip?.(start,end),11000);}catch{}
+    try{trip=await roadTrip(start,end);}catch{}
     if(!current(token))return;
     if(!validTrip(trip)){
      result.textContent='도로 경로를 찾지 못해 위치를 확인하고 있습니다…';
@@ -258,7 +278,7 @@
      if(!current(token))return;
      const endpoints=pts||[start,end];
      if(pts&&(!validPoint(start)||!validPoint(end))&&pts.every(validPoint)){
-      try{trip=await withTimeout(window.DestinationLine?.measureTrip?.(...pts),7000);}catch{}
+      try{trip=await roadTrip(...pts);}catch{}
       if(!current(token))return;
      }
      if(!validTrip(trip))trip=approximate(...endpoints);
@@ -267,6 +287,7 @@
     const origin=region.value||cityFor(startPlace)||cityOf(trip.originAddress)||originHint;
     const target=cityOf(trip.destinationAddress)||endHint;
     renderTrip(trip,origin||target,!origin,Boolean(origin&&target&&origin!==target));
+    if(startText&&manualResult&&endPlace===manualResult.place)manualResult.callback(trip,origin,target);
    }catch{if(current(token))result.textContent='계산하지 못했습니다. 주소를 확인한 뒤 다시 시도해 주세요.';}
    finally{if(token===serial){controller=null;go.disabled=false;go.textContent='거리·요금 계산';}}
   }
@@ -285,12 +306,14 @@
    if(first)originSearch=search;else endSearch=search;
    if(!search)field.addEventListener('input',edit);
   }
-  function present(end=null,start=null){
+  function present(end=null,start=null,callback=null){
+   manualResult=typeof callback==='function'?{place:end,callback}:null;
    reset();originSearch?.hide();endSearch?.hide();region.value='';startPlace=start;endPlace=end;type='car';
    pickup.value=start?.name||start?.address||'';address.value=end?.name||end?.address||'';
    el('grabPickupNote').hidden=!start;updateLink();dialog.querySelector('details').open=false;
    if(!dialog.open)dialog.showModal();
    dialog.querySelector('.grabBody').scrollTop=0;
+   if(manualResult){result.textContent='출발지 주소나 장소명을 입력하세요.';pickup.focus();return;}
    if(!end){result.textContent='목적지를 선택하면 거리·시간·예상 요금을 계산합니다.';return;}
    result.textContent='내 위치 사용을 허용하거나 출발지 주소를 입력하세요.';
    if(window.DeviceLocation?.currentFix?.()){void calculate();return;}
@@ -305,9 +328,9 @@
    const p=selectedDestination();btn.title=(p?(p.name||p.address)+'까지 ':'')+'그랩 예상 요금과 앱 연결';
    btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-haspopup','dialog');
   }
-  window.GrabRide={openDestination:p=>present(p),openPickup:p=>present(null,p),openFromCurrent:()=>present(),launchFromCurrent,bookingUrl,bookingUrlForSelection,syncQuickButton};
+  window.GrabRide={openDestination:(p,callback)=>present(p,null,callback),openPickup:p=>present(null,p),openFromCurrent:()=>present(),launchFromCurrent,bookingUrl,bookingUrlForSelection,syncQuickButton};
   dialog.querySelector('.travellerDialogHead button').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{if(dialog.open)return;reset();originSearch?.hide();endSearch?.hide();pickup.value=address.value='';startPlace=endPlace=null;updateLink();});
+  dialog.addEventListener('close',()=>{if(dialog.open)return;reset();originSearch?.hide();endSearch?.hide();pickup.value=address.value='';startPlace=endPlace=manualResult=null;updateLink();});
   el('grabLocate').onclick=()=>{pickup.value='';onEdit(true);void calculate();};
   el('grabFareForm').onsubmit=e=>{e.preventDefault();void calculate();};
   region.onchange=()=>{if(address.value.trim())void calculate();else reset();};
