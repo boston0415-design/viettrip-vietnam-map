@@ -23,12 +23,19 @@
    button.onclick=()=>{if(visible(job))fn();};job.box.append(button);
   }
  }
- function unavailable(job,reason){
+ function enterPickup(job){
+  job.phase='paused';
+  job.reader?.cancel?.();
+  window.GrabRide?.openDestination(job.place,(trip,origin,target)=>{
+   if(visible(job)&&(job.phase==='paused'||job.phase==='manual'))result(job,trip,{origin,target});
+  });
+ }
+ function unavailable(job,reason,fix){
   const messages={
    denied:'위치 권한이 꺼져 있어요. 허용하면 거리와 요금이 표시됩니다.',
    prompt:'내 위치에서 거리·시간·그랩 요금을 확인하세요.',
    outside:'현재 위치가 베트남 범위 밖입니다.',
-   approximate:'위치 오차가 커요. 기기의 정확한 위치를 켜 주세요.',
+   approximate:'위치 오차가 커요'+(fix?' (±'+window.DeviceLocation.label(fix.accuracy)+')':'')+'. 정확한 위치를 켜 주세요.',
    conflict:'위치가 일정하지 않아요. 다시 확인해 주세요.',
    unsupported:'이 브라우저에서는 현재 위치를 확인할 수 없어요.',
    route:'자동차 경로를 찾지 못했어요. 출발지를 확인해 주세요.'
@@ -37,9 +44,7 @@
   job.phase='paused';
   message(job,messages[reason]||'현재 위치를 확인하지 못했어요.',
    manual?'출발지 입력':reason==='prompt'?'내 위치 허용':'다시 확인',
-   ()=>manual?window.GrabRide?.openDestination(job.place,(trip,origin,target)=>{
-    if(visible(job)&&job.phase==='paused')result(job,trip,{origin,target});
-   }):show(job.panel,job.place,true));
+   ()=>manual?enterPickup(job):show(job.panel,job.place,true));
  }
  function metric(title,value){
   const field=element('div','tripMetric');
@@ -58,7 +63,7 @@
   const note=trip.direct?'직선거리 × 1.3 · 시속 25km 가정':!origin&&zone?'자동차 경로 · 도착지 요율 가정':origin&&target&&origin!==target?'지역 간 이동 · 출발지 요율 적용':'자동차 경로 · 할증·통행료 제외';
   job.box.className='placeTrip tripReady';
   if(manual)job.box.setAttribute('aria-label','입력한 출발지에서 업소까지');
-  job.box.replaceChildren(metric(manual?'입력 출발지':trip.direct?'추정 거리':'내 위치에서',distance),
+  job.box.replaceChildren(metric(manual?'입력한 위치':trip.direct?'추정 거리':'내 위치에서',distance),
     metric('예상 시간',duration),metric(type?'그랩 '+label+' 예상':'그랩 예상 요금',price),
     element('small','tripBasis',note));
   job.phase=manual?'manual':'ready';
@@ -92,9 +97,13 @@
   // A shared link opened without a user gesture must not prompt on its own.
   if(!force&&permission!=='granted'&&(requested||!job.userGesture)){unavailable(job,'prompt');return;}
   if(permission!=='granted')requested=true;
-  device.start({signal:job.controller.signal,onDone:r=>{
+  job.reader=device.start({signal:job.controller.signal,onUpdate:r=>{
+   if(!visible(job)||job.phase!=='location'||job.warned||r.kind!=='approximate')return;
+   job.warned=true;
+   message(job,'위치 오차가 커서 더 정확한 위치를 찾고 있어요…','출발지 입력',()=>enterPickup(job));
+  },onDone:r=>{
    if(!visible(job)||job.phase!=='location')return;
-   if(r.kind!=='precise'){unavailable(job,r.kind);return;}
+   if(r.kind!=='precise'){unavailable(job,r.kind,r.fix);return;}
    // Keep the selected business centered even when the device position changes.
    if(typeof state!=='undefined'&&state.map&&state.nearby?.kind!=='current'){
     try{showUserLocation(r.fix,false);}catch{}

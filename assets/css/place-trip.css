@@ -25,7 +25,9 @@ body.cleanMap #businessSide #detail>.placeTrip.tripStatus{
 @media(max-width:900px){
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"][data-mobile-sheet-stage="compact"]:has(>#detail.show>.placeTrip){--mobile-sheet-height:min(227px,100%)}
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-kind="detail"][data-mobile-sheet-stage="middle"]:has(>#detail.show>.placeTrip){--mobile-sheet-height:min(max(340px,52%),460px,100%)}
- body.cleanMap #businessSide.mobileOpen #detail>.placeTrip{margin:2px 0 4px;padding:5px 0}
+ body.cleanMap #businessSide.mobileOpen #detail>.placeTrip{margin:2px 0 4px}
+ body.cleanMap #businessSide.mobileOpen #detail>.placeTrip.tripReady{padding:5px 0}
+ body.cleanMap #businessSide.mobileOpen #detail>.placeTrip.tripStatus{padding:5px 9px}
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"] #detail.externalDetail .detailHeader h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
  body.cleanMap #businessSide.mobileOpen[data-mobile-sheet-stage="compact"] #detail.externalDetail .detailHeader :is(.externalSource,.micDetailTier){display:none!important}
 }

@@ -332,6 +332,11 @@
   dialog.querySelector('.travellerDialogHead button').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{if(dialog.open)return;reset();originSearch?.hide();endSearch?.hide();pickup.value=address.value='';startPlace=endPlace=manualResult=null;updateLink();});
   el('grabLocate').onclick=()=>{pickup.value='';onEdit(true);void calculate();};
+  // Keep the submit target under the pointer until click, even when focusout
+  // would otherwise remove the suggestions and resize the centered dialog.
+  go.addEventListener('mousedown',e=>{
+   if(e.button===0&&[pickup,address].some(input=>input===document.activeElement&&input.getAttribute('aria-expanded')==='true'))e.preventDefault();
+  });
   el('grabFareForm').onsubmit=e=>{e.preventDefault();void calculate();};
   region.onchange=()=>{if(address.value.trim())void calculate();else reset();};
   el('copyGrabAddress').onclick=async()=>{
