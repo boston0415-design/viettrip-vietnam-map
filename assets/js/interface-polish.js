@@ -1,64 +1,125 @@
-// Grab destination handoff; the fare preview uses the published local tariff, not a live Grab quote.
-(() => {
+// Grab Vietnam. Tariff checked 2027-01-01, VND incl. VAT. No live price or dispatch API.
+(()=>{
  'use strict';
- const source='https://www.grab.com/vn/blog/driver/thongtindichvu/';
- // Snapshot checked 2026-12-17 (published 2026-11-05). [2km minimum, each later km, each later minute].
- const tariffs={
-  hcmc:{name:'호치민',vi:'Hồ Chí Minh',match:/ho chi minh|sai gon|saigon|호치민/,car:[28473,9818,442],large:[33382,12764,540]},
-  hanoi:{name:'하노이',vi:'Hà Nội',match:/ha noi|hanoi|하노이/,car:[28473,9818,442],large:[33382,12764,540]},
-  danang:{name:'다낭',vi:'Đà Nẵng',match:/da nang|danang|다낭/,car:[27000,12175,442],large:[33382,14335,864]},
-  hoian:{name:'호이안',vi:'Hội An',match:/hoi an|quang nam|호이안/,car:[27000,12175,442],large:[33382,14335,864]},
-  nhatrang:{name:'나트랑',vi:'Khánh Hòa',match:/nha trang|khanh hoa|나트랑|cam ranh|깜란/,car:[27000,12960,550],large:[33382,15807,864]},
-  dalat:{name:'달랏',vi:'Đà Lạt',match:/da lat|dalat|lam dong|달랏|lien khuong/,car:[27000,11880,442],large:[33382,16495,864]},
-  phuquoc:{name:'푸꾸옥',vi:'Phú Quốc',match:/phu quoc|phuquoc|푸꾸옥/,car:[24545,11782,295],large:[29455,13745,589]},
-  cantho:{name:'껀터',vi:'Cần Thơ',match:/can tho|cantho|껀터|깐토/,car:[27000,11880,216],large:[33382,15316,216]},
-  hue:{name:'후에',vi:'Huế',match:/\bhue\b|후에/,car:[27000,12175,442],large:[33382,14335,864]},
-  vungtau:{name:'붕따우',vi:'Vũng Tàu',match:/vung tau|vungtau|ba ria|붕따우/,car:[27000,11880,442],large:[33382,15415,648]},
-  binhduong:{name:'빈즈엉',vi:'Bình Dương',match:/binh duong|빈즈엉/,car:[28473,9818,442],large:[33382,12764,540]},
-  haiphong:{name:'하이퐁',vi:'Hải Phòng',match:/hai phong|하이퐁/,car:[27000,10800,334],large:[33382,12371,648]},
-  quangninh:{name:'하롱',vi:'Quảng Ninh',match:/quang ninh|ha long|하롱/,car:[27000,10800,334],large:[33382,12371,648]}
+ const source='https://www.grab.com/vn/blog/bang-thong-tin-cac-dich-vu-tren-ung-dung-grab/';
+ const feeSource='https://www.grab.com/vn/blog/grab-cap-nhat-ve-phi-nen-tang/';
+ const types={car:'4인승',large:'6인승',bike:'바이크'};
+ // id, display area, Grab area, GrabCar 4/6, GrabBike. [first 2 km, additional km, additional minute].
+ const rates=[
+  ["hanoi","하노이","Hà Nội",[29000,10000,450],[34000,13000,550],[13500,4300,350]],
+  ["hcmc","호치민","TP. Hồ Chí Minh",[29000,10000,450],[34000,13000,550],[12500,4300,350]],
+  ["vungtau","붕따우","Bà Rịa – Vũng Tàu",[27500,12100,450],[34000,15700,660],[13500,4300,350]],
+  ["binhduong","빈즈엉","Bình Dương",[29000,10000,450],[34000,13000,550],[12500,4300,350]],
+  ["danang","다낭","Đà Nẵng",[27500,12400,450],[34000,14600,880],[12500,4300,350]],
+  ["hoian","호이안","Quảng Nam",[27500,12400,450],[34000,14600,880],[12500,4300,350]],
+  ["nhatrang","나트랑","Khánh Hòa",[27500,13200,560],[34000,16100,880],[12500,4300,350]],
+  ["ninhthuan","닌투언","Ninh Thuận",[30000,13400,350],[32000,15200,500],[12500,4300,350]],
+  ["gialai","잘라이","Gia Lai",[27500,11000,340],[34000,14600,330],[12500,4300,350]],
+  ["binhdinh","꾸이년","Bình Định",[27500,12400,450],[34000,14600,880],[12500,4300,350]],
+  ["dalat","달랏","Lâm Đồng",[27500,12100,450],[34000,16800,880],[13500,4300,350]],
+  ["binhthuan","판티엣","Bình Thuận",[27500,13200,560],[33500,16100,880],[13500,4300,350]],
+  ["daknong","닥농","Đắk Nông",[27500,11000,340],null,[12250,3950,290]],
+  ["tayninh","떠이닌","Tây Ninh",[30000,13400,350],[32000,15200,500],[12500,4300,350]],
+  ["longan","롱안","Long An",[29000,10000,450],[34000,13000,550],[12500,4300,350]],
+  ["angiang","안장","An Giang",[23000,11300,360],[34000,15600,220],null],
+  ["phuquoc","푸꾸옥","Phú Quốc",[25000,12000,300],[30000,14000,600],[13500,4300,350]],
+  ["rachgia","락자","Rạch Giá",[27500,12100,220],[34000,15600,220],[12500,4300,350]],
+  ["daklak","닥락","Đắk Lắk",[27500,11000,340],[34000,14600,330],[12500,4300,350]],
+  ["phuyen","푸옌","Phú Yên",[27500,12400,450],[34000,14600,880],null],
+  ["quangtri","꽝찌","Quảng Trị",[27500,13200,560],[34000,16100,880],[12250,3950,290]],
+  ["quangbinh","꽝빈","Quảng Bình",[27500,11000,340],[34000,15200,880],null],
+  ["bacninh","박닌","Bắc Ninh",[29000,10000,450],[34000,13000,550],[12500,4300,350]],
+  ["bacgiang","박장","Bắc Giang",[29000,10000,450],null,[12250,3950,290]],
+  ["vinhphuc","빈푹","Vĩnh Phúc",[29000,10000,450],[30000,10000,1000],[12500,4300,350]],
+  ["phutho","푸토","Phú Thọ",[29000,10000,450],null,[12250,3950,290]],
+  ["laocai","라오까이","Lào Cai",[27500,15278,815],[33000,18333,978],[13500,4300,350]],
+  ["cantho","껀터","Cần Thơ",[27500,12100,220],[34000,15600,220],[12500,4300,350]],
+  ["soctrang","속짱","Sóc Trăng",[27500,12100,220],null,[12500,4300,350]],
+  ["quangngai","꽝응아이","Quảng Ngãi",[27500,12400,450],[34000,14600,880],[12500,4300,350]],
+  ["kontum","꼰뚬","Kon Tum",[27500,11000,340],[34000,14600,330],[12250,3950,290]],
+  ["dongnai","동나이","Đồng Nai",[29000,10000,450],[34000,13000,550],[12500,4300,350]],
+  ["binhphuoc","빈프억","Bình Phước",[30000,13400,350],null,[12250,3950,290]],
+  ["ninhbinh","닌빈","Ninh Bình",[30000,13400,350],[32000,15200,500],[12250,3950,290]],
+  ["hanam","하남","Hà Nam",[30000,13400,350],[32000,15200,500],[12250,3950,290]],
+  ["namdinh","남딘","Nam Định",[30000,13400,350],[32000,15200,500],[12250,3950,290]],
+  ["tiengiang","띠엔장","Tiền Giang",[23000,11300,360],[26000,13000,470],[12500,4300,350]],
+  ["dongthap","동탑","Đồng Tháp",[23000,11300,360],null,[12500,4300,350]],
+  ["vinhlong","빈롱","Vĩnh Long",[27500,12100,220],null,[12500,4300,350]],
+  ["bentre","벤째","Bến Tre",[25000,12000,360],[32000,15200,500],null],
+  ["travinh","짜빈","Trà Vinh",[27500,12100,220],null,[12250,3950,290]],
+  ["haiphong","하이퐁","Hải Phòng",[27500,11000,340],[34000,12600,660],[12500,4300,350]],
+  ["haiduong","하이즈엉","Hải Dương",[27500,11000,340],null,[12500,4300,350]],
+  ["nghean","응에안","Nghệ An",[27500,11000,340],[34000,14600,330],[12500,4300,350]],
+  ["thanhhoa","타인호아","Thanh Hóa",[27000,12000,350],[30000,15000,470],[12500,4300,350]],
+  ["quangninh","하롱","Quảng Ninh",[27500,11000,340],[34000,12600,660],[12500,4300,350]],
+  ["hue","후에","Huế",[27500,12400,450],[34000,14600,880],[12500,4300,350]],
+  ["camau","까마우","Cà Mau",[27500,12100,220],null,[12500,4300,350]],
+  ["baclieu","박리에우","Bạc Liêu",[27500,12100,220],null,[12250,3950,290]],
+  ["hungyen","흥옌","Hưng Yên",[30000,13400,350],null,[12250,3950,290]],
+  ["thaibinh","타이빈","Thái Bình",[30000,13400,350],null,[12250,3950,290]],
+  ["langson","랑선","Lạng Sơn",[30000,13400,350],null,[12250,3950,290]],
+  ["hagiang","하장","Hà Giang",[27500,13500,815],null,[12250,3950,290]],
+  ["hatinh","하띤","Hà Tĩnh",[27500,11000,340],null,[12250,3950,290]],
+  ["hoabinh","호아빈","Hòa Bình",null,null,[12250,3950,290]],
+  ["thainguyen","타이응우옌","Thái Nguyên",null,null,[12250,3950,290]],
+  ["yenbai","옌바이","Yên Bái",null,null,[12250,3950,290]],
+  ["tuyenquang","뚜옌꽝","Tuyên Quang",null,null,[12250,3950,290]],
+  ["laichau","라이쩌우","Lai Châu",null,null,[12250,3950,290]],
+  ["caobang","까오방","Cao Bằng",null,null,[12250,3950,290]],
+  ["dienbien","디엔비엔","Điện Biên",null,null,[12250,3950,290]],
+  ["sonla","선라","Sơn La",null,null,[12250,3950,290]]
+ ];
+ const tariffs=Object.fromEntries(rates.map(([id,name,vi,car,large,bike])=>[id,{name,vi,car,large,bike}]));
+
+ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const more={
+  hcmc:'호찌민|호찌민시|호치민시|ho chi minh|sai gon|saigon|hcm|tphcm|tan son nhat|thu duc|사이공|떤선녓|탄손넛',hanoi:'noi bai|노이바이',
+  vungtau:'vung tau|ba ria|ho tram|호짬|붕타우',binhduong:'thu dau mot|빈증',hoian:'hoi an|tam ky|꽝남',
+  nhatrang:'nha trang|cam ranh|깜란|나짱',dalat:'da lat|lien khuong|달랏|달라트',phuquoc:'phu quoc|푸꿕',
+  binhthuan:'phan thiet|mui ne|무이네',quangninh:'ha long|halong|하롱베이',binhdinh:'quy nhon|퀴논',
+  laocai:'sa pa|sapa|사파',dongnai:'bien hoa|비엔호아',cantho:'껀토|깐토',quangbinh:'dong hoi|동허이',
+  ninhthuan:'phan rang|판랑',gialai:'pleiku',haiphong:'hai phong|하이퐁',nghean:'vinh city'
  };
- const normalize=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const aliases=rates.flatMap(([id,name,vi])=>[id,name,vi,...(more[id]||'').split('|')].filter(Boolean).map(s=>[id,norm(s)]));
  function cityOf(text){
-  const v=normalize(text);
-  // Post-merger addresses can name both a district/old province and the new city.
-  const korean=String(text||'').toLowerCase();
-  for(const id of ['vungtau','binhduong','hoian','phuquoc','nhatrang','dalat','cantho','haiphong','quangninh','hanoi','danang','hue','hcmc']){
-   if(tariffs[id].match.test(v)||tariffs[id].match.test(korean))return id;
+  if(!text)return '';
+  // Nguyễn Huệ is a common Saigon street and must not select the Huế tariff.
+  const v=' '+norm(text).replace(/\bnguyen hue\b/g,' ')+' ';
+  // Preserve the local fare district in a merged province, e.g. Vũng Tàu, Hồ Chí Minh.
+  let best='',index=Infinity;
+  for(const [id,token] of aliases){
+   const at=v.indexOf(' '+token+' ');
+   if(at>=0&&at<index){index=at;best=id;}
   }
-  return '';
+  return best;
  }
- function estimate(city,meters,millis){
-  if(!Number.isFinite(meters)||!Number.isFinite(millis)||meters<=0||millis<=0||!tariffs[city])return null;
-  const km=meters/1000,mins=millis/60000,extra=Math.max(0,km-2);
-  // Approximate the time over the first 2km by its share of the measured trip.
-  const time=mins*extra/km;
-  const calc=([base,perKm,perMin])=>{const amount=base+extra*perKm+time*perMin;return {low:Math.floor((amount+3000)/1000)*1000,high:Math.ceil((amount+9000)/1000)*1000};};
-  return {km,mins,car:calc(tariffs[city].car),large:calc(tariffs[city].large)};
+ function estimate(city,meters,millis,now=Date.now()){
+  if(!Object.hasOwn(tariffs,city)||![meters,millis].every(n=>Number.isFinite(n)&&n>0))return null;
+  const km=meters/1000,mins=millis/60000,extra=Math.max(0,km-2),time=mins*extra/km;
+  const pct=now>=Date.parse('2027-02-26T00:00:00+07:00');
+  const quote={km,mins,pct};
+  for(const key of Object.keys(types)){
+   const rate=tariffs[city][key];
+   if(!rate){quote[key]=null;continue;}
+   const amount=rate[0]+extra*rate[1]+time*rate[2];
+   const lo=pct?amount*.07:key==='bike'?(km<=2?1000:km<=6?2000:3000):(km<=3?3000:km<=4?4000:5000);
+   const hi=(!pct&&key!=='bike'&&km>4)?9000:lo;
+   quote[key]={low:Math.floor((amount+lo)/1000)*1000,high:Math.ceil((amount+hi)/1000)*1000};
+  }
+  return quote;
  }
- window.GrabFarePreview={estimate,cityOf};
- document.addEventListener('DOMContentLoaded',()=>{
-  const dialog=document.createElement('dialog');
-  dialog.className='travellerDialog';dialog.id='grabDestinationDialog';
-  dialog.setAttribute('aria-labelledby','grabDestinationTitle');
-  dialog.innerHTML=`<div class="travellerDialogHead"><div><h2 id="grabDestinationTitle">그랩 부르기</h2></div><button type="button" aria-label="그랩 안내 닫기">×</button></div>
-   <p id="grabCurrentSummary" class="grabHelp">출발지 · 현재 위치</p>
-   <div class="grabActions grabModeActions"><a id="openGrabApp" class="btn grabButton" href="grab://open?screenType=BOOKING">현재 위치에서 부르기 ↗</a><button type="button" id="grabEnterAddress" class="btn" aria-controls="grabAddressPanel" aria-expanded="false">주소 입력하기</button></div>
-   <section id="grabAddressPanel" hidden><div class="grabDestination"><strong id="grabPlaceName"></strong><form id="grabAddressForm"><label for="grabPlaceAddress">목적지 주소</label><input id="grabPlaceAddress" type="text" maxlength="500" aria-label="그랩 목적지 주소" placeholder="업소명 또는 목적지 주소" autocomplete="street-address" required><button type="submit" id="grabAddressGo" class="btn grabButton">그랩으로 이동 ↗</button></form><p id="grabPickupNote" class="grabHelp" hidden></p></div><button type="button" id="copyGrabAddress" class="btn grabCopyButton">주소 복사</button><p id="grabCopyStatus" role="status"></p></section>
-   <details id="grabFareOptions"><summary>예상 요금 확인 (선택)</summary><form id="grabFareForm"><div class="grabEstimateFields"><label for="grabPickup">다른 출발지 (선택)<input id="grabPickup" autocomplete="off" type="text" maxlength="250" placeholder="현재 위치 (기본)"></label><label for="grabFareRegion">출발 지역<select id="grabFareRegion"><option value="">자동 확인</option></select></label></div><button type="submit" id="grabEstimateBtn">예상 요금 확인</button></form><div id="grabFareResult" role="status" aria-live="polite" hidden></div></details>
-   <p class="grabHelp">Grab 앱에서 출발지·목적지와 실제 요금을 확인한 뒤 호출하세요.</p><details class="grabHelp"><summary>앱 열기 도움말</summary><p>앱이 열리지 않으면 Chrome·Safari에서 다시 시도해 주세요.</p><a href="https://www.grab.com/vn/download/" target="_blank" rel="noopener noreferrer">그랩 설치</a></details>`;
-  document.body.append(dialog);
-  const el=id=>document.getElementById(id),address=el('grabPlaceAddress'),pickup=el('grabPickup'),region=el('grabFareRegion'),result=el('grabFareResult'),estimateBtn=el('grabEstimateBtn');
-  for(const [id,t] of Object.entries(tariffs)){const option=document.createElement('option');option.value=id;option.textContent=t.name;region.append(option);}
-  let destination='',selected=null,pickupReference=null,currentPickup=null,currentMode=false,serial=0,controller=null,locationRevision=0;
-  const panel=el('grabAddressPanel'),fareOptions=el('grabFareOptions'),enter=el('grabEnterAddress');
-  function showAddress(focus=false){panel.hidden=false;enter.setAttribute('aria-expanded','true');enter.textContent='주소 입력하기';if(focus)address.focus();}
-  function setQuickView(expanded){panel.hidden=!expanded;enter.setAttribute('aria-expanded',String(expanded));enter.textContent='주소 입력하기';fareOptions.open=false;el('grabCurrentSummary').textContent='출발지 · 현재 위치';el('openGrabApp').textContent='현재 위치에서 부르기 ↗';}
-  enter.onclick=()=>showAddress(true);
-  fareOptions.addEventListener('toggle',()=>{if(fareOptions.open&&panel.hidden)showAddress(false)});
-  el('grabAddressForm').addEventListener('submit',event=>{event.preventDefault();const text=address.value.trim();if(!text){address.focus();return;}buildLink(selected||{name:text,address:text});location.assign(el('openGrabApp').href);});
-  function resetEstimate(){serial++;controller?.abort();controller=null;result.hidden=true;result.replaceChildren();estimateBtn.disabled=false;estimateBtn.textContent='예상 요금 확인';}
-  function message(text){result.hidden=false;result.textContent=text;}
+ function approximate(start,end){
+  const a=validPoint(start),b=validPoint(end);
+  if(!a||!b)return null;
+  const rad=Math.PI/180,h=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lng-b.lng)*rad/2)**2;
+  const direct=12742000*Math.asin(Math.sqrt(Math.min(h,1)));
+  if(!Number.isFinite(direct)||direct<30||direct>40000)return null;
+  const meters=direct*1.3;
+  return {meters,millis:meters/1000/25*3600000,direct};
+ }
+ function validTrip(trip){return [trip?.meters,trip?.millis].every(n=>Number.isFinite(n)&&n>0);}
+ const withTimeout=async(work,ms)=>{let id;try{return await Promise.race([work,new Promise((_,reject)=>{id=setTimeout(()=>reject(Error('TIMEOUT')),ms);})]);}finally{clearTimeout(id);}};
+ const cityFor=p=>cityOf(p?.address)||cityOf(p?.city)||cityOf(p?.area)||cityOf(p?.name);
   function validPoint(place){
    const lat=Number(place?.lat),lng=Number(place?.lng);
    return place?.lat!=null&&place?.lng!=null&&String(place.lat).trim()!==''&&String(place.lng).trim()!==''&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null;
@@ -72,7 +133,6 @@
    link.search=new URLSearchParams({pid:'organic_web',af_force_deeplink:'true',af_dp:'grab://open?'+params.toString().replace(/\+/g,'%20')}).toString();
    return link.href;
   }
-   function buildLink(place){destination=place?.address||place?.name||'';const anchor=el('openGrabApp');if(!destination&&!pickupReference&&!currentMode){anchor.removeAttribute('href');return;}anchor.href=bookingUrl(place);}
    function selectedDestination(){
     const external=window.PlaceSearch?.currentPlace?.();
     if(external&&(validPoint(external)||external.address||external.name))return external;
@@ -80,100 +140,187 @@
     return id&&typeof db==='function'?db().places.find(p=>p.id===id)||null:null;
    }
    function bookingUrlForSelection(){return bookingUrl(selectedDestination()||{});}
-   function syncQuickButton(){
-    const button=el('quickGrab');if(!button)return;
-    const place=selectedDestination(),label=place?'현재 위치에서 '+(place.name||place.address)+'까지 그랩':'현재 위치에서 그랩 부르기';
-    button.setAttribute('aria-label',label);button.title=label;
+
+ window.GrabFarePreview={estimate,cityOf,approximate};
+ document.addEventListener('DOMContentLoaded',()=>{
+  const dialog=document.createElement('dialog');
+  dialog.className='travellerDialog';dialog.id='grabDestinationDialog';
+  dialog.setAttribute('aria-labelledby','grabDestinationTitle');
+  dialog.innerHTML=`<header class="travellerDialogHead"><h2 id="grabDestinationTitle">그랩 예상 요금</h2><button type="button" aria-label="그랩 안내 닫기">×</button></header>
+   <div class="grabBody">
+    <form id="grabFareForm">
+     <div class="grabField"><label for="grabPickup">출발지</label><input id="grabPickup" placeholder="현재 위치 또는 주소 입력" aria-label="그랩 출발지" autocomplete="off" maxlength="300"><button id="grabLocate" type="button">내 위치</button></div>
+     <div class="grabField"><label for="grabPlaceAddress">목적지</label><input id="grabPlaceAddress" aria-label="그랩 목적지" placeholder="장소명 또는 주소 입력" autocomplete="off" maxlength="500" required><button type="button" id="copyGrabAddress" aria-label="목적지 주소 복사">복사</button></div>
+     <p class="grabHelp" id="grabPlaceName"></p><p class="grabHelp" id="grabPickupNote" hidden>공항 핀은 참고 위치입니다. 정확한 승차 구역은 앱에서 확인하세요.</p>
+     <p id="grabCopyStatus" role="status"></p>
+     <div class="grabControls"><select id="grabFareRegion" aria-label="출발 지역 요금표"><option value="">출발 지역 자동</option></select><button type="submit" id="grabEstimateBtn">거리·요금 계산</button></div>
+    </form>
+    <div id="grabFareResult" role="status" aria-live="polite"></div>
+    <div id="grabVehicles" role="group" aria-label="예상 요금을 볼 차량 유형" hidden></div>
+    <p id="grabQuote" aria-live="polite" hidden></p>
+    <p id="grabLimit" class="grabHelp"></p>
+    <details class="grabHelp"><summary>계산 기준 · 2027.01.01 확인</summary>
+    <p>처음 2km 기본료에 이후 거리·시간 요금과 플랫폼 수수료를 더한 뒤 천 동 단위로 범위를 표시합니다. 처음 2km의 시간은 거리 비율로 계산합니다. 2027년 2월 26일부터 플랫폼 수수료 7%를 적용합니다.</p>
+    <p>실시간 배차 요금과 다를 수 있습니다. 수요 할증, 공항·통행료와 할인은 제외합니다. 떤선녓·다낭·깜란·푸꾸옥 공항에서 승차하는 차량에는 공항 운영비 10,000₫이 추가될 수 있습니다.</p>
+    <a href="${source}" target="_blank" rel="noopener noreferrer">Grab 공식 요금표</a> · <a href="${feeSource}" target="_blank" rel="noopener noreferrer">플랫폼 수수료</a> · <a href="https://www.grab.com/vn/download/" target="_blank" rel="noopener noreferrer">앱 설치</a></details>
+   </div>
+   <footer><a id="openGrabApp" class="btn grabButton" href="#">Grab 앱에서 확인 ↗</a><p class="grabHelp">앱에서 출발지·차종을 선택하고 실제 요금을 확인하세요.</p></footer>`;
+  document.body.append(dialog);
+  const el=id=>document.getElementById(id),pickup=el('grabPickup'),address=el('grabPlaceAddress'),region=el('grabFareRegion'),result=el('grabFareResult'),go=el('grabEstimateBtn'),app=el('openGrabApp'),cars=el('grabVehicles'),price=el('grabQuote'),limit=el('grabLimit'),subtitle=el('grabPlaceName');
+  const favorites=['hcmc','hanoi','danang','hoian','nhatrang','dalat','phuquoc','vungtau'];
+  for(const id of [...favorites,...Object.keys(tariffs).filter(k=>!favorites.includes(k)).sort((a,b)=>tariffs[a].name.localeCompare(tariffs[b].name,'ko'))]){
+   const opt=document.createElement('option');opt.value=id;opt.textContent=tariffs[id].name;region.append(opt);
+  }
+  let startPlace=null,endPlace=null,serial=0,controller=null,last=null,type='car';
+  let originSearch,endSearch;
+  const current=token=>dialog.open&&serial===token;
+  function updateLink(){
+   const text=address.value.trim();
+   app.href=bookingUrl(endPlace||{address:text,name:text});
+   el('copyGrabAddress').disabled=!text;
+   subtitle.textContent=endPlace?.address&&endPlace.address!==text?endPlace.address:'';
+  }
+  function reset(){
+   serial++;controller?.abort();controller=null;last=null;
+   result.textContent='';price.hidden=cars.hidden=true;limit.textContent='';el('grabCopyStatus').textContent='';
+   go.disabled=false;go.textContent='거리·요금 계산';
+  }
+  function showVehicle(){
+   if(!last)return;
+   const {quote,cross}=last;
+   if(!quote[type])type=Object.keys(types).find(k=>quote[k]);
+   for(const btn of cars.children){
+    const k=btn.dataset.type;
+    btn.hidden=!quote[k];btn.setAttribute('aria-pressed',String(type===k));
    }
-   function launchFromCurrent(){window.location.assign(bookingUrlForSelection());}
-  function showDestination(place){
-   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;setQuickView(true);pickup.placeholder='현재 위치 (기본)';selected=place;pickupReference=null;el('grabPickupNote').hidden=true;
-   destination=place.address||place.name||'';
-   el('grabPlaceName').textContent=place.name||destination;address.value=destination;pickup.value='';
-   region.value=cityOf([place.address,place.area,place.city,place.name].filter(Boolean).join(' '));
-   buildLink(place);el('grabCopyStatus').textContent='';
-   if(!dialog.open)dialog.showModal();
-   // Keep the fare preview the user requested; calculate without a second tap
-   // when this browser already has location permission. Never launch a ride
-   // or prompt for location just to display the reservation menu.
-   const token=serial;
-   if(navigator.permissions?.query&&window.DeviceLocation&&window.DestinationLine?.measureTrip){
-    navigator.permissions.query({name:'geolocation'}).then(permission=>{
-     if(permission.state==='granted'&&dialog.open&&serial===token&&selected===place){fareOptions.open=true;void estimateFare();}
-    }).catch(()=>{});
-   }
+   const fare=quote[type];if(!fare)return;
+   const f=n=>n.toLocaleString('ko-KR');
+   price.textContent='약 '+f(fare.low)+(fare.high>fare.low?' ~ '+f(fare.high):'')+' ₫';
+   cars.hidden=price.hidden=false;
+   limit.textContent=(cross?'도시 간 이동은 별도 요금이 적용될 수 있습니다. ':'')+(type==='bike'?'바이크도 차량 경로 기준이며 실제 이동 경로는 다를 수 있습니다. ':'')+'공시 요금 기준 · 할증·공항비·통행료·할인 제외';
   }
-  function showPickup(place){
-   resetEstimate();locationRevision++;currentMode=false;currentPickup=null;setQuickView(true);pickup.placeholder='현재 위치';selected=null;pickupReference={...place,point:validPoint(place)};destination='';
-   el('grabPlaceName').textContent='공항 승차 위치 · '+place.name;
-   el('grabCurrentSummary').textContent='승차 위치 · Grab에서 확인';el('openGrabApp').textContent='그랩 열기 ↗';
-   address.value='';pickup.value=place.name||'공항 승차구역';
-   region.value=tariffs[place.city]?place.city:cityOf([place.address,place.area,place.name].join(' '));
-   const note=el('grabPickupNote');note.hidden=false;note.textContent='지도 핀은 승차구역 참고 위치입니다. 목적지를 입력해 예상 요금을 보거나 Grab 앱에서 정확한 승차지·목적지를 선택하세요.';
-   buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
+  for(const [key,label] of Object.entries(types)){
+   const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.dataset.type=key;btn.onclick=()=>{type=key;showVehicle();};cars.append(btn);
   }
-  function openFromCurrent(){
-   resetEstimate();locationRevision++;selected=null;pickupReference=null;currentMode=true;currentPickup=null;destination='';
-   setQuickView(false);el('grabPlaceName').textContent='';address.value='';pickup.value='';pickup.placeholder='현재 위치 (기본)';region.value='';el('grabPickupNote').hidden=true;
-   // Grab itself can obtain the pickup GPS. Do not wait for browser permission or a fix before opening the app.
-   buildLink({});el('grabCopyStatus').textContent='';if(!dialog.open)dialog.showModal();
+  function renderTrip(trip,city,assumed,cross){
+   const km=trip.meters/1000,mins=Math.max(1,Math.round(trip.millis/60000));
+   result.replaceChildren();
+   const top=document.createElement('strong'),detail=document.createElement('span');
+   top.textContent=(trip.direct?'추정 ':'')+(km<.1?Math.round(trip.meters)+'m':km.toFixed(1)+'km')+' · 약 '+mins+'분';
+   detail.textContent=(city?tariffs[city].name+(assumed?' 요율 가정':' 출발 요율')+' · ':'')+(trip.direct?'경로 조회 실패. 직선 '+(trip.direct/1000).toFixed(2)+'km × 1.3, 시속 25km 가정':'자동차 도로 경로 기준');
+   result.append(top,detail);
+   if(!city){limit.textContent='출발 지역을 선택하면 해당 지역 요금으로 계산합니다.';return;}
+   if(km>=100){limit.textContent='장거리 별도 요금은 Grab 앱에서 확인하세요.';return;}
+   last={quote:estimate(city,trip.meters,trip.millis),cross};showVehicle();
   }
-  window.GrabRide={openDestination:showDestination,openPickup:showPickup,openFromCurrent,launchFromCurrent,bookingUrl,bookingUrlForSelection,syncQuickButton};
-  function fmt(value){return value.toLocaleString('ko-KR');}
-  function showFare(city,quote){
-   result.replaceChildren();result.hidden=false;
-   const trip=document.createElement('p');trip.className='grabFareTrip';trip.textContent=tariffs[city].name+' · '+quote.km.toFixed(1)+'km · 약 '+Math.max(1,Math.round(quote.mins))+'분';result.append(trip);
-   for(const [label,price] of [['GrabCar 4인승',quote.car],['GrabCar 6인승',quote.large]]){
-    const row=document.createElement('div');row.className='grabFareRow';const span=document.createElement('span'),value=document.createElement('strong');span.textContent=label;value.textContent=fmt(price.low)+'~'+fmt(price.high)+'₫';row.append(span,value);result.append(row);
-   }
-   const note=document.createElement('p');note.className='grabFareNote';note.textContent='기본 운임·플랫폼 수수료 포함 참고치. 할증·공항·통행료 및 할인 제외. 2026.12.17 확인 · ';
-   const a=document.createElement('a');a.href=source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Grab 공식 요금표';note.append(a);result.append(note);
+
+  // A failed road lookup can still use two resolved coordinates. Never assign a city centre to an address.
+  async function geocode(value){
+   if(validPoint(value))return value;
+   if(!window.google?.maps||typeof value!=='string')return null;
+   const {Geocoder}=google.maps.Geocoder?google.maps:await google.maps.importLibrary('geocoding');
+   const {results}=await new Geocoder().geocode({address:value,componentRestrictions:{country:'VN'}});
+   if(results?.length!==1||results[0].partial_match)return null;
+   const loc=results[0].geometry?.location;
+   return validPoint(loc?.toJSON?.()||loc);
   }
-  dialog.querySelector('.travellerDialogHead button').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{locationRevision++;resetEstimate();});
-  el('copyGrabAddress').onclick=async()=>{
-   if(!destination)return;const ok=await copyTextToClipboard(destination);
-   el('grabCopyStatus').textContent=ok?'복사 완료 · 그랩에 붙여넣으세요.':'주소를 길게 눌러 복사하세요.';
-  };
-  address.addEventListener('input',()=>{resetEstimate();const text=address.value.trim();selected=null;el('grabPlaceName').textContent='';const city=cityOf(text);if(city&&!pickup.value.trim())region.value=city;buildLink({name:text,address:text});});
-  pickup.addEventListener('input',()=>{resetEstimate();if(pickupReference)pickupReference.point=null;currentPickup=null;locationRevision++;const city=cityOf(pickup.value);if(city)region.value=city;});
-  region.addEventListener('change',resetEstimate);
-  async function estimateFare(){
-   resetEstimate();
-   const endText=address.value.trim(),startText=pickup.value.trim();
-   if(!endText){showAddress(true);message('목적지 주소를 입력해 주세요.');return;}
-   if(Date.now()>=Date.parse('2026-12-31T17:00:00Z')){message('공시 요금표 갱신이 필요합니다. 현재 요금은 Grab 앱에서 확인하세요.');return;}
-   const request=serial;controller=new AbortController();
-   estimateBtn.disabled=true;estimateBtn.textContent='거리·요금 확인 중…';message(startText?'도로 거리를 확인하고 있습니다…':'현재 위치를 확인하고 있습니다…');
+  async function calculate(){
+   reset();originSearch?.hide();endSearch?.hide();
+   const startText=pickup.value.trim(),endText=address.value.trim(),token=serial;
+   if(!endText){result.textContent='목적지를 입력하거나 지도에서 장소를 선택하세요.';address.focus();return;}
+   controller=new AbortController();go.disabled=true;go.textContent='계산 중…';
    try{
-    let start=startText,end=selected?(validPoint(selected)||selected.address||selected.name):endText;
-    if(!startText){
-     const fix=currentPickup?{kind:'precise',fix:currentPickup}:await window.DeviceLocation?.acquire({signal:controller.signal});
-     if(request!==serial)return;
-     if(fix?.kind!=='precise'){message('현재 위치를 정확히 확인하지 못했습니다. 출발지 주소를 직접 입력해 주세요.');pickup.focus();return;}
-     start={lat:fix.fix.lat,lng:fix.fix.lng};
-    }else if(pickupReference?.point){start=pickupReference.point;}else if(!cityOf(startText)&&region.value){start=startText+', '+tariffs[region.value].vi+', Việt Nam';}
-    if(request!==serial)return;
-    if(!window.DestinationLine?.measureTrip)throw Error('ROUTE');
-    message('도로 거리와 소요 시간을 확인하고 있습니다…');
-    let timer;const trip=await Promise.race([window.DestinationLine.measureTrip(start,end),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('TIMEOUT')),18000);})]).finally(()=>clearTimeout(timer));
-    if(request!==serial||!dialog.open)return;
-    const originCity=cityOf(trip.originAddress)||cityOf(startText)||region.value;
-    const endCity=cityOf(trip.destinationAddress)||cityOf(endText);
-    if(!originCity){message('출발 지역을 선택한 뒤 다시 예상 요금을 확인해 주세요.');region.focus();return;}
-    if(endCity&&endCity!==originCity&&!( ['danang','hoian'].includes(endCity)&&['danang','hoian'].includes(originCity))){message('다른 도시로 이동하는 요금은 별도 요금제가 적용될 수 있습니다. Grab 앱에서 정확한 금액을 확인하세요.');return;}
-    region.value=originCity;
-    const quote=estimate(originCity,trip.meters,trip.millis);
-    if(!quote){message('거리 또는 시간을 확인하지 못했습니다. 주소를 확인하거나 Grab 앱에서 요금을 확인하세요.');return;}
-    showFare(originCity,quote);
-   }catch(error){if(request===serial&&dialog.open)message('도로 경로를 확인할 수 없습니다. 출발지·목적지 주소를 다시 확인하거나 Grab 앱에서 요금을 확인하세요.');}
-   finally{if(request===serial){controller=null;estimateBtn.disabled=false;estimateBtn.textContent='예상 요금 다시 확인';}}
+    const originHint=region.value||cityFor(startPlace)||cityOf(startText);
+    const endHint=cityFor(endPlace)||cityOf(endText);
+    const qualify=(value,id)=>!id||cityOf(value)?value:value+', '+tariffs[id].vi+', Việt Nam';
+    let start=validPoint(startPlace)||qualify(startText,originHint||endHint);
+    const end=validPoint(endPlace)||qualify(endText,endHint||originHint);
+    if(!startText&&!validPoint(startPlace)){
+     result.textContent='기기의 현재 위치를 확인하고 있습니다…';
+     start=validPoint(window.DeviceLocation?.currentFix?.());
+     if(!start){
+      const gps=await window.DeviceLocation?.acquire({signal:controller.signal});
+      if(!current(token))return;
+      start=gps?.kind==='precise'?validPoint(gps.fix):null;
+      if(!start){
+       result.textContent=(gps?.kind==='denied'?'위치 권한이 꺼져 있습니다.':'현재 위치를 확인할 수 없습니다.')+' 출발지 주소를 입력해 주세요.';return;
+      }
+     }
+    }
+    result.textContent='자동차 도로 경로를 확인하고 있습니다…';
+    let trip;
+    try{trip=await withTimeout(window.DestinationLine?.measureTrip?.(start,end),11000);}catch{}
+    if(!current(token))return;
+    if(!validTrip(trip)){
+     result.textContent='도로 경로를 찾지 못해 위치를 확인하고 있습니다…';
+     let pts;
+     try{pts=await withTimeout(Promise.all([geocode(start),geocode(end)]),5000);}catch{}
+     if(!current(token))return;
+     const endpoints=pts||[start,end];
+     if(pts&&(!validPoint(start)||!validPoint(end))&&pts.every(validPoint)){
+      try{trip=await withTimeout(window.DestinationLine?.measureTrip?.(...pts),7000);}catch{}
+      if(!current(token))return;
+     }
+     if(!validTrip(trip))trip=approximate(...endpoints);
+     if(!trip){result.textContent='도로 경로나 거리를 확인하지 못했습니다. 출발지와 목적지를 검색 결과에서 선택하거나 Grab 앱에서 확인하세요.';return;}
+    }
+    const origin=region.value||cityFor(startPlace)||cityOf(trip.originAddress)||originHint;
+    const target=cityOf(trip.destinationAddress)||endHint;
+    renderTrip(trip,origin||target,!origin,Boolean(origin&&target&&origin!==target));
+   }catch{if(current(token))result.textContent='계산하지 못했습니다. 주소를 확인한 뒤 다시 시도해 주세요.';}
+   finally{if(token===serial){controller=null;go.disabled=false;go.textContent='거리·요금 계산';}}
   }
-  el('grabFareForm').addEventListener('submit',event=>{event.preventDefault();void estimateFare();});
+  function onEdit(start){
+   reset();
+   if(start){startPlace=null;el('grabPickupNote').hidden=true;}
+   else{endPlace=null;updateLink();}
+  }
+  for(const [field,first] of [[pickup,true],[address,false]]){
+   const edit=()=>onEdit(first);
+   const search=window.RoutePlaceSearch?.bind(field,p=>{
+    edit();if(first)startPlace=p;else endPlace=p;
+    updateLink();
+    if(address.value.trim())void calculate();else address.focus();
+   },edit,calculate);
+   if(first)originSearch=search;else endSearch=search;
+   if(!search)field.addEventListener('input',edit);
+  }
+  function present(end=null,start=null){
+   reset();originSearch?.hide();endSearch?.hide();region.value='';startPlace=start;endPlace=end;type='car';
+   pickup.value=start?.name||start?.address||'';address.value=end?.name||end?.address||'';
+   el('grabPickupNote').hidden=!start;updateLink();dialog.querySelector('details').open=false;
+   if(!dialog.open)dialog.showModal();
+   dialog.querySelector('.grabBody').scrollTop=0;
+   if(!end){result.textContent='목적지를 선택하면 거리·시간·예상 요금을 계산합니다.';return;}
+   result.textContent='내 위치 사용을 허용하거나 출발지 주소를 입력하세요.';
+   if(window.DeviceLocation?.currentFix?.()){void calculate();return;}
+   const token=serial;
+   navigator.permissions?.query({name:'geolocation'}).then(p=>{
+    if(current(token)&&p.state==='granted')void calculate();
+   }).catch(()=>{});
+  }
+  function launchFromCurrent(){present(selectedDestination());}
+  function syncQuickButton(){
+   const btn=el('quickGrab');if(!btn)return;
+   const p=selectedDestination();btn.title=(p?(p.name||p.address)+'까지 ':'')+'그랩 예상 요금과 앱 연결';
+   btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-haspopup','dialog');
+  }
+  window.GrabRide={openDestination:p=>present(p),openPickup:p=>present(null,p),openFromCurrent:()=>present(),launchFromCurrent,bookingUrl,bookingUrlForSelection,syncQuickButton};
+  dialog.querySelector('.travellerDialogHead button').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{if(dialog.open)return;reset();originSearch?.hide();endSearch?.hide();pickup.value=address.value='';startPlace=endPlace=null;updateLink();});
+  el('grabLocate').onclick=()=>{pickup.value='';onEdit(true);void calculate();};
+  el('grabFareForm').onsubmit=e=>{e.preventDefault();void calculate();};
+  region.onchange=()=>{if(address.value.trim())void calculate();else reset();};
+  el('copyGrabAddress').onclick=async()=>{
+   const text=endPlace?.address||address.value.trim();if(!text)return;
+   const token=serial;let ok=false;
+   try{ok=await copyTextToClipboard(text);}catch{}
+   if(current(token))el('grabCopyStatus').textContent=ok?'목적지 주소를 복사했습니다.':'주소를 길게 눌러 복사하세요.';
+  };
   document.addEventListener('click',event=>{
-   const button=event.target.closest('[data-grab-place],[data-grab-address]');if(!button)return;
-   const place=button.hasAttribute('data-grab-place')?db().places.find(p=>p.id===button.dataset.grabPlace):{name:button.dataset.grabName,address:button.dataset.grabAddress,lat:button.dataset.grabLat,lng:button.dataset.grabLng};
-   if(place)showDestination(place);
+   const btn=event.target.closest?.('[data-grab-place],[data-grab-address]');if(!btn)return;
+   const place=btn.hasAttribute('data-grab-place')?db().places.find(p=>p.id===btn.dataset.grabPlace):{name:btn.dataset.grabName,address:btn.dataset.grabAddress,lat:btn.dataset.grabLat,lng:btn.dataset.grabLng};
+   if(place){event.preventDefault();present(place);}
   });
  });
 })();

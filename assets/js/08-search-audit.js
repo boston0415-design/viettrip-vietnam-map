@@ -133,10 +133,12 @@ function subItemsForNav(def){
     return cfg ? cfg.subs.map(s=>({label:s,kind:'business-sub',value:s})) : [];
   }
 
+  const registeredCategory=({'market-nav':'market','attraction-nav':'attraction',shopping:'shopping'})[def.id];
+  const registeredSubs=registeredCategory?['all',...CONFIG.categories[registeredCategory].subs].map(value=>({value,label:value==='all'?'전체':value,kind:'business-sub'})):[];
   if(def.kind==='area'){
-    return currentAreas()
+    return registeredSubs.concat(currentAreas()
       .filter(a=>normalizeAreaType(a)===def.type)
-      .map(a=>({label:a.name,kind:'area',value:a.name}));
+      .map(a=>({label:a.name,kind:'area',value:a.name})));
   }
 
   if(def.id==='pharmacy'){
@@ -145,9 +147,9 @@ function subItemsForNav(def){
   }
 
   if(def.kind==='point' || def.kind==='shopping'){
-    return currentPoints()
+    return registeredSubs.concat(currentPoints()
       .filter(p=>p.type===def.type)
-      .map(p=>({label:p.name,kind:'point',value:p.name,pointType:p.type}));
+      .map(p=>({label:p.name,kind:'point',value:p.name,pointType:p.type})));
   }
 
   if(def.kind==='golf'){
@@ -180,6 +182,7 @@ function renderHierarchyNav(){
       cancelPendingMapWork();
       resetIndependentBusinessFilters();
       const id=btn.dataset.navCat;
+      window.TravelQuick?.resetMode();
       state.navCategory=id;
       state.hospitalSpecialty='all';
       state.selectedNavItem=null;
@@ -320,7 +323,9 @@ function renderHierarchyNav(){
       cancelPendingMapWork();
       resetIndependentBusinessFilters();
       const sub=btn.dataset.businessSub;
-      state.selectedNavItem=sub==='all' ? '__all__' : sub;
+      const category=({'market-nav':'market','attraction-nav':'attraction',shopping:'shopping'})[def.id];
+      if(category)state.cat=category;
+      state.selectedNavItem=category?null:sub==='all'?'__all__':sub;
       state.sub=sub;
       renderHierarchyNav();
       focusBusinessCategory(state.cat,sub);
@@ -341,7 +346,7 @@ function renderHierarchyNav(){
   document.querySelectorAll('[data-nav-area]').forEach(btn=>{
     btn.addEventListener('click',()=>{
       cancelPendingMapWork();
-      const value=btn.dataset.navArea;
+      const value=btn.dataset.navArea;state.sub='all';
       state.selectedNavItem=value;
       renderHierarchyNav();
 
@@ -751,7 +756,7 @@ function openMobileBusinessList(){
 
 function syncMobileListCount(){
   const count=$('#mobileListCount');
-  if(count)count.textContent=String(items({forList:true}).length);
+  if(count){const rows=items({forList:true});count.textContent=String(rows.length+(window.TravelQuick?.extraRows(rows).length||0));}
 }
 
 function bindAreaNavigation(){

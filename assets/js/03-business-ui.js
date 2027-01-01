@@ -363,6 +363,7 @@ function buildItems({ratingFilter=state.ratingFilter,forList=false,reviewsByPlac
     .map(p=>({...p,...stats(p.id,p,reviewsByPlace.get(p.id)||[])}));
   if(!hiddenView){
   arr=arr.filter(matchesNavigationScope);
+  if(window.TravelQuick?.isFiltered())arr=arr.filter(window.TravelQuick.matches);
   if(state.cat!=='all')arr=arr.filter(p=>p.category===state.cat);
   if(state.cat==='golf')arr=arr.filter(p=>matchesGolfFilter(p,state));
   else if(state.sub!=='all')arr=arr.filter(p=>normalizedRestaurantSub(p.subcategory)===state.sub || p.subcategory===state.sub);
@@ -675,7 +676,7 @@ function renderListContents(){
   if(window.TravelQuick?.renderBusList?.()){lastVenueList=null;return;}
   const reviewsByPlace=groupReviewsByPlace();
   const arr=items({forList:true,reviewsByPlace});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;
-  const list=$('#list'),markup=arr.length
+  const list=$('#list'),markup=window.TravelQuick?.isEmpty()?'<div class="empty">하단에서 표시할 업종을 선택하세요.</div>':arr.length
     ? arr.map(p=>{
       const tags=restaurantTagsOf(p),compactTags=p.category==='restaurant'?tags.slice(0,2).map(t=>`<span class="restaurantTagBadge">${esc(t)}</span>`).join('')+(tags.length>2?`<span class="restaurantTagBadge">+${tags.length-2}</span>`:''):'';
       const category=catLabel(p.category),sub=p.subcategory&&p.subcategory!==category?(p.category==='restaurant'?normalizedRestaurantSub(p.subcategory):p.subcategory):'';
@@ -694,6 +695,10 @@ function renderListContents(){
   if(!lastVenueList||lastVenueList.markup!==markup||lastVenueList.first!==list.firstElementChild||list.childElementCount!==arr.length){
     list.innerHTML=markup;
     lastVenueList=arr.length?{markup,first:list.firstElementChild}:null;
+  }
+  if(window.TravelQuick?.has('michelin')||window.TravelQuick?.has('bus')){
+    lastVenueList=null;
+    window.TravelQuick.renderExtras(list,arr);
   }
   document.querySelectorAll('#list .venueListCard[data-id]').forEach(el=>{
     el.classList.toggle('active',state.selected!=null&&el.dataset.id===String(state.selected));

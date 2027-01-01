@@ -1,0 +1,26 @@
+/* Keep the original map control and handlers. A visible caption distinguishes
+   the blue location pin from the separate radius search. */
+body.cleanMap #mapQuickControls{width:46px;justify-items:center}
+body.cleanMap #mapQuickControls #locBtn.cleanLocation{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+ width:46px!important;min-width:46px!important;height:49px!important;min-height:49px!important;
+ gap:3px!important;padding:0!important;white-space:nowrap;touch-action:manipulation;
+ font:650 11px/1.12 system-ui,"Malgun Gothic",sans-serif!important;
+ color:var(--vm-route,#155db3)!important;
+}
+body.cleanMap #mapQuickControls #locBtn.cleanLocation::after{
+ order:-1;flex:none;margin:0!important;width:21px!important;height:21px!important;
+ background:currentColor!important;color:inherit!important;
+}
+body.cleanMap #mapQuickControls #locBtn.cleanLocation[data-fix="precise"]{
+ background:var(--vm-route,#155db3)!important;color:#fff!important;
+ border-color:var(--vm-route,#155db3)!important;
+}
+body.cleanMap #mapQuickControls #locBtn.cleanLocation:active{filter:brightness(.93)}
+body.cleanMap #mapLocationStatus{right:66px;max-height:calc(100% - 86px);overflow:auto;overscroll-behavior:contain}
+body.cleanMap #mapLocationStatus .locationStatusActions button{min-height:42px;touch-action:manipulation}
+body.cleanMap #mapLocationStatus [data-location-close]{width:40px;height:40px;min-height:40px;touch-action:manipulation}
+@media (max-width:900px){
+ body.cleanMap #mapQuickControls #locBtn.cleanLocation{order:-1}
+ body.cleanMap #mapLocationStatus{right:64px;width:min(285px,calc(100% - 74px))}
+}

@@ -287,7 +287,7 @@
     const pos=position(row)||position(row.position)||{};
     return {name:row.name,address:row.address,placeId:row.placeId,...pos};
   }
-  function select(row){if(!row)return;const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',detail:true,back:()=>{input().value=original;input().focus();changed();},clear:exitSelection,destination:()=>travelDestination(row)});return row.source==='member'?openMember(row.id):openGoogle(row);}
+  function select(row){if(!row)return;window.TravelQuick?.resetMode();const original=input().value.trim();window.MapSearchTrail?.show(row.name,{label:'검색 결과',detail:true,back:()=>{input().value=original;input().focus();changed();},clear:exitSelection,destination:()=>travelDestination(row)});return row.source==='member'?openMember(row.id):openGoogle(row);}
   // Explicit search submits can immediately open a unique result. Genuine
   // ambiguity still needs the user to choose the correct branch.
   function directMatch(candidates,q){

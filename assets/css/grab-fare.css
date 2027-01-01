@@ -1,0 +1,49 @@
+/* Estimate and handoff share one dialog. Keep title and app action visible while the body scrolls. */
+body.cleanMap #grabDestinationDialog[open]{
+ display:flex;flex-direction:column;width:min(464px,calc(100% - 20px));max-height:calc(100dvh - 24px);
+ margin:auto;padding:0!important;overflow:hidden;letter-spacing:-.02em;
+}
+body.cleanMap #grabDestinationDialog>.travellerDialogHead{flex:none;padding:10px 16px;border-bottom:1px solid #e3e9eb;margin:0!important}
+#grabDestinationDialog h2,#grabDestinationDialog #grabFareForm{margin:0}
+#grabDestinationDialog .grabBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 8px}
+#grabDestinationDialog .grabField,#grabDestinationDialog .grabControls{display:grid;grid-template-columns:44px minmax(0,1fr) 60px;gap:6px;align-items:center;margin:0 0 8px}
+#grabDestinationDialog .grabControls{grid-template-columns:1fr 1fr;margin:10px 0 0}
+body.cleanMap #grabDestinationDialog #grabFareForm :is(input,select,button){
+ margin:0;padding:6px 9px;min-height:44px!important;min-width:0;width:100%;font-size:14px!important;
+ box-sizing:border-box;border:1px solid #cbd9e0;border-radius:9px;background:#fff;color:#223546;
+}
+body.cleanMap #grabDestinationDialog #grabFareForm button{cursor:pointer;background:#eef6f2;color:#126648;border-color:#cde1d7;padding:4px}
+body.cleanMap #grabDestinationDialog #grabFareForm #grabEstimateBtn{background:#ecf2fe;color:#215698;border-color:#c6daf7}
+#grabDestinationDialog .grabField label{font-size:13px;white-space:nowrap;margin:0}
+#grabDestinationDialog button:disabled{opacity:.55;cursor:default}
+#grabDestinationDialog :is(#grabFareResult,.grabHelp):empty{display:none}
+#grabDestinationDialog .grabHelp{font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+#grabDestinationDialog #grabPlaceName{color:#52606f;margin:0 0 8px}
+#grabDestinationDialog #grabFareResult{padding:11px 13px;font-size:13px;line-height:1.55;color:#31475e;margin:12px 0 8px}
+#grabDestinationDialog #grabFareResult strong{display:block;font-size:18px;letter-spacing:-.02em;color:#173b35}
+#grabDestinationDialog #grabFareResult span{display:block;font-size:12px}
+#grabDestinationDialog #grabVehicles{display:flex;gap:6px}
+#grabDestinationDialog #grabVehicles button{flex:1 1 0;min-height:42px;padding:4px;border:1px solid #dde4eb;border-radius:9px;background:#fff;color:#445161;font-size:14px;cursor:pointer}
+#grabDestinationDialog #grabVehicles button[aria-pressed=true]{background:#e9f9f0;border-color:#67b497;color:#076344;font-weight:650}
+#grabDestinationDialog #grabQuote{margin:6px 0 0;color:#086243;font-size:23px;font-weight:700;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums}
+#grabDestinationDialog #grabLimit{text-align:center}
+#grabDestinationDialog details summary{cursor:pointer;color:#435770;padding:8px 0}
+#grabDestinationDialog details a{color:#205c91}
+#grabDestinationDialog footer{flex:none;padding:10px 16px max(10px,env(safe-area-inset-bottom));border-top:1px solid #e4eae8;text-align:center}
+body.cleanMap #grabDestinationDialog footer #openGrabApp{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:46px!important;margin:0;color:white!important;background:#087854!important;border:none!important;font-size:15px!important;text-decoration:none}
+#grabDestinationDialog .grabField .routeSuggestions:not([hidden]){position:static;grid-column:1/-1;grid-row:2;display:grid;max-height:min(210px,30dvh);overflow:auto;border:1px solid #d6e3e0;border-radius:10px;background:white}
+body.cleanMap #grabDestinationDialog #grabFareForm .routeSuggestions button{border:0;border-bottom:1px solid #e0e8ed;border-radius:0;background:#fff;text-align:left;overflow-wrap:anywhere;padding:7px 10px}
+body.cleanMap #grabDestinationDialog #grabFareForm .routeSuggestions button:is(:hover,[aria-selected=true]){background:#eff8f4}
+#grabDestinationDialog .routeSuggestions :is(strong,small){display:block;white-space:normal;color:#25394b}
+#grabDestinationDialog .routeSuggestions small{font-size:12px;color:#546678}
+#grabDestinationDialog .routeSuggestions>small{padding:9px}
+@media(max-width:560px){
+ body.cleanMap #grabDestinationDialog #grabFareForm :is(input,select){font-size:16px!important}
+ #grabDestinationDialog .grabBody{padding:12px 11px 6px}
+ #grabDestinationDialog .grabField{grid-template-columns:38px minmax(0,1fr) 57px}
+ #grabDestinationDialog .grabField input::placeholder{font-size:13px}
+}
+@media(max-height:480px){
+ #grabDestinationDialog footer .grabHelp{display:none}
+ body.cleanMap #grabDestinationDialog>.travellerDialogHead,#grabDestinationDialog footer{padding-block:5px}
+}
