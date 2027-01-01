@@ -195,8 +195,10 @@
     const side=byId('businessSide'),mobile=window.innerWidth<=900;
     const h=side?.classList.contains('mobileOpen')?Math.round(side.getBoundingClientRect().height):0;
     const w=document.querySelector('.content')?.classList.contains('desktopListCollapsed')?0:Math.round(side.getBoundingClientRect().width);
-    const mapRect=state.map.getDiv().getBoundingClientRect(),top=mobile?104:88;
-    const pad={top,bottom:mobile?Math.max(25,Math.min(h+25,mapRect.height-top-85)):45,left:mobile?24:Math.max(30,w+20),right:30};
+    const mapRect=state.map.getDiv().getBoundingClientRect();
+    // fitBounds pads the pin tip. Keep the flag above it clear of the status bar.
+    const top=mobile?Math.max(98,Math.ceil(bar.getBoundingClientRect().bottom-mapRect.top)+44):88;
+    const pad={top,bottom:mobile?Math.max(25,Math.min(h+25,mapRect.height-top-85)):45,left:mobile?24:Math.max(30,w+20),right:mobile?62:30};
     cancelPendingMapWork();
     if(rows.length===1)google.maps.event?.addListenerOnce(state.map,'idle',()=>{if(mode==='golf'&&!state.selected&&state.map.getZoom()>14)state.map.setZoom(14);});
     state.map.fitBounds(bounds,pad);
