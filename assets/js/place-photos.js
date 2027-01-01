@@ -136,6 +136,12 @@ async function loadGooglePlacePhotos(entry){
   const current=()=>activeGooglePhotoPanel===entry;
   const empty=message=>{if(current()){entry.contactDone=true;window.BusinessContacts?.refresh(entry.place,entry.contactRaw);entry.status.textContent=message;entry.body.replaceChildren(entry.status);entry.maps.hidden=false;}};
   try{
+    // A deep link can show the address before Maps is ready. Reuse the pending
+    // loader and only request photos if this is still the visible business.
+    if(!state.map&&typeof loadGoogle==='function'){
+      await loadGoogle();
+      if(!current()||state.selected!==entry.place.id)return;
+    }
     const Places=window.google?.maps?.places?.PlacesService;
     if(!Places||!state.map)throw Error('UNAVAILABLE');
     const service=new Places(state.map),savedId=googlePhotoSavedId(entry.key);

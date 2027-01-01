@@ -17,7 +17,7 @@
   const copy=document.createElement('span');copy.className='mobileSheetGripLabel';copy.textContent=text;button.append(bar,copy);
   button.setAttribute('aria-label',kind+' '+names[stage]+' · '+text);
   button.setAttribute('aria-expanded',String(stage!=='compact'));
-  if(panel.id==='businessSide'){
+  if(panel.id==='businessSide'&&enabled()){
    const focus=byId('detailMapFocusBtn');
    if(focus){focus.textContent=stage==='compact'?'상세 보기':'지도 크게';focus.setAttribute('aria-label',stage==='compact'?'업소 상세 펼치기':'업소 상세 접고 지도 크게 보기');}
   }
@@ -252,13 +252,24 @@
   return document.body.classList.contains('chatExpanded')?chat?.dataset.mobileSheetStage==='compact':side?.classList.contains('mobileOpen')&&side.dataset.mobileSheetStage==='compact';
  }
  function fit(){
-  for(const [panel,record] of handles){record.cancel();if(!enabled()){delete panel.dataset.mobileSheetStage;delete panel.dataset.mobileSheetKind;}}
+  for(const [panel,record] of handles){
+   record.cancel();
+   if(!enabled()){
+    if(panel.id==='businessSide'&&panel.dataset.mobileSheetKind==='detail'){
+     const focus=byId('detailMapFocusBtn');
+     if(focus){focus.textContent='지도 크게';focus.setAttribute('aria-label','선택한 업소 지도에서 크게 보기');}
+    }
+    delete panel.dataset.mobileSheetStage;delete panel.dataset.mobileSheetKind;
+   }
+  }
   const v=window.visualViewport;
   document.documentElement.style.setProperty('--mobile-keyboard-inset',Math.max(0,innerHeight-((v?.height||innerHeight)+(v?.offsetTop||0)))+'px');
   if(enabled()){
    const side=byId('businessSide');if(side?.classList.contains('mobileOpen')&&!side.dataset.mobileSheetStage){
     const detail=byId('detail'),isDetail=detail?.classList.contains('show');
-    syncBusiness(isDetail?'detail':'list',isDetail?detail.querySelector('h2')?.textContent:'');
+    const selected=typeof state!=='undefined'&&state.selected;
+    syncBusiness(isDetail?'detail':'list',isDetail?selected||detail.querySelector('h2')?.textContent:'');
+    if(isDetail&&selected&&window.BusinessShare?.isSharedSelection?.({id:selected}))businessStage('full');
    }
    if(document.body.classList.contains('chatExpanded')&&!byId('chatDock')?.dataset.mobileSheetStage)openChat();
   }
