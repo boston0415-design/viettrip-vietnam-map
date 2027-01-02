@@ -18,7 +18,15 @@ async function check(mobile){
     db=()=>contactFixture;
     Object.assign(state,{cat:'spa',sub:'발마사지',query:'keep',ratingFilter:'4'});
     const savedCriteria=JSON.stringify([state.cat,state.sub,state.query,state.ratingFilter]);
-    assert.equal(VERIFIED_BUSINESS_CONTACTS.length,42,'retain prior inquiries and add 74 Banh Mi official order inquiry');
+    assert.equal(VERIFIED_BUSINESS_CONTACTS.length,44,'retain prior inquiries and add verified Sapa Grand and Quyen Cat channels');
+    {
+      const entry=VERIFIED_BUSINESS_CONTACTS.find(p=>p.id==="074bfdf7-5b0a-58b8-aec9-6c271fd7c461");
+      assert.deepEqual(JSON.parse(JSON.stringify(entry)),{"id":"074bfdf7-5b0a-58b8-aec9-6c271fd7c461","name":"사파 그랜드 골프장 · Sapa Grand Golf Course","category":"golf","address":"Bát Xát, Lào Cai","mode":"inquiry","sourceUrl":"https://www.sapagrandgolfcourse.com/lien-he","note":"Bát Xát, Lào Cai의 Sapa Grand Golf Course 공식 Booking 핫라인입니다. 방문 날짜·희망 티타임·인원·장비 대여 여부를 알리고 요금·취소 조건·확정 답변을 확인하세요. 문의만으로 예약이 확정되지는 않습니다.","channels":[{"kind":"phone","url":"tel:+84866824824","display":"+84 866 824 824"}],"verifiedOn":"2027-01-02"});
+    }
+    {
+      const entry=VERIFIED_BUSINESS_CONTACTS.find(p=>p.id==="1297e63d-c7c8-424b-9790-23325830a8ae");
+      assert.deepEqual(JSON.parse(JSON.stringify(entry)),{"id":"1297e63d-c7c8-424b-9790-23325830a8ae","name":"꾸엔깓 스파 1호점 (Quyên Cát Spa)","category":"spa","address":"209 Thống Nhất Mới, Vũng Tàu, Việt Nam","mode":"inquiry","sourceUrl":"https://quyencat.com/language/ko/lien-he-4/","note":"Quyên Cát 브랜드 공통 문의 채널입니다. 반드시 붕따우 1호점 · 209 Thống Nhất Mới와 성함·희망 날짜/시간·서비스·인원을 알려주세요. 전화는 해당 지점 번호이며 다른 Ba Cu·Phan Thiết 지점과 혼동하지 마세요. 문의만으로 예약이 확정되지는 않습니다.","channels":[{"kind":"zalo","url":"https://zalo.me/791740368815891368"},{"kind":"kakao","url":"https://open.kakao.com/o/sEfLAi6f"},{"kind":"messenger","url":"https://m.me/duongsinhquyencatvungtau"},{"kind":"whatsapp","url":"https://wa.me/84822799111"},{"kind":"phone","url":"tel:+84828499111","display":"+84 828 499 111"}],"verifiedOn":"2027-01-02"});
+    }
     const banhmi74=VERIFIED_BUSINESS_CONTACTS.find(p=>p.id==='9d2807f0-6dc9-43ea-b76b-1061e61e3769');
     assert.equal(banhmi74.name,'74 - Bánh Mì, Cafe & Tea');
     assert.equal(banhmi74.category,'restaurant');

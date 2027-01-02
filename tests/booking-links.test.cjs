@@ -14,7 +14,15 @@ run(`
   db=()=>fixture;
   Object.assign(state,{cat:'restaurant',sub:'한식',ratingFilter:'4',query:'preserve',markers:[{id:'unchanged'}]});
   const saved=JSON.stringify([state.cat,state.sub,state.ratingFilter,state.query,state.markers]);
-  assert.equal(VERIFIED_BUSINESS_BOOKINGS.length,33);
+  assert.equal(VERIFIED_BUSINESS_BOOKINGS.length,35);
+  {
+    const entry=VERIFIED_BUSINESS_BOOKINGS.find(p=>p.id==="7d229543-26da-5787-ad27-4b824b5738b0");
+    assert.deepEqual(JSON.parse(JSON.stringify(entry)),{"id":"7d229543-26da-5787-ad27-4b824b5738b0","name":"안푸 로터스 골프센터 · Lotus Golf Center","category":"golf","address":"9 Liên Phường, Bình Trưng, TP. Hồ Chí Minh","url":"https://www.lotusgolfcenter.com/dat-lich","sourceUrl":"https://www.lotusgolfcenter.com/dat-lich","note":"9 Liên Phường의 Lotus Golf Center 공식 예약 신청 화면입니다. 골프·레슨·식당 중 원하는 서비스와 날짜·시간·인원·연락처를 확인하세요. 현장 결제 안내이며 신청만으로 예약이 확정되지는 않습니다. 센터의 확인 전화를 확인하세요.","verifiedOn":"2027-01-02"});
+  }
+  {
+    const entry=VERIFIED_BUSINESS_BOOKINGS.find(p=>p.id==="f8adac08-c69a-4d57-87be-6cf2a14a3e84");
+    assert.deepEqual(JSON.parse(JSON.stringify(entry)),{"id":"f8adac08-c69a-4d57-87be-6cf2a14a3e84","name":"로즈마리 마사지 (Rosemary Spa)","category":"spa","address":"418 Lê Hồng Phong, Vũng Tàu, Việt Nam","url":"https://rosemaryspavungtau.com/dat-lich-hen/","sourceUrl":"https://rosemaryspavungtau.com/","note":"418 Lê Hồng Phong의 Rosemary Spa 공식 예약 신청 양식입니다. 이름·전화·방문일·인원·서비스를 입력하고 원하는 시간을 업소와 확인하세요. 신청만으로 예약이 확정되지는 않으며 업소의 확정 답변을 확인하세요.","verifiedOn":"2027-01-02"});
+  }
   const yuugatei=VERIFIED_BUSINESS_BOOKINGS.find(p=>p.id==='f7a48b65-d56c-475c-8a32-2b67fc2bec44');
   assert.equal(yuugatei.name,'Yuugatei Mutsumian');
   assert.equal(yuugatei.category,'restaurant');
@@ -213,4 +221,4 @@ assert.deepEqual([...trust.querySelectorAll('dt')].map(n=>n.textContent),['이�
 assert.equal(trust.querySelector('a').href,'https://viettrip-vietnam-map.pages.dev/');
 dom.window.close();
 }
-console.log('PASS desktop/mobile verified reservations for 33 businesses and 7 points, including Yuugatei HCM 1 and branch-specific Quan Bui Original and Garden 1, Gangnam BBQ and Tan Hai Van, Phong Cua 2 and Haidilao Crescent Mall, Luxury Anna Spa, Dam Sen Water Park, Quynh Nhu 137, Com Nieu Sai Gon, El Gaucho Hai Ba Trung, OM Nuong Trung Son, FUME, Quan Ut Ut; Ngon phone inquiry migration, three official hotel booking screens, Sushi Hokkaido Sachi and Yazawa Saigon, Lousiane, MZ Club and Skylight table forms, Saigon station booking and corrected route destination; identity changes, unsafe/unverified inputs, detail, directions, passive hover, install trust copy and unchanged filters');
+console.log('PASS desktop/mobile verified reservations for 35 businesses and 7 points, including Lotus Golf Center, Rosemary Spa, Yuugatei HCM 1 and branch-specific Quan Bui Original and Garden 1, Gangnam BBQ and Tan Hai Van, Phong Cua 2 and Haidilao Crescent Mall, Luxury Anna Spa, Dam Sen Water Park, Quynh Nhu 137, Com Nieu Sai Gon, El Gaucho Hai Ba Trung, OM Nuong Trung Son, FUME, Quan Ut Ut; Ngon phone inquiry migration, three official hotel booking screens, Sushi Hokkaido Sachi and Yazawa Saigon, Lousiane, MZ Club and Skylight table forms, Saigon station booking and corrected route destination; identity changes, unsafe/unverified inputs, detail, directions, passive hover, install trust copy and unchanged filters');

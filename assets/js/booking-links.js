@@ -2,6 +2,26 @@
 // Never infer a reservation URL from a place name or accept arbitrary member URLs.
 // A changed business identity/address suspends its link until checked again.
 const VERIFIED_BUSINESS_BOOKINGS=Object.freeze([
+{
+  "id": "7d229543-26da-5787-ad27-4b824b5738b0",
+  "name": "안푸 로터스 골프센터 · Lotus Golf Center",
+  "category": "golf",
+  "address": "9 Liên Phường, Bình Trưng, TP. Hồ Chí Minh",
+  "url": "https://www.lotusgolfcenter.com/dat-lich",
+  "sourceUrl": "https://www.lotusgolfcenter.com/dat-lich",
+  "note": "9 Liên Phường의 Lotus Golf Center 공식 예약 신청 화면입니다. 골프·레슨·식당 중 원하는 서비스와 날짜·시간·인원·연락처를 확인하세요. 현장 결제 안내이며 신청만으로 예약이 확정되지는 않습니다. 센터의 확인 전화를 확인하세요.",
+  "verifiedOn": "2027-01-02"
+},
+{
+  "id": "f8adac08-c69a-4d57-87be-6cf2a14a3e84",
+  "name": "로즈마리 마사지 (Rosemary Spa)",
+  "category": "spa",
+  "address": "418 Lê Hồng Phong, Vũng Tàu, Việt Nam",
+  "url": "https://rosemaryspavungtau.com/dat-lich-hen/",
+  "sourceUrl": "https://rosemaryspavungtau.com/",
+  "note": "418 Lê Hồng Phong의 Rosemary Spa 공식 예약 신청 양식입니다. 이름·전화·방문일·인원·서비스를 입력하고 원하는 시간을 업소와 확인하세요. 신청만으로 예약이 확정되지는 않으며 업소의 확정 답변을 확인하세요.",
+  "verifiedOn": "2027-01-02"
+},
   {
     "id": "f7a48b65-d56c-475c-8a32-2b67fc2bec44",
     "name": "Yuugatei Mutsumian",
@@ -335,6 +355,56 @@ const VERIFIED_BUSINESS_BOOKINGS=Object.freeze([
 ]);
 // Booking/contact channels are copied from the operator site, never inferred from a phone/name.
 const VERIFIED_BUSINESS_CONTACTS=Object.freeze([
+{
+  "id": "1297e63d-c7c8-424b-9790-23325830a8ae",
+  "name": "꾸엔깓 스파 1호점 (Quyên Cát Spa)",
+  "category": "spa",
+  "address": "209 Thống Nhất Mới, Vũng Tàu, Việt Nam",
+  "mode": "inquiry",
+  "sourceUrl": "https://quyencat.com/language/ko/lien-he-4/",
+  "note": "Quyên Cát 브랜드 공통 문의 채널입니다. 반드시 붕따우 1호점 · 209 Thống Nhất Mới와 성함·희망 날짜/시간·서비스·인원을 알려주세요. 전화는 해당 지점 번호이며 다른 Ba Cu·Phan Thiết 지점과 혼동하지 마세요. 문의만으로 예약이 확정되지는 않습니다.",
+  "channels": [
+    {
+      "kind": "zalo",
+      "url": "https://zalo.me/791740368815891368"
+    },
+    {
+      "kind": "kakao",
+      "url": "https://open.kakao.com/o/sEfLAi6f"
+    },
+    {
+      "kind": "messenger",
+      "url": "https://m.me/duongsinhquyencatvungtau"
+    },
+    {
+      "kind": "whatsapp",
+      "url": "https://wa.me/84822799111"
+    },
+    {
+      "kind": "phone",
+      "url": "tel:+84828499111",
+      "display": "+84 828 499 111"
+    }
+  ],
+  "verifiedOn": "2027-01-02"
+},
+{
+  "id": "074bfdf7-5b0a-58b8-aec9-6c271fd7c461",
+  "name": "사파 그랜드 골프장 · Sapa Grand Golf Course",
+  "category": "golf",
+  "address": "Bát Xát, Lào Cai",
+  "mode": "inquiry",
+  "sourceUrl": "https://www.sapagrandgolfcourse.com/lien-he",
+  "note": "Bát Xát, Lào Cai의 Sapa Grand Golf Course 공식 Booking 핫라인입니다. 방문 날짜·희망 티타임·인원·장비 대여 여부를 알리고 요금·취소 조건·확정 답변을 확인하세요. 문의만으로 예약이 확정되지는 않습니다.",
+  "channels": [
+    {
+      "kind": "phone",
+      "url": "tel:+84866824824",
+      "display": "+84 866 824 824"
+    }
+  ],
+  "verifiedOn": "2027-01-02"
+},
   {
     "id": "9d2807f0-6dc9-43ea-b76b-1061e61e3769",
     "name": "74 - Bánh Mì, Cafe & Tea",

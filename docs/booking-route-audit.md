@@ -1,5 +1,24 @@
 # 예약 경로 점검 기록
 
+## 2027-01-02
+
+기준 main: `bf2705b034fd2959dee8de2cc19d2f94853a3916`. 현재 공개 업체 257곳과 기존 예약·문의 연결 75곳의 id/name/category/address를 대조했다. 연결 지점 불일치는 없었으나 신규 등록·미조사 84곳(골프 80·스파 4)이 발견됐다. 최신 골프 3곳과 붕따우 스파 4곳을 우선 조사하고 기존 예정 미연결 3곳·직접 예약 2곳도 점검했다. 남은 신규 77곳은 [미조사 대기 목록](booking-route-queue.md)에 id·상태·조사 예정일을 기록했다. 미조사를 실패/확인 완료로 간주하지 않으며 다음 실행은 이 목록을 이어서 처리한다.
+
+| 업체 | 결과 / 다음 확인 |
+| --- | --- |
+| 안푸 로터스 골프센터 · Lotus Golf Center / `7d229543-26da-5787-ad27-4b824b5738b0` | [공식 예약 신청](https://www.lotusgolfcenter.com/dat-lich)의 9 Liên Phường·골프/레슨/식당 선택·날짜·인원·이름/전화·요청 전송을 대조했다. 검색 열람이 간헐 실패했으나 일반 HTTP 공개 HTML에도 같은 주소·연락처·신청 입력이 있다. ‘예약하기’ 추가, 확인 전화 후 확정·현장 결제 안내를 남겼다. 제출·티타임 재고·결제는 시험하지 않았다. 2027-01-16 재확인. |
+| 사파 그랜드 골프장 · Sapa Grand Golf Course / `074bfdf7-5b0a-58b8-aec9-6c271fd7c461` | [공식 연락 안내](https://www.sapagrandgolfcourse.com/lien-he)의 Bát Xát, Lào Cai·Hotline Booking +84 866 824 824를 확인했다. 해당 전화만 ‘예약 문의’ 추가. 추정 Zalo나 제3자 골프 예약은 제외하고 티타임·인원·요금/취소 조건을 확인하도록 안내했다. 2027-02-02 재확인. |
+| 꾸엔깓 스파 1호점 · Quyên Cát Spa / `1297e63d-c7c8-424b-9790-23325830a8ae` | [운영자 한국어 연락/예약 안내](https://quyencat.com/language/ko/lien-he-4/)의 209 Thống Nhất Mới·0828 499 111·성함/지점/희망 시간 메시지 안내를 대조했다. 운영자가 실제 연결한 Zalo·카카오톡·Messenger·WhatsApp 및 해당 지점 전화를 ‘예약 문의’로 추가했다. 목적지는 공개 HTML에서도 대조했으며 브랜드 공통 채널에 1호점 주소·서비스·인원을 명시하도록 안내한다. 다른 Ba Cu/Phan Thiết 지점 전화는 추가하지 않았다. 도착 계정의 대화·실제 접수는 미검증. 2027-01-16 재확인. |
+| 로즈마리 마사지 · Rosemary Spa / `f8adac08-c69a-4d57-87be-6cf2a14a3e84` | [운영자 홈페이지](https://rosemaryspavungtau.com/)의 Hộ kinh doanh Rosemary Spa·418 Lê Hồng Phong와 사이트가 직접 연결한 [예약 양식](https://rosemaryspavungtau.com/dat-lich-hen/)의 같은 지점·이름/전화/날짜/인원/서비스 선택을 확인했다. ‘예약하기’ 추가, 희망 시간과 확정 답변을 별도 확인하도록 안내한다. 홈페이지 검색 열람 실패 시 일반 HTTP로 공식 예약 목적지를 대조했다. 신청·연락·결제는 하지 않았다. 2027-01-16 재확인. |
+| BRG Legend Hill / `066387cc-5692-53bb-b285-9f969d2e3843` | [운영자 사이트 후보](https://legendhillcountryclub.vn/1/159/Gioi-thieu)의 검색 보존 본문에 Sóc Sơn·예약 이메일/전화가 있으나 직접 열람 실패. 현재 지점 안내와 등록 Phù Linh의 행정 표기를 추가 대조할 필요가 있어 예약 연결 보류. 기존 일반 골프 연락 안내는 변경하지 않았으며 새 주소 충돌·이전으로 단정하지 않았다. 2027-01-09 재확인. |
+| POM SPA / `0b7008a7-4baa-46b8-866e-d8b9523b8375`, Spa 88 / `9f9e6021-3627-4f29-800b-900c9c6cbaa9` | POM은 103 Cô Giang 제3자 목록의 [사이트 후보](https://pomspa.vn/) 열람 실패. Spa 88 [사이트 후보](https://spa88vungtau.info/)는 159 Thống Nhất·예약 버튼이 있으나 운영자 지정 관계를 교차 검증하지 못했다. 대행/제3자 예약과 일반 목록 번호를 공식 경로로 추가하지 않고 두 곳 미확인 보류, 2027-01-09 재확인. |
+| 반쎄오 46A, 맛찬들 7군 (49 Cao Triều Phát), 괭이부리마을 (48 Cao Triều Phát) | 반쎄오 [Facebook 후보](https://www.facebook.com/banhxeo46adinhcongtrang/)·맛찬들 [7군 Facebook 후보](https://www.facebook.com/matchandeulQ7/)는 공개 열람 실패/접근 제한. [맛찬들 사이트](https://matchandeul.vn/)는 4 Trường Sơn 지점이므로 연결하지 않았다. 괭이부리마을은 지역 업소록 외 직접 예약 안내 미확인. 세 곳 기존 보류 유지, 2027-01-16 재확인. |
+| Kim spa (F11 Đường 3A), XLIII Coffee (178A Pasteur) | [Kim 공식 사이트](https://kimmassagequan7.com/)의 같은 주소·Book us 및 [XLIII 공식 예약 화면](https://xliiicoffee.com/en/location/xliii-coffee-hcmc/)의 같은 주소·이름/전화/날짜/시간/인원/지점 선택이 유지된다. 기존 경로·확인일 유지, 2027-02-02 재확인. 제출·외부 접수·확정은 시험하지 않았다. |
+
+반영 후 직접 예약 35곳·문의 44곳(합계 79곳), 기존 교통 예약 7곳. 기존 예약·일반 골프 연락 안내·지도·회원 등록/후기·혜택·업체 데이터는 보존했다. 새로 확정된 중요한 주소 불일치·끊어진 링크는 없다. 회원·후기 개인정보나 비밀키를 조회하지 않았으며 메시지·통화·예약·결제·이메일 발송은 하지 않았다.
+
+검증: 신규 4곳의 id/name/category/address·공식 목적지·확인일·확정 아님 안내를 회귀 검사에 추가했다. `booking-inquiries.test.cjs`·`booking-links.test.cjs`의 모바일/데스크톱 분기·단일 채널 바로 연결·다중 채널 문의창·안전한 URL·지점 변경 차단·복사·뒤로가기/닫기·필터 보존 및 Pages 빌드·diff·예약 JS 구문 검사를 통과했다. 실제 브라우저/기기·외부 접수 성공이나 전체 CI 통과로 확대해 보고하지 않는다.
+
 ## 2027-01-01
 
 기준 main: `37a8f6ffdc8d0eecc649c536cdcb0747577c8158`. 공개 업체 173곳과 기존 예약·문의 연결 75곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 예정 미연결 2곳과 기존 경로 2곳을 점검했으며 다른 업체는 기록된 다음 확인일을 유지했다.
