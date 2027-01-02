@@ -49,6 +49,10 @@ for(const kind of ['touch','pointer']){
    assert(drag(header,100,400).defaultPrevented,'grip resizes '+p.id);
    assert.equal(p.style.getPropertyValue(prop),'400px');
    const previous=p.style.getPropertyValue(prop);
+   const button=body.querySelector('button');let clicks=0;button.addEventListener('click',()=>clicks++);
+   begin(button);end(button);button.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));
+   assert.equal(clicks,1,'a fresh control tap immediately after a drag is preserved');
+   button.click();assert.equal(clicks,2,'keyboard activation remains independent');
    for(const control of body.querySelectorAll('input,textarea,button,a,img')){
      assert.equal(drag(control,100,300).defaultPrevented,false,'controls do not resize');
      assert.equal(p.style.getPropertyValue(prop),previous);
@@ -57,9 +61,6 @@ for(const kind of ['touch','pointer']){
    assert.equal(drag(scroll.firstChild,100,580).defaultPrevented,false);
    assert.equal(drag(description,180,499).defaultPrevented,false);
    assert.equal(p.style.getPropertyValue(prop),previous);
-   await new Promise(r=>setTimeout(r,510));
-   const button=body.querySelector('button');let clicks=0;button.addEventListener('click',()=>clicks++);
-   begin(button);end(button);button.click();assert.equal(clicks,1,'tap preserved');
    description.innerHTML='<span>새로 그린 본문</span>';
    assert.equal(drag(description.firstChild,100,550).defaultPrevented,false,'rerendered body scrolls');
    assert.equal(p.style.getPropertyValue(prop),previous);
