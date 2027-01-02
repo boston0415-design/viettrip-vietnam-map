@@ -56,7 +56,8 @@
       const g=gesture;if(!g||!point||g.axis==='x')return;
       const dx=point.clientX-g.x,total=g.y-point.clientY;
       if(!g.active){
-        if(Math.max(Math.abs(dx),Math.abs(total))<8)return;
+        const slop=g.kind==='touch'&&g.target.closest(controls+',.card')?12:8;
+        if(Math.max(Math.abs(dx),Math.abs(total))<slop)return;
         if(Math.abs(dx)>Math.abs(total)||!event.cancelable){g.axis='x';return;}
         g.active=true;g.axis='y';
         if(options.separateResizeAndScroll){
@@ -143,6 +144,8 @@
       return true;
     }
     function begin(event,point,kind){
+      // A new press, including on a control, is independent of the last drag.
+      suppressUntil=0;
       if(gesture || !point || event.defaultPrevented)return;
       if(options.enabled?.()===false)return;
       const target=event.target.closest?.('*');
@@ -173,7 +176,7 @@
       options.size(g.h+dy);
     }
     panel.addEventListener('click',event=>{
-      if(Date.now()<suppressUntil){event.preventDefault();event.stopImmediatePropagation()}
+      if(event.detail!==0&&Date.now()<suppressUntil){event.preventDefault();event.stopImmediatePropagation();suppressUntil=0}
     },true);
     panel.addEventListener('dragstart',event=>{if(gesture && !gesture.scrolling)event.preventDefault()});
     panel.addEventListener('pointerdown',event=>{

@@ -113,7 +113,12 @@ function render(){
    // The guide is already the reservation-check target for unverified venues.
    if(!actions.querySelector('[data-booking-mode="guide"]'))actions.append(link);
    card.append(badges,name,photoStrip(p),meta,address,actions);
-   card.addEventListener('click',event=>{if(!event.target.closest('a,button,input,select,textarea,summary')&&!document.getSelection()?.toString())showOnMap(p);});
+   card.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.target.closest('a,button,input,select,textarea,summary'))return;
+    const selection=document.getSelection();
+    if(selection?.rangeCount&&!selection.isCollapsed&&selection.getRangeAt(0).intersectsNode(card))return;
+    showOnMap(p);
+   });
    cards.append(card);
    }
    group.append(cards);citySection.append(group);
@@ -143,7 +148,8 @@ async function open(id='all',{preserve=false}={}){
 async function showOnMap(p){
  dialog.close();
  const pending=typeof sharedBootstrapPromise!=='undefined'?sharedBootstrapPromise:null;
- if(pending)await Promise.resolve(pending).catch(()=>{});
+ // Independent guide entries can display immediately while membership data loads.
+ if(p.memberId&&pending&&typeof db==='function'&&!db().places?.some(x=>x.id===p.memberId))await Promise.resolve(pending).catch(()=>{});
  if(p.memberId&&typeof db==='function'&&db().places?.some(x=>x.id===p.memberId)){if(!state.map)await Promise.resolve(loadGoogle()).catch(()=>{});await window.PlaceSearch.openMember(p.memberId);return;}
  // The directory already identifies the venue: never fill/focus the search input,
  // never require the same venue to be selected again.

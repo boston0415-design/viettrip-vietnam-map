@@ -177,7 +177,7 @@
       clearQuery();state.searchCandidate=p;
       if(position(p)){
         state.searchMarker=new google.maps.Marker({map:state.map,position:position(p),title:p.name,zIndex:9998});
-        state.searchMarker.addListener('click',()=>{if(external===entry){renderDetail();setDetailExpanded(true)}});
+        state.searchMarker.addListener('click',()=>revealOnPin(entry));
       }
       renderDetail();
       if(position(p)){await focusLocationAtZoom(position(p),17);if(external===entry)positionSelectedPlaceInView();}
@@ -201,6 +201,12 @@
       return raw.place_id&&loc&&actual.length>=3&&sameName&&(!cityPattern||cityPattern.test(address))&&streetParts.some(part=>(' '+address+' ').includes(' '+part+' '));
     });
     return matches.length===1?matches[0]:null;
+  }
+  function revealOnPin(entry){
+    if(external!==entry)return;
+    if(entry.mapOnly){entry.mapOnly=false;entry.version++;}
+    renderDetail();setDetailExpanded(true);
+    if(byId('businessSide')?.dataset.mobileSheetStage==='compact')window.MobileSheets?.businessStage?.('middle');
   }
   async function openMichelin(official,back){
     window.MapSearchTrail?.exit();window.MapUX?.dismissSearch();dismiss();session=null;input().blur();
@@ -230,7 +236,7 @@
       const registered=findRegisteredMatchForSearch(entry.place);
       if(registered){window.MichelinDirectory?.rememberMember(registered,official);await openMember(registered.id);return;}
       state.searchMarker=new google.maps.Marker({map:state.map,position:loc,title:place.name,zIndex:10000,icon:businessMarkerIcon('restaurant','베트남',true),label:selectedBusinessLabel(place),optimized:false});
-      state.searchMarker.addListener('click',()=>{if(external===entry){entry.mapOnly=false;entry.version++;renderDetail();setDetailExpanded(true);}});
+      state.searchMarker.addListener('click',()=>revealOnPin(entry));
       cancelPendingMapWork();state.map.setCenter(loc);if((state.map.getZoom?.()||0)<17)state.map.setZoom?.(17);
       renderDetail();positionSelectedPlaceInView();
       // Additional details are optional. A verified map pin remains even if they fail.
@@ -244,7 +250,7 @@
       entry.loading=false;entry.error=!position(entry.place);entry.version++;
       if(!entry.error&&state.map&&!state.searchMarker&&!window.TravelQuick?.isSpecial()){
         state.searchMarker=new google.maps.Marker({map:state.map,position:position(entry.place),title:place.name,zIndex:10000,icon:businessMarkerIcon('restaurant','베트남',true),label:selectedBusinessLabel(place),optimized:false});
-        state.searchMarker.addListener('click',()=>{if(external===entry){entry.mapOnly=false;entry.version++;renderDetail();setDetailExpanded(true);}});
+        state.searchMarker.addListener('click',()=>revealOnPin(entry));
       }
       renderDetail();
     }
@@ -252,8 +258,10 @@
   function renderMichelin(entry){
     const panel=byId('detail');
     if(entry.mapOnly)return true;
+    if(entry.rendered>=0&&window.MobileSheets?.deferUpdate?.(panel,renderDetail))return true;
     if(window.DetailSheetResize?.isInteracting()){window.DetailSheetResize.deferRefresh();return true;}
     if(entry.rendered===entry.version&&panel.classList.contains('show')){syncDetailPanelLayout();return true;}
+    const readingTop=entry.rendered>=0?panel.querySelector('.detailScroll')?.scrollTop||0:0;
     entry.rendered=entry.version;
     const p=entry.place,raw=entry.raw||{},maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+p.address)+(p.placeId?'&query_place_id='+encodeURIComponent(p.placeId):'');
     const status=entry.loading?'지도 위치 확인 중…':entry.error?'정확한 위치를 확인하지 못했습니다. 공식 주소 또는 Google 지도에서 확인해 주세요.':'';
@@ -277,7 +285,10 @@
     byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
     byId('detailMapFocusBtn').onclick=()=>{if(window.MobileSheets?.toggleBusinessDetail())return;if(!confirmed)return;entry.mapOnly=true;window.PlaceTrip?.close();panel.classList.remove('show');byId('businessSide')?.removeAttribute('data-detail');document.querySelector('.mapwrap')?.classList.remove('detailOpen');window.ListLayout?.setCollapsed(true);state.map?.setCenter(position(p));};
     if(byId('retryMichelin'))byId('retryMichelin').onclick=()=>openMichelin(entry.michelin,entry.back);
-    syncDetailPanelLayout();return true;
+    syncDetailPanelLayout();
+    const reading=panel.querySelector('.detailScroll');
+    if(reading&&readingTop)reading.scrollTop=readingTop;
+    return true;
   }
   function clearQuery(){dismiss();session=null;if(input()){input().value='';input().blur();syncClear();}}
    function exitSelection(){clearQuery();closeDetailPanel();clearSearchMarker();resetScope();renderCityControls();renderAll();renderHierarchyNav();if(state.map&&typeof fitSelectedCityView==='function')fitSelectedCityView(state.city);}
@@ -346,8 +357,10 @@
     const entry=external;if(!entry)return false;
     if(entry.michelin)return renderMichelin(entry);
     const panel=byId('detail');
+    if(entry.rendered>=0&&window.MobileSheets?.deferUpdate?.(panel,renderDetail))return true;
     if(window.DetailSheetResize?.isInteracting()){window.DetailSheetResize.deferRefresh();return true;}
     if(entry.rendered===entry.version && panel.classList.contains('externalDetail')){syncDetailPanelLayout();return true;}
+    const readingTop=entry.rendered>=0?panel.querySelector('.detailScroll')?.scrollTop||0:0;
     entry.rendered=entry.version;
     const p=entry.place,raw=entry.raw||{},maps=googlePhotoMapsUrl(p,p.placeId);
     const phone=raw.formatted_phone_number||raw.international_phone_number,dial=String(raw.international_phone_number||phone||'').replace(/[^+0-9]/g,''),website=googlePhotoSafeUrl(raw.website);
@@ -370,7 +383,10 @@
     byId('detailCloseBtn').onclick=()=>window.MapUX?window.MapUX.closeDetail():exitSelection();byId('detailExpandBtn').onclick=()=>setDetailExpanded(!detailExpanded);
     if(byId('registerSearchPlace'))byId('registerSearchPlace').onclick=openSearchResultRegistration;
     if(byId('retryPlaceDetails'))byId('retryPlaceDetails').onclick=()=>{const retry={...p};clearExternal();openGoogle(retry)};
-    syncDetailPanelLayout();return true;
+    syncDetailPanelLayout();
+    const reading=panel.querySelector('.detailScroll');
+    if(reading&&readingTop)reading.scrollTop=readingTop;
+    return true;
   }
   function init(){
     const field=input();if(!field || field.dataset.placeSearchBound)return;field.dataset.placeSearchBound='true';

@@ -117,7 +117,14 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'spa','massage shortcut filters spa venues');
    assert(await page.locator('#businessSide').isVisible(),'massage opens the list directly');
    await page.locator('#quickMassage').click();await page.locator('#quickHotel').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'stay');
-   await page.locator('#browseShowList').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'all','main list clears the previous quick category');
+   const pressControl=async id=>width<=900?page.locator(id).tap():page.locator(id).click();
+   await pressControl('#browseShowList');
+   assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'stay','reopening the list preserves the hotel filter');
+   assert.equal(await page.locator('#quickHotel').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#list article').count(),0,'a cafe is not a hotel');
+   await pressControl('#browseClear');
+   assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'all','the visible reset control restores all categories');
+   assert(await page.locator('#browseClear').isHidden());
    assert.equal(await page.locator('#list article').count(),24,'main list restores all city businesses');
    assert.equal(await page.locator('#mapBottomNav>button').first().getAttribute('id'),'browseShowList');
    // Native wheel scrolls only the list, even at its compact height.

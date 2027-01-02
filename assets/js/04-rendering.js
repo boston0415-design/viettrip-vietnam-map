@@ -49,8 +49,10 @@ function renderBusinessMarkers(){
     businessMarkerCache.clear();businessMarkerMap=state.map;
   }
   const hideBusinessMarkers=()=>{for(const pin of state.markers)pin.setMap(null);state.markers=[];};
-  clearPremiumEffects();window.TravelQuick?.clearPins();
-  if(!state.map||document.body.classList.contains('routeNavigating')){hideBusinessMarkers();return;}
+  clearPremiumEffects();
+  const hidden=!state.map||document.body.classList.contains('routeNavigating');
+  window.TravelQuick?.clearPins(!hidden);
+  if(hidden){hideBusinessMarkers();return;}
   if(window.TravelQuick?.renderSpecial()){hideBusinessMarkers();window.DestinationLine?.syncRoutePins?.();return;}
   const visible=items(),points=[...(window.BusinessShare?.includeSelectedPlace(visible)||visible)];
   const places=db().places,focused=mapFocusOnlyId&&places.find(p=>p.id===mapFocusOnlyId);
@@ -542,7 +544,7 @@ function syncDetailPanelLayout(){
   // Insert after the native scroll wrapper is prepared. The compact sheet hides its body.
   const shownPlace=state.selected ? db().places.find(p=>p.id===state.selected) : window.PlaceSearch?.currentPlace?.();
   window.PlaceTrip?.show(panel,shownPlace);
-  if(panel.parentElement?.id==='businessSide')window.MobileSheets?.syncBusiness('detail',state.selected||window.PlaceSearch?.currentPlace?.()?.placeId||panel.querySelector('h2')?.textContent||'');
+  if(panel.parentElement?.id==='businessSide')window.MobileSheets?.syncBusiness('detail',window.MobileSheets.detailIdentity?.(panel,state.selected,shownPlace)||state.selected||shownPlace?.placeId||panel.querySelector('h2')?.textContent||'');
 }
 
 function setDetailExpanded(expanded){
@@ -589,6 +591,7 @@ function renderDetailContents(){
   window.DestinationLine?.sync();
   if(!state.selected && window.PlaceSearch?.renderDetail())return;
   const p=db().places.find(x=>x.id===state.selected);const d=$('#detail');
+  if(p && detailPlaceId===p.id && window.MobileSheets?.deferUpdate?.(d,renderDetail))return;
   if(p && detailPlaceId===p.id && window.DetailSheetResize?.isInteracting()){
     window.DetailSheetResize.deferRefresh();return;
   }

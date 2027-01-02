@@ -51,3 +51,29 @@ test('mobile panels snap while content remains naturally tappable and scrollable
  m.syncNearby('expanded');assert.equal(nearby.dataset.mobileSheetStage,'middle');m.nearbyStage('full');assert.equal(nearby.dataset.mobileSheetStage,'full');m.collapseActive();assert.equal(nearby.dataset.mobileSheetStage,'compact');
  dom.window.close();
 });
+
+test('one physical contact holds the same list and detail targets until click, then one latest update', async()=>{
+ const dom=new JSDOM('<body><main class="content"><aside id="businessSide" class="mobileOpen"><section id="list"><button class="quickExtraRow">name</button></section><section id="detail" class="show"><h2>Place</h2><div class="detailSummary">정보 <button>예약</button></div></section></aside></main>',{runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window,d=w.document;w.matchMedia=()=>({matches:true});w.eval(src);d.dispatchEvent(new w.Event('DOMContentLoaded'));
+ const m=w.MobileSheets,p=d.querySelector('#businessSide'),place={michelinId:'hcmc-a'};
+ const key=()=>m.detailIdentity(d.querySelector('#detail'),null,place);
+ try{
+  m.syncBusiness('detail',key());d.querySelector('.detailSummary button').click();
+  assert.equal(p.dataset.mobileSheetStage,'compact');
+  d.querySelector('.detailSummary').click();assert.equal(p.dataset.mobileSheetStage,'middle');
+  place.placeId='google-late';m.syncBusiness('detail',key());assert.equal(p.dataset.mobileSheetStage,'middle');
+  for(const name of ['list','detail']){
+   const root=d.getElementById(name),button=root.querySelector('button'),events=[];
+   const fire=(type,y)=>{const e=new w.Event(type,{bubbles:true,cancelable:true}),t={identifier:1,clientX:140,clientY:y};Object.assign(e,{touches:type==='touchend'?[]:[t],changedTouches:[t]});button.dispatchEvent(e);return e};
+   button.onclick=()=>events.push('tap');
+   fire('touchstart',320);
+   assert(m.deferUpdate(root,()=>events.push('stale')));
+   assert(m.deferUpdate(root,()=>{root.replaceChildren();events.push('latest')}));
+   assert.equal(fire('touchmove',311).defaultPrevented,false);
+   fire('touchend',311);assert(button.isConnected);
+   button.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));
+   await new Promise(r=>setTimeout(r,15));
+   assert.deepEqual(events,['tap','latest']);assert(!button.isConnected);
+  }
+ }finally{dom.window.close()}
+});

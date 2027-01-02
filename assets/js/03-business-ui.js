@@ -755,6 +755,7 @@ function openVenueListCard(event){
   else{closeMobileBusinessList();selectPlace(id,true);}
 }
 function renderListContents(syncPanels=true){
+  if(window.MobileSheets?.deferUpdate?.($('#list'),renderList))return;
   if(window.TravelQuick?.renderBusList?.()){lastVenueList=null;return;}
   const reviewsByPlace=groupReviewsByPlace();
   const arr=items({forList:true,reviewsByPlace});$('#count').textContent=state.sharedDbLoading && !arr.length?'업체 불러오는 중…':`${arr.length}개 업체`;

@@ -2,8 +2,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=requ
 const fixture=JSON.parse(fs.readFileSync('assets/data/michelin-vietnam-2026.json','utf8'));
 const css=[...fs.readFileSync('index.html','utf8').matchAll(/href="\.\/(assets\/css\/[^"?]+)\?[^"]+/g)].map(m=>fs.readFileSync(m[1],'utf8')).join('\n');
 (async()=>{const browser=await chromium.launch({headless:true});try{
- for(const width of [320,390,1280]){
-  const page=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+ for(const width of [320,390,768,1280]){
+  const page=await browser.newPage({viewport:{width,height:844},isMobile:width<=900,hasTouch:width<=900});
   await page.route('**/*',r=>r.request().url()==='https://fixture.test/'?r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body class="cleanMap"><div id="mapQuickFilters"></div></body>'}):r.abort());
   await page.goto('https://fixture.test/');
   await page.addStyleTag({content:css});
@@ -27,7 +27,39 @@ const css=[...fs.readFileSync('index.html','utf8').matchAll(/href="\.\/(assets\/
   assert.equal(await page.locator('.micCard').count(),fixture.restaurants.filter(p=>p.tier==='star').length);
   assert.equal(await c.evaluate(n=>n.scrollTop),0);
   assert(await page.locator('.micCard .bookingButton').first().isVisible());
-  await page.locator('.micClose').click();assert(!await page.locator('#michelinDirectory').isVisible());await page.close();
+  const activate=async locator=>width<=900?locator.tap():locator.click();
+  await activate(page.locator('.micClose'));assert(!await page.locator('#michelinDirectory').isVisible());
+  await page.evaluate(()=>window.MichelinDirectory.open());
+  // Check every real card, after scrolling the target to the middle of the
+  // visible content. No external navigation, reservation or copy is submitted.
+  const scan=await page.evaluate(()=>{
+   const c=document.querySelector('.micContent'),errors=[];
+   let count=0;
+   const r=c.getBoundingClientRect(),header=document.querySelector('.micHeader');
+   const mid=(r.bottom+header.getBoundingClientRect().bottom)/2;
+   for(const [i,card] of [...c.querySelectorAll('.micCard')].entries()){
+    for(const node of card.querySelectorAll('button,a,.micMeta,.micAddress')){
+     c.scrollTop+=node.getBoundingClientRect().top+node.getBoundingClientRect().height/2-mid;
+     const b=node.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,hit=document.elementFromPoint(x,y);
+     count++;
+     if(!node.contains(hit)||b.width<=0||b.height<=0)errors.push([i,node.className,hit?.className,x,y]);
+    }
+   }
+   return {count,errors:errors.slice(0,8)};
+  });
+  assert.deepEqual(scan.errors,[],'blocked targets at '+width+': '+JSON.stringify(scan.errors));
+  assert(scan.count>=fixture.restaurants.length*5);
+  await page.evaluate(()=>{
+   window.taps=[];
+   window.PlaceSearch={openMichelin:async p=>window.taps.push(p.id),openMember:async id=>window.taps.push(id)};
+   const selection=getSelection();selection.selectAllChildren(document.querySelector('#michelinTitle'));
+   document.querySelectorAll('.micCard .micAddress')[94].scrollIntoView({block:'center'});
+  });
+  await page.waitForTimeout(240);
+  await activate(page.locator('.micCard .micAddress').nth(94));
+  assert.equal(await page.evaluate(()=>window.taps.length),1,'a prior selection elsewhere cannot swallow a middle card tap');
+  console.log('PASS Michelin '+width+'px, '+scan.count+' control centers, 189 venues, middle card activated exactly once');
+  await page.close();
  }
- console.log('PASS compact Michelin filter typography, directional list scrolling, fixed close, filter reveal, booking and result reset at 320/390/1280');
+ console.log('PASS compact Michelin filter typography, directional list scrolling, fixed close, filter reveal, booking and result reset at 320/390/768/1280');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

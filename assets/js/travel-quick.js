@@ -110,7 +110,36 @@
  }
  nav.insertBefore(row,byId('mapMenuButton'));window.GrabRide?.syncQuickButton?.();
  function signal(){paintFilters();document.dispatchEvent(new Event('travel-quick-change'));}
- function clearPins(){for(const pin of pins)pin.setMap(null);pins=[];for(const overlay of routeOverlays)overlay.setMap(null);routeOverlays=[];}
+ function clearPins(keepForRender=false){
+  if(!keepForRender||!mode||mode==='empty'){
+   for(const pin of pins)pin.setMap(null);
+   pins=[];
+  }
+  for(const overlay of routeOverlays)overlay.setMap(null);routeOverlays=[];
+ }
+ // Google drops a pending click if its marker disappears between down and up.
+ // Reconcile current pins as we already do for registered business markers.
+ function syncQuickPins(rows,busOnly=false){
+  const maps=window.google.maps,old=new Map(pins.map(pin=>[pin._quickKey,pin]));
+  pins=[];
+  for(const {mic,p} of rows){
+   const key=JSON.stringify([busOnly,mic,p.id,p.name,+p.lat,+p.lng]);
+   let pin=old.get(key);old.delete(key);
+   if(!pin){
+    pin=new maps.Marker({map:state.map,position:{lat:+p.lat,lng:+p.lng},title:p.name,zIndex:180,optimized:false,
+     icon:{path:maps.SymbolPath.CIRCLE,scale:mic||busOnly?11:10,fillColor:mic?'#b32145':'#356eaa',fillOpacity:1,strokeColor:'#fff',strokeWeight:2},
+     label:{text:mic?'✦':'B',color:'#fff',fontSize:mic?'15px':'12px',fontWeight:'700'}});
+    pin._quickKey=key;
+    pin.addListener('click',()=>{
+     if(busOnly){openBusList();focusBus(pin._quickPlace,{scroll:true});}
+     else if(mic)window.MichelinDirectory.showOnMap(pin._quickPlace);
+     else openBusPlace(pin._quickPlace);
+    });
+   }else if(pin.getMap?.()!==state.map)pin.setMap(state.map);
+   pin._quickPlace=p;pins.push(pin);
+  }
+  for(const pin of old.values())pin.setMap(null);
+ }
  function resetMode({replacing=false}={}){
   enabled=null;cancelAnimationFrame(fitFrame);state.golfRegion='';busView='list';expandedStopRoute='';
   cancelAnimationFrame(routeFitFrame);routeFitFrame=0;document.querySelector('.content')?.removeAttribute('data-bus-view');
@@ -426,10 +455,7 @@
    if(window.google?.maps?.Marker&&state.map){
     const maps=window.google.maps;
     if(has('bus')&&activeBusRoute)drawBusRoutes(new maps.LatLngBounds());
-    for(const {mic,p} of extras){
-     const pin=new maps.Marker({map:state.map,position:{lat:+p.lat,lng:+p.lng},title:p.name,zIndex:180,optimized:false,icon:{path:maps.SymbolPath.CIRCLE,scale:mic?11:10,fillColor:mic?'#b32145':'#356eaa',fillOpacity:1,strokeColor:'#fff',strokeWeight:2},label:{text:mic?'✦':'B',color:'#fff',fontSize:mic?'15px':'12px',fontWeight:'700'}});
-     pin.addListener('click',()=>mic?window.MichelinDirectory.showOnMap(p):openBusPlace(p));pins.push(pin);
-    }
+    syncQuickPins(extras);
    }
    if(fitNext)fitBusinesses(visible,extras);
   }
@@ -440,11 +466,7 @@
   const bounds=new google.maps.LatLngBounds();
   drawBusRoutes(bounds);
   const visibleRows=activeBusRoute?[]:activeBus?busRows().filter(p=>busKey(p)===activeBus):unnumberedBusRows();
-  for(const p of visibleRows){
-   const loc={lat:Number(p.lat),lng:Number(p.lng)};
-   const pin=new google.maps.Marker({map:state.map,position:loc,title:p.name,zIndex:180,optimized:false,icon:{path:google.maps.SymbolPath.CIRCLE,scale:11,fillColor:'#356eaa',fillOpacity:1,strokeColor:'#fff',strokeWeight:2},label:{text:'B',color:'#fff',fontSize:'12px',fontWeight:'700'}});
-   pin.addListener('click',()=>{openBusList();focusBus(p,{scroll:true});});pins.push(pin);
-  }
+  syncQuickPins(visibleRows.map(p=>({mic:false,p})),true);
   if(fit)fitBus(visibleRows,routes,bounds);
   return true;
  }
