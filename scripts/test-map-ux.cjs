@@ -18,7 +18,7 @@ window.roadTrafficLayers=[];
 window.google.maps.TrafficLayer=class extends TestMarker{constructor(o){super(o);window.roadTrafficLayers.push(this);}};
 const roadNow=Date.now(),roadTime=n=>new Date(roadNow+n).toISOString();
 window.roadFixtureFeed={version:1,updatedAt:roadTime(0),incidents:[{id:'fixture-flood',kind:'flood',city:'hcmc',title:'테스트 침수 도로',description:'브라우저 검증 전용 데이터입니다. 실제 침수 정보가 아닙니다.',geometry:{type:'Point',coordinates:[106.7,10.77]},observedAt:roadTime(-1800000),verifiedAt:roadTime(-600000),expiresAt:roadTime(3600000),source:{type:'community',name:'현장 확인 테스트',url:'https://fixture.invalid/road/1'},reviewedBy:'test'},{id:'fixture-construction',kind:'construction',city:'hcmc',title:'테스트 공사 구간',description:'브라우저 검증 전용 공사 구간입니다. 실제 공사 정보가 아닙니다.',geometry:{type:'LineString',coordinates:[[106.7,10.77],[106.71,10.78]]},observedAt:roadTime(-1800000),verifiedAt:roadTime(-600000),expiresAt:roadTime(86400000),source:{type:'official',name:'공식 공지 테스트',url:'https://fixture.invalid/road/2'},reviewedBy:'test'}]};
-fetch=async(url,options={})=>{if(String(url).includes('assets/data/road-conditions.json'))return {ok:true,text:async()=>JSON.stringify(window.roadFixtureFeed)};if(String(url).includes('/api/answer-map')){window.aiAnswerCalls=(window.aiAnswerCalls||0)+1;const data=JSON.parse(options.body);return {ok:true,json:async()=>({picks:data.candidates.slice(0,2).map(c=>({id:c.id,reasons:['match','rating']})),basis:'ai'})};}if(String(url).includes('/api/ask-map')){window.aiQuestionCalls++;const query=JSON.parse(options.body).query;if(query.includes('정모'))return {ok:false,json:async()=>({error:'Intent provider deliberately unavailable'})};if(query.includes('분짜가 뭐가 달라'))return {ok:true,json:async()=>({intent:{mode:'advice',answer:'퍼는 국물에 쌀국수를 넣어 먹고, 분짜는 구운 돼지고기와 쌀국수를 소스에 곁들여 먹는 음식이에요.',terms:[],unsupported:[],preferences:[]}})};if(query.includes('꽃을 선물'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'shopping',subcategory:'',service:'florist',flowerGift:true,terms:['꽃집'],unsupported:[],preferences:[],requestText:query}})};if(query.includes('라멘'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'restaurant',subcategory:'',terms:['라멘'],unsupported:[],preferences:['top_rated'],sortBy:'top_rated',requestText:query}})};if(query.includes('쌀국수'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'restaurant',subcategory:'',terms:['쌀국수'],unsupported:[],preferences:['top_rated'],sortBy:'top_rated',pickOne:true,requestText:query}})};if(query.includes('꼰선섬'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',terms:[],unsupported:[],preferences:[],requestText:query,travelDestination:query.includes('껀터의 Cồn Sơn')?'conson-cantho':'conson-choice'}})};if(query.includes('달랏')&&query.includes('교통편'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'',terms:[],unsupported:[],transport:{origin:'hcmc',destination:'dalat',mode:'all',originExplicit:true}}})};if(query.includes('아이폰 듀오'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'shopping',terms:[],unsupported:[],preferences:[],productSearch:true,action:'purchase',productName:'아이폰 듀오',requestText:query}})};if(query.includes('햄버거'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'restaurant',terms:['햄버거'],unsupported:[],preferences:[],action:'grabfood'}})};const hanoi=query.includes('하노이'),date=query.includes('여자친구'),french=query.includes('프랑스'),room=query.includes('룸'),fish=query.includes('횟집'),meat=query.includes('고기집'),cheap=query.includes('저렴한 식당'),mood=query.includes('분위기 좋은 식당');return {ok:true,json:async()=>({intent:{relevant:true,city:hanoi?'hanoi':'hcmc',district:room?'2':query.includes('왁싱')?'12':date?'1':'',area:fish||meat?'푸미흥':'',category:room||french||fish||meat||cheap||mood?'restaurant':query.includes('왁싱')?'spa':hanoi?'restaurant':date?'bar':'cafe',subcategory:room?'한식':french?'프랑스':'',features:room?['private_room']:[],terms:fish?['회']:meat?['고기·구이']:query.includes('동태탕')?['동태탕']:query.includes('왁싱')?['왁싱']:[],sortBy:cheap?'cheap':mood?'atmosphere':'',showPrice:cheap,preferences:cheap?['cheap']:mood?['atmosphere']:date?['date','atmosphere']:[],visitToday:query.includes('오늘'),benefit:/혜택|제휴/.test(query),recommended:query.includes('강추'),nearby:false,unsupported:[]}})}};if(String(url).includes('/api/product-info'))return {ok:true,json:async()=>({status:'upcoming',source:'https://www.apple.com/vn/iphone-duo/',releaseDate:'2026-10-23',checkedAt:'2026-09-24T00:00:00Z',fresh:true})};if(String(url).includes('api.met.no'))return {ok:true,headers:{get:()=>new Date(Date.now()+3600000).toUTCString()},json:async()=>({properties:{timeseries:[{time:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),data:{instant:{details:{air_temperature:27}},next_1_hours:{summary:{symbol_code:'rain'}}}}]}})};let req;try{req=JSON.parse(options.body)}catch{};const data=['badges','moderation'].includes(req?.p_action)?[]:{id:'ux-member',nickname:'시험 회원',total:3,level:1,devices:[{hash:'a'.repeat(64),key:'test-device-key'}],counts:{place:1,review:2,correction:0},activities:[],corrections:[]};return {ok:true,json:async()=>data,text:async()=>'',status:200};};
+fetch=async(url,options={})=>{if(window.guideRows&&String(url).includes('assets/data/michelin-vietnam-2026.json'))return {ok:true,json:async()=>window.guideRows};if(String(url).includes('assets/data/road-conditions.json'))return {ok:true,text:async()=>JSON.stringify(window.roadFixtureFeed)};if(String(url).includes('/api/answer-map')){window.aiAnswerCalls=(window.aiAnswerCalls||0)+1;const data=JSON.parse(options.body);return {ok:true,json:async()=>({picks:data.candidates.slice(0,2).map(c=>({id:c.id,reasons:['match','rating']})),basis:'ai'})};}if(String(url).includes('/api/ask-map')){window.aiQuestionCalls++;const query=JSON.parse(options.body).query;if(query.includes('정모'))return {ok:false,json:async()=>({error:'Intent provider deliberately unavailable'})};if(query.includes('분짜가 뭐가 달라'))return {ok:true,json:async()=>({intent:{mode:'advice',answer:'퍼는 국물에 쌀국수를 넣어 먹고, 분짜는 구운 돼지고기와 쌀국수를 소스에 곁들여 먹는 음식이에요.',terms:[],unsupported:[],preferences:[]}})};if(query.includes('꽃을 선물'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'shopping',subcategory:'',service:'florist',flowerGift:true,terms:['꽃집'],unsupported:[],preferences:[],requestText:query}})};if(query.includes('라멘'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'restaurant',subcategory:'',terms:['라멘'],unsupported:[],preferences:['top_rated'],sortBy:'top_rated',requestText:query}})};if(query.includes('쌀국수'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'restaurant',subcategory:'',terms:['쌀국수'],unsupported:[],preferences:['top_rated'],sortBy:'top_rated',pickOne:true,requestText:query}})};if(query.includes('꼰선섬'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',terms:[],unsupported:[],preferences:[],requestText:query,travelDestination:query.includes('껀터의 Cồn Sơn')?'conson-cantho':'conson-choice'}})};if(query.includes('달랏')&&query.includes('교통편'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'',terms:[],unsupported:[],transport:{origin:'hcmc',destination:'dalat',mode:'all',originExplicit:true}}})};if(query.includes('아이폰 듀오'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'shopping',terms:[],unsupported:[],preferences:[],productSearch:true,action:'purchase',productName:'아이폰 듀오',requestText:query}})};if(query.includes('햄버거'))return {ok:true,json:async()=>({intent:{relevant:true,city:'hcmc',category:'restaurant',terms:['햄버거'],unsupported:[],preferences:[],action:'grabfood'}})};const hanoi=query.includes('하노이'),date=query.includes('여자친구'),french=query.includes('프랑스'),room=query.includes('룸'),fish=query.includes('횟집'),meat=query.includes('고기집'),cheap=query.includes('저렴한 식당'),mood=query.includes('분위기 좋은 식당');return {ok:true,json:async()=>({intent:{relevant:true,city:hanoi?'hanoi':'hcmc',district:room?'2':query.includes('왁싱')?'12':date?'1':'',area:fish||meat?'푸미흥':'',category:room||french||fish||meat||cheap||mood?'restaurant':query.includes('왁싱')?'spa':hanoi?'restaurant':date?'bar':'cafe',subcategory:room?'한식':french?'프랑스':'',features:room?['private_room']:[],terms:fish?['회']:meat?['고기·구이']:query.includes('동태탕')?['동태탕']:query.includes('왁싱')?['왁싱']:[],sortBy:cheap?'cheap':mood?'atmosphere':'',showPrice:cheap,preferences:cheap?['cheap']:mood?['atmosphere']:date?['date','atmosphere']:[],visitToday:query.includes('오늘'),benefit:/혜택|제휴/.test(query),recommended:query.includes('강추'),nearby:false,unsupported:[]}})}};if(String(url).includes('/api/product-info'))return {ok:true,json:async()=>({status:'upcoming',source:'https://www.apple.com/vn/iphone-duo/',releaseDate:'2026-10-23',checkedAt:'2026-09-24T00:00:00Z',fresh:true})};if(String(url).includes('api.met.no'))return {ok:true,headers:{get:()=>new Date(Date.now()+3600000).toUTCString()},json:async()=>({properties:{timeseries:[{time:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),data:{instant:{details:{air_temperature:27}},next_1_hours:{summary:{symbol_code:'rain'}}}}]}})};let req;try{req=JSON.parse(options.body)}catch{};const data=['badges','moderation'].includes(req?.p_action)?[]:{id:'ux-member',nickname:'시험 회원',total:3,level:1,devices:[{hash:'a'.repeat(64),key:'test-device-key'}],counts:{place:1,review:2,correction:0},activities:[],corrections:[]};return {ok:true,json:async()=>data,text:async()=>'',status:200};};
 `;
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const html=source.replace(/<script[^>]+src="[^"]*(?:online-presence|realtime-|community-stats|10-runtime-guard|home-screen|guide-map-link|transport-guide|admin-regions)[^"]*"[^>]*><\/script>/g,'').replace(/(<script src="\.\/assets\/js\/09-init-events[^>]*>)/,`<script>${fixture}</script>$1`);
@@ -33,6 +33,49 @@ const server=http.createServer((req,res)=>{
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  const results=[];
  try{
+ // Separate fresh pages keep the guide dataset isolated from the 24-cafe fixture.
+ for(const width of [320,390,768,1440]){
+  const mobile=width<=900;
+  const page=await browser.newPage({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile});
+  page.setDefaultTimeout(6500);
+  const activate=async node=>mobile?node.tap():node.click();
+  try{
+   await page.route('https://**/*',route=>route.abort());
+   await page.addInitScript(data=>{window.guideRows=data},JSON.parse(fs.readFileSync(path.join(root,'assets/data/michelin-vietnam-2026.json'),'utf8')));
+   await page.goto('http://127.0.0.1:'+server.address().port+'/');
+   await activate(page.locator('#cleanMichelin'));
+   const rows=page.locator('#list .quickExtraRow');
+   await rows.first().waitFor({state:'visible'});
+   const n=await rows.count();assert(n>3,'Michelin results present');
+   const row=rows.nth(Math.floor(n/2)),name=await row.locator('strong').innerText();
+   await row.evaluate(node=>node.scrollIntoView({block:'center'}));
+   await page.waitForTimeout(260);
+   // Simulate a live update during actual physical pointer delivery.
+   await row.evaluate(node=>{
+    window.rowClicks=0;
+    node.addEventListener('pointerdown',()=>renderList(),{once:true});
+    node.addEventListener('click',()=>{window.rowClicks++});
+   });
+   await activate(row.locator('strong'));
+   await page.locator('#detail.michelinDetail.show').waitFor({state:'visible'});
+   assert.equal(await page.evaluate(()=>window.rowClicks),1,'refresh must not consume a tap');
+   assert.equal(await page.locator('#detail .detailName').innerText(),name);
+   if(mobile){
+    const side=page.locator('#businessSide');
+    await activate(page.locator('#detail .placeTrip'));
+    assert.equal(await side.getAttribute('data-mobile-sheet-stage'),'middle');
+    await page.waitForTimeout(250);
+   }
+   const miss=await page.locator('#detail').evaluate(panel=>[...panel.querySelectorAll('.detailQuickActions a,.detailQuickActions button,.detailHeader button')].filter(n=>n.offsetWidth).filter(n=>{
+    const r=n.getBoundingClientRect();return !n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }).map(n=>n.id||n.className));
+   assert.deepEqual(miss,[],'unreachable detail controls at '+width);
+   await activate(page.locator('#detailCloseBtn'));
+   await page.locator('#michelinDirectory').waitFor({state:'visible'});
+   await activate(page.locator('#michelinDirectory .micClose'));
+   console.log('PASS full map Michelin '+width+'px: bottom navigation, live refresh during middle-row tap, detail controls and close');
+  }finally{await page.close()}
+ }
  for(const width of [320,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:width===1440?1000:844},isMobile:width<901,hasTouch:width<901});
   const page=await context.newPage(),errors=[];page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
@@ -140,12 +183,13 @@ const server=http.createServer((req,res)=>{
   await page.mouse.wheel(0,-1000);
   await page.waitForFunction(()=>document.querySelector('#businessSide').scrollTop<2);
 
-  assert.equal(await page.locator('#mobileFilterToggle').getAttribute('aria-expanded'),'false');
+  assert.equal(await page.locator('#mapMenuButton').getAttribute('aria-haspopup'),'dialog');
   const adminEntry=page.locator('#adminBtn');
   assert.equal(await adminEntry.innerText(),'관리자 로그인');
   assert(!(await adminEntry.isVisible()),'admin login stays in secondary options');
-  await page.locator('#mobileFilterToggle').click();
-  assert(await adminEntry.isVisible(),'admin login is available in options');
+  await pressControl('#mapMenuButton');
+  assert(await page.locator('#mapMainMenu').isVisible(),'main menu opens');
+  assert(await adminEntry.isVisible(),'admin login is available in the main menu');
   await adminEntry.click({trial:true}); // Wait for the list opening transition before hit-testing.
   assert(await adminEntry.evaluate(n=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'admin entry is inside the visible panel');
   await page.screenshot({path:path.join(out,`admin-entry-${width}.png`)});
