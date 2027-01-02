@@ -64,9 +64,9 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(fareCheck.hcm.large,{low:127000,high:132000});
   assert.equal(fareCheck.invalid,null,'unknown regional tariff never yields a fabricated fare');
   assert.equal(fareCheck.city,'vungtau','historic pickup region takes precedence over merged city');
-  // Semantic accents must be visibly distinct without changing control identity.
-  const accents=await page.evaluate(()=>['#cleanExplore','#browseShowList','#cleanTravelMaterials','#chatQuickPeople','#chatQuickAi'].map(selector=>getComputedStyle(document.querySelector(selector)).color));
-  assert.equal(new Set(accents).size,5,'map, list, guide, chat and AI have distinguishable accents');
+  // Quiet labels share a neutral ink; semantic accents live on their icons.
+  const accents=await page.evaluate(()=>['#cleanExplore','#browseShowList','#cleanTravelMaterials','#chatQuickPeople','#chatQuickAi'].map(selector=>getComputedStyle(document.querySelector(selector),'::before').backgroundColor));
+  assert.equal(new Set(accents).size,5,'map, list, guide, chat and AI icons have distinguishable accents');
   const discoveryColors=await page.evaluate(()=>['#list .benefitPlace','#list .recommendationBadge','#list [data-personal-action="hide"]'].map(selector=>getComputedStyle(document.querySelector(selector)).color));
   assert.equal(new Set(discoveryColors).size,3,'benefit, recommendation and general actions have distinguishable accents');
   assert.equal(await page.locator('.onlineStat').isVisible(),false,'visitor count stays hidden before admin login');
