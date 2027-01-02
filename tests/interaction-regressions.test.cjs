@@ -13,7 +13,7 @@ for(const width of [390,1440])for(const kind of ['touch','pointer']){
   drag(body,400,520);assert(parseFloat(p.style.getPropertyValue('--menu-height'))<(p===side?686:736),'body folds after scroll reaches top in same gesture');
  }
  const old=dialog.style.getPropertyValue('--menu-height');drag(dialog.querySelector('input'),500,200);assert.equal(dialog.style.getPropertyValue('--menu-height'),old,'typing input never resizes');
- w.$=s=>d.querySelector(s);w.detailExpanded=true;w.isMobileMapLayout=()=>width<=900;w.ListLayout={setCollapsed:v=>d.querySelector('.content').classList.toggle('desktopListCollapsed',v)};
+ w.$=s=>d.querySelector(s);w.state={selected:null};w.detailExpanded=true;w.isMobileMapLayout=()=>width<=900;w.ListLayout={setCollapsed:v=>d.querySelector('.content').classList.toggle('desktopListCollapsed',v)};
  const source=fs.readFileSync('assets/js/04-rendering.js','utf8');w.eval(source.slice(source.indexOf('function syncDetailPanelLayout(){'),source.indexOf('function setDetailExpanded(')));
  w.syncDetailPanelLayout();assert(!d.querySelector('.content').classList.contains('desktopListCollapsed'));assert(side.classList.contains('mobileOpen'));assert.equal(d.querySelector('#detailBody').hidden,false);
  dom.window.close();

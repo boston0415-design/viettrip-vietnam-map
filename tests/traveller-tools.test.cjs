@@ -33,5 +33,6 @@ for(const city of cities){
  assert(data.features.some(f=>f.properties.era==='2020'));
 }
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-for(const id of ['openCommunityReviews','communityReviewsDialog','openTransportGuide','transportGuideDialog','openAdminRegions','adminRegionSelect'])assert(html.includes('id="'+id+'"'));
+for(const id of ['communityReviewsDialog','openTransportGuide','transportGuideDialog','openAdminRegions','adminRegionSelect'])assert(html.includes('id="'+id+'"'));
+assert(fs.readFileSync(path.join(root,'assets/js/community-reviews.js'),'utf8').includes('window.CommunityReviews={open:openFeed}'),'review feed has a header-independent guide entry');
 console.log('PASS written vs rating-only reviews, safe images, all city/terminal guides, route encoding, boundary validation/reset, nine local datasets');

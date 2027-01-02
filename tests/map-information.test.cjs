@@ -59,7 +59,7 @@ for(const category of Object.keys(CONFIG.categories))assert(businessGlyphPath(ca
 assert(mapFeatureHtml({name:'unsafe',sourceUrl:'javascript:alert(1)'}).includes('unsafe'));assert(!mapFeatureHtml({sourceUrl:'javascript:alert(1)'}).includes('href'));
 const discount=decodeURIComponent(businessMarkerIcon('stay','호텔',4,true).url.split(',')[1]);assert(!discount.includes('>%</text>'));assert.equal(discount,decodeURIComponent(businessMarkerIcon('stay','호텔',4,false).url.split(',')[1]));
 state.city='hcmc';assert.equal(airportGroupPoints('green').length,3);assert.equal(airportGroupPoints('bus').length,3);assert(airportGroupPoints('all').some(p=>p.type==='버스승차'));
-const pin=businessMarkerIcon('stay','호텔',4.5);const svg=decodeURIComponent(pin.url.split(',')[1]);assert(svg.includes('stroke-width="1.5"'));assert(svg.includes('<rect'));assert(!svg.includes('4.5'));
+const pin=businessMarkerIcon('stay','호텔',false);const svg=decodeURIComponent(pin.url.split(',')[1]);assert(svg.includes('stroke-width="1.5"'));assert(svg.includes('viewBox="0 0 40 42"'));assert(svg.includes('M20 39'),'registered place uses the pin silhouette');assert(!svg.includes('4.5'));
 const systemSvg=decodeURIComponent(poiSvg('공항').url.split(',')[1]);assert(systemSvg.includes('<circle'));assert(!systemSvg.includes('<rect'));
 console.log('PASS desktop/mobile range dismissal, desktop hover retained, marker taps, registration, escaped content, distinct member/system marker shapes');
 `,c);

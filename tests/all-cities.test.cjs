@@ -43,7 +43,8 @@ w.document.querySelector('#areaLegend').getBoundingClientRect=()=>{
     const scale=256*2**zoom,legend=$('#areaLegend').getBoundingClientRect(),width=$('#map').clientWidth,height=$('#map').clientHeight;
     for(const p of items().filter(validMapLocation)){
      const x=width/2+(p.lng-center.lng)/360*scale,y=height/2+(mercatorY(p.lat)-mercatorY(center.lat))*scale;
-     assert(x>=0&&x<=width,'all markers fit horizontally');assert(y>=0&&y<=legend.top,'all markers fit above filters');
+     const bottom=$('#areaLegend').closest('#businessSide')?height:legend.top;
+     assert(x>=0&&x<=width,'all markers fit horizontally');assert(y>=0&&y<=bottom,'all markers fit in unobscured map (nested filters are not an overlay)');
     }
    }
    for(const viewport of [[1280,800],[390,650],[360,480],[844,240]]){

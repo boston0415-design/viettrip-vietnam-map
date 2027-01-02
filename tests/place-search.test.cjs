@@ -22,7 +22,7 @@ for(const width of [390,768,1440]){
  const predictions=[],details=[],finds=[];
  class Marker{constructor(o){Object.assign(this,o);this.listeners={}}setMap(m){this.map=m}addListener(n,f){this.listeners[n]=f}}
  google={maps:{Marker,places:{AutocompleteSessionToken:class{},AutocompleteService:class{getPlacePredictions(r,cb){predictions.push({r,cb})}},PlacesService:class{getDetails(r,cb){details.push({r,cb})}findPlaceFromQuery(r,cb){finds.push({r,cb})}}}}};
- state.map={getCenter:()=>({lat:()=>10.77,lng:()=>106.7})};
+ state.map={getCenter:()=>({lat:()=>10.77,lng:()=>106.7}),setCenter(){},setZoom(){},getZoom:()=>17};
  const raw=(id,name='NJ184 Vietnam Head Spa')=>({place_id:id,name,formatted_address:'184 Trần Hưng Đạo',geometry:{location:{lat:()=>10.761,lng:()=>106.686}},rating:4.8,user_ratings_total:2372,formatted_phone_number:'+84 708 999 184',website:'https://example.com/',opening_hours:{weekday_text:['월요일 10:00–22:00'],isOpen:()=>true},photos:[{getUrl(){photoCalls++;return 'https://example.com/photo.jpg'},html_attributions:['<a href="https://example.com/author">작가</a>']}],types:['spa'],html_attributions:[]});
  `);
  run(read('assets/js/place-search.js'));w.PlaceSearch.init();
@@ -46,7 +46,7 @@ for(const width of [390,768,1440]){
  for(let i=0;i<4;i++)run('renderAll()');assert(panel.classList.contains('show'),'DB/filter refresh never dismisses Google detail');assert.equal(panel.querySelector('#externalPhotos img'),photos);assert.equal(run('photoCalls'),1);
  assert.equal(panel.scrollTop,120,'refreshing the same place preserves the reading position');
  assert.equal(run('cameraCalls'),1);
- d.getElementById('detailExpandBtn').click();assert(d.getElementById('detailBody').hidden,'map view collapses on desktop as well as mobile');
+ d.getElementById('detailExpandBtn').click();assert(!run('detailExpanded'));assert(!d.getElementById('detailBody').hidden,'merged list/detail keeps its reading body available');
  d.getElementById('detailExpandBtn').click();assert(!d.getElementById('detailBody').hidden);
  assert.equal(panel.querySelector('#externalPhotos img'),photos,'expanding reuses the loaded photo');
  // User dismissal / another selection must win over delayed Google responses.

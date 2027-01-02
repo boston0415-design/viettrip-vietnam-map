@@ -39,7 +39,10 @@
         if(benefit)document.querySelector('[data-benefit-filter="benefit"]')?.click();
         setMobileLegendExpanded(false);syncGuideLinks();
         if(panel==='transport')document.getElementById('openTransportGuide')?.click();
-        if(panel==='reviews')document.getElementById('openCommunityReviews')?.click();
+        if(panel==='reviews'){
+          const button=document.getElementById('openCommunityReviews');
+          if(button)button.click();else window.CommunityReviews?.open();
+        }
         done=true;
         const label=NAV_CATEGORIES.find(c=>c.id===category)?.label;
         message.textContent=[CITY_DATA[city].label,label,benefit?'혜택업소':null].filter(Boolean).join(' · ')+' 지도를 열었어요.';

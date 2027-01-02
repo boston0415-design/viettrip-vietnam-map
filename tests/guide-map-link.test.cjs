@@ -22,7 +22,7 @@ async function fixture(query,{delay=false,fail=false}={}){
  showAirportCategory=()=>{groupShown='all'};showAirportGroup=group=>{groupShown=group};
  showPointCategory=noop;showTypeRanges=noop;
  window.PersonalPlaces={getView:()=>window.personalView||'all',setView:v=>{window.personalView=v},filter:p=>p};
- document.getElementById('openTransportGuide').addEventListener('click',()=>openedPanel='transport');document.getElementById('openCommunityReviews').addEventListener('click',()=>openedPanel='reviews');
+ document.getElementById('openTransportGuide').addEventListener('click',()=>openedPanel='transport');window.CommunityReviews={open:()=>openedPanel='reviews'};
  renderCityControls();
  `);
  const events=read('assets/js/09-init-events.js'),start=events.indexOf("document.querySelectorAll('[data-benefit-filter]').forEach"),end=events.indexOf("\n$('#pName')",start);
@@ -36,7 +36,7 @@ async function fixture(query,{delay=false,fail=false}={}){
  for(const group of ['grab','green','bus']){const f=await fixture('?from=guide&city=hcmc&category=airport&group='+group);f.run(`assert.equal(state.navCategory,'airport');assert.equal(groupShown,'${group}');assert.equal(state.cat,'all')`);f.close()}
  for(const panel of ['reviews','transport']){const f=await fixture('?from=guide&city=danang&panel='+panel);f.run(`assert.equal(state.city,'danang');assert.equal(openedPanel,'${panel}')`);f.close()}
  const malicious=await fixture('?from=guide&city=__proto__&category=%22%5D%3Cscript%3E&panel=other');malicious.run(`assert.equal(state.city,'hcmc');assert.equal(state.cat,'all');assert.equal(openedPanel,null)`);malicious.close();
- const canceled=await fixture('?from=guide&city=hanoi&category=stay',{delay:true});canceled.w.document.querySelector('.content').dispatchEvent(new canceled.w.Event('pointerdown',{bubbles:true}));canceled.run('heldResolve()');await wait();canceled.run(`assert.equal(state.city,'hcmc');assert.equal(state.cat,'spa')`);assert.match(canceled.w.document.getElementById('guideMapNotice').textContent,/자동 이동을 멈췄/);canceled.close();
+ const canceled=await fixture('?from=guide&city=hanoi&category=stay',{delay:true});canceled.w.document.querySelector('.content').dispatchEvent(new canceled.w.Event('pointerdown',{bubbles:true}));canceled.run('heldResolve()');await wait();canceled.run(`assert.equal(state.city,'all');assert.equal(state.cat,'spa')`);assert.match(canceled.w.document.getElementById('guideMapNotice').textContent,/자동 이동을 멈췄/);canceled.close();
  const failed=await fixture('?from=guide&city=hcmc&category=exchange',{fail:true});assert.match(failed.w.document.getElementById('guideMapNotice').textContent,/연결하지 못/);failed.run('failLoad=false');failed.w.document.querySelector('#guideMapNotice button').click();await wait();failed.run(`assert.equal(state.cat,'exchange')`);failed.close();
  console.log('PASS untouched ordinary map entry, guide city/category/benefit intersection, airport groups, review/transport panels, validated input, user-interaction cancellation and network retry (map geometry/network emulated)');
 })().catch(e=>{console.error(e);process.exitCode=1});

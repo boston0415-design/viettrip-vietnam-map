@@ -97,7 +97,12 @@ async function fixture(mobile=true,{stale=false,denied=false}={}){
     assert.equal(run('reviewDraftResets'),1);assert(node('detail').classList.contains('show'));
     assert(node('detail').classList.contains('detailExpanded'));
     if(mobile&&node('detail').parentElement?.id!=='businessSide'){await back();assert(node('detail').classList.contains('show'));assert(!node('detail').classList.contains('detailExpanded'))}
-    await back();assert(!node('detail').classList.contains('show'));assert(!guarded());
+    await back();assert(!node('detail').classList.contains('show'));
+    if(mobile&&node('businessSide').classList.contains('mobileOpen')){
+      assert(guarded(),'returning from detail leaves the visible list protected');
+      await back();assert(!node('businessSide').classList.contains('mobileOpen'));
+    }
+    assert(!guarded());
 
     if(mobile){
       await action('openMobileBusinessList()');

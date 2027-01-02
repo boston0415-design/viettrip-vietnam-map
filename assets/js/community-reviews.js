@@ -105,6 +105,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     dialog.querySelector('.travellerDialogHead p').textContent=place?'이 업체의 방문 후기 · 최근 작성순':'전체 지역의 방문 후기 · 최근 작성순';
     dialog.showModal();load();
   }
+  // Guide deep links must not depend on a header button that may be absent.
+  window.CommunityReviews={open:openFeed};
   document.getElementById('openCommunityReviews')?.addEventListener('click',()=>openFeed());
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-place-reviews]');if(!button)return;

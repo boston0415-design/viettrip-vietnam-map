@@ -12,7 +12,7 @@ try{
   focusBusinessCategory=(cat,sub)=>{state.cat=cat;state.sub=sub};
   cancelPendingMapWork=()=>{};clearAreaLabels=()=>{};
   clearSelectedSystemIcons=()=>{};clearSelectionRanges=()=>{};
-  renderCityControls();
+  state.city='hcmc';renderCityControls();
   const rail=selector=>$(selector+' .filterChoices');
   rail('#quickAreas').scrollLeft=420;
   for(const category of ['market-nav','korean-zone','karaoke']){

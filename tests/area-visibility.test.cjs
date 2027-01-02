@@ -55,7 +55,8 @@ try{
       const b=new Bounds();extendBoundsByCircle(b,circle.options.center,circle.options.radius);
       for(const p of b.points){const pixel=project(p);
         assert(pixel.x>=-1 && pixel.x<=map.clientWidth+1,'full circle fits horizontally');
-        assert(pixel.y>=-1 && pixel.y<=legend.top+1,'full circle fits above the filter bar: '+pixel.y+' > '+legend.top);
+        const bottom=$('#areaLegend').closest('#businessSide')?map.clientHeight:legend.top;
+        assert(pixel.y>=-1 && pixel.y<=bottom+1,'full circle fits the unobscured map: '+pixel.y+' > '+bottom);
       }
     }
   }
@@ -96,9 +97,10 @@ try{
   // Member markers use identical category artwork regardless of benefit status or device.
   for(const mobile of [true,false]){
     setViewport(mobile?390:1280,650);
-    const svg=decodeURIComponent(businessMarkerIcon('karaoke','로컬 KTV',5,true,'할인').url);
+    const svg=decodeURIComponent(businessMarkerIcon('karaoke','로컬 KTV',false).url);
     assert(!svg.includes('>%</text>'));assert(!svg.includes('제휴'));assert(!svg.includes('할인'));
-    assert.equal(svg,decodeURIComponent(businessMarkerIcon('karaoke','로컬 KTV',null,false).url));
+    assert.equal(svg,decodeURIComponent(businessMarkerIcon('karaoke','로컬 KTV',false).url));
+    assert.notEqual(svg,decodeURIComponent(businessMarkerIcon('karaoke','로컬 KTV',true).url),'selection emphasis remains distinct');
   }
   console.log('PASS',selections,'city/category/viewport cases, full projected ranges above filters, Korean labels, market icon taps, zoom persistence, repeated selection, rapid switching and consistent member icons');
  `);

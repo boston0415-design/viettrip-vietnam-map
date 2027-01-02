@@ -18,7 +18,7 @@ class MapObject{
 google={maps:{Marker:MapObject,Circle:MapObject,Size:class{},Point:class{},Geocoder:class{
  geocode({address},done){geocoded.push(address);const center=currentCity().center;done([{geometry:{location:{lat:()=>center.lat,lng:()=>center.lng}}}],'OK')}
 }}};
-state.map={getZoom:()=>17};
+state.map={getZoom:()=>17};state.city='hcmc';
 renderAll=()=>{};setDbStatus=()=>{};hideHover=()=>{};showClickInfo=(position,html)=>{clickedInfo=html};
 makeBounds=()=>({extend(){}});fitUnifiedBounds=()=>{};fitCircleGeometry=()=>{};
 const newTypes=['유람선·수상버스','시티투어 버스'];

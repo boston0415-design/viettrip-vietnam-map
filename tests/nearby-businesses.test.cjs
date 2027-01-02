@@ -3,7 +3,7 @@ const {JSDOM}=require(process.env.JSDOM_PATH||'jsdom');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 (async()=>{
  for(const mobile of [false,true]){
-  const dom=new JSDOM(read('index.html'),{url:'https://viettrip-vietnam-map.pages.dev/',runScripts:'outside-only'});
+  const dom=new JSDOM(read('index.html'),{url:'https://viettrip-vietnam-map.pages.dev/',runScripts:'outside-only',pretendToBeVisual:true});
   const w=dom.window,run=s=>vm.runInContext(s,dom.getInternalVMContext());w.assert=assert;w.matchMedia=q=>({matches:q.includes('max-width')?mobile:!mobile});
   w.localStorage.setItem('viettrip_nearby_stay_v1',JSON.stringify({name:'이전에 지정한 숙소',address:'기억한 주소',lat:10.77,lng:106.7,expiresAt:Date.now()+(mobile?-1000:86400000)}));
   let timerId=0;const timers=new Map();
@@ -61,7 +61,7 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     window.PersonalPlaces.toggleHidden('near');renderAll();assert.deepEqual(ids(),['far']);window.PersonalPlaces.setView('hidden');renderList();assert.equal(items({forList:true})[0].id,'near');assert.equal(items().length,0);
     window.PersonalPlaces.setView('all');window.PersonalPlaces.toggleHidden('near');renderAll();
     // The crosshair does not start a radius search, and does not overwrite a remembered stay.
-    $('#nearbyCurrent').click();assert($('#nearbyCurrent').disabled);geoRequests.at(-1).error({code:1});assert($('#nearbyMessage').textContent.includes('권한'));assert(!$('#nearbyCurrent').disabled);assert.equal(state.nearby.kind,'stay');
+    $('#nearbyCurrent').click();assert($('#nearbyCurrent').disabled);geoRequests.at(-1).error({code:1});assert($('#nearbyMessage').textContent.includes('위치 접근이 차단'));assert(!$('#nearbyCurrent').disabled);assert.equal(state.nearby.kind,'stay');
     $('#locBtn').click();assert.equal(geoRequests.at(-1).options.maximumAge,0);assert(geoRequests.at(-1).options.enableHighAccuracy);
     geoRequests.at(-1).success({timestamp:Date.now(),coords:{latitude:origin.lat,longitude:origin.lng,accuracy:15}});
     assert(!state.nearby,'crosshair only locates');assert.equal(locationCenter.lat,origin.lat);assert.equal(locationCenter.lng,origin.lng);assert.equal(locationZoom,17);
@@ -81,9 +81,9 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
     $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,21,105,2000);firePositionDeadline();assert.equal(state.nearby.lat,origin.lat);assert($('#nearbyMessage').textContent.includes('적용하지 않았습니다'));assert(stoppedWatches.includes(1));
     $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,10.772,106.7,30);fix(watch,10.773,106.7,280);fireLocationTimer(1200);assert.equal(state.nearby.lat,10.772);assert.equal(state.nearby.accuracy,30,'worse readings cannot replace precise fix');
     $('#nearbyCurrent').click();watch=watches.at(-1);fix(watch,21,105,NaN);fix(watch,21,105,-1);fix(watch,21,105,null);firePositionDeadline();assert.equal(state.nearby.lat,10.772);assert(!$('#nearbyCurrent').disabled);
-    $('#nearbyCurrent').click();watch=watches.at(-1);watch.error({code:1});assert($('#nearbyMessage').textContent.includes('권한'));assert(stoppedWatches.includes(4));
+    $('#nearbyCurrent').click();watch=watches.at(-1);watch.error({code:1});assert($('#nearbyMessage').textContent.includes('위치 접근이 차단'));assert(stoppedWatches.includes(4));
     // Manual correction needs an explicit map point and confirmation, cancels GPS, and is private.
-    $('#nearbyCurrent').click();watch=watches.at(-1);$('#nearbyPick').click();assert(nearby.isPicking());assert($('#nearbyPickConfirm').disabled);assert(stoppedWatches.includes(5));
+    $('#nearbyCurrent').click();watch=watches.at(-1);$('#nearbyPick').click();assert(nearby.isPicking());assert($('#nearbyPickConfirm').disabled);fireLocationTimer(400);assert(stoppedWatches.includes(5),'last subscriber cancellation releases the shared watch after its reuse grace period');
     fix(watch,21,105,10);assert.equal(state.nearby.lat,10.772,'late GPS cannot replace a manual pick');
     let suppressed=0;assert(nearby.handleMapClick({placeId:'poi',latLng:{lat:()=>10.774,lng:()=>106.7},stop(){suppressed++}}));assert.equal(suppressed,1);assert(!$('#nearbyPickConfirm').disabled);assert.equal(state.nearby.lat,10.772,'preview does not change the origin');
     $('#nearbyPickCancel').click();assert(!nearby.isPicking());assert.equal(state.nearby.lat,10.772);assert($('#nearbyPickControls').hidden);
@@ -136,7 +136,8 @@ const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'
       const bounds=makeBounds();extendBoundsByCircle(bounds,origin,3000);
       for(const p of bounds.points){
         const scale=256*2**zoom,x=width/2+(p.lng-center.lng)/360*scale,y=height/2+(mercatorY(p.lat)-mercatorY(center.lat))*scale;
-        assert(x>=0&&x<=width,'circle fits horizontally at '+viewport);assert(y>=0&&y<=$('#areaLegend').getBoundingClientRect().top,'circle fits above nearby controls at '+viewport+': '+y);
+        const bottom=$('#areaLegend').closest('#businessSide')?height:$('#areaLegend').getBoundingClientRect().top;
+        assert(x>=0&&x<=width,'circle fits horizontally at '+viewport);assert(y>=0&&y<=bottom,'circle fits unobscured map at '+viewport+': '+y);
       }
     }
 

@@ -98,22 +98,25 @@ const server=http.createServer((req,res)=>{
    await page.locator('[data-bus-route="hcmc-152"]').click();
    assert.equal(await page.locator('#businessSide').isVisible(),false,'selecting from reopened bus list again reveals map');
    await page.locator('#quickBus').click();
-   assert.equal(await page.locator('#businessSide').isVisible(),true,'bottom bus button always reopens the directory');
+   assert.equal(await page.locator('#quickBus').getAttribute('aria-pressed'),'false','checked bus filter toggles off');
+   await page.locator('#quickBus').click();
+   assert.equal(await page.locator('#businessSide').isVisible(),true,'enabling bus again opens a fresh directory');
    assert.equal(await page.locator('#list .busRouteChoice[aria-pressed="true"]').count(),0,'reentering bus clears previous selection');
    assert.equal(await page.locator('#list .busRouteStop').count(),0,'reentering bus removes expanded route stops');
    assert.equal(await page.locator('#list .quickBusActions button').count(),0,'bus does not create a driving route');
    assert.equal(await page.locator('#destinationLineHint').count(),0,'bus does not open navigation');
    assert.equal(await page.locator('#list .venueListCard').count(),0,'bus mode does not show unrelated businesses');
    assert.equal(await page.locator('.quickBusDialog[open]').count(),0,'bus list does not require a second modal');
+   await page.locator('#quickBus').click();
    await page.locator('#quickExchange').click();assert(await page.locator('#businessSide').isVisible(),'exchange opens list directly');
    assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'exchange');
-   await page.locator('#quickRestaurant').click();
+   await page.locator('#quickExchange').click();await page.locator('#quickRestaurant').click();
    assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'restaurant');
    assert(await page.locator('#businessSide').isVisible(),'category entry opens list alongside map');
-   await page.locator('#quickMassage').click();
+   await page.locator('#quickRestaurant').click();await page.locator('#quickMassage').click();
    assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'spa','massage shortcut filters spa venues');
    assert(await page.locator('#businessSide').isVisible(),'massage opens the list directly');
-   await page.locator('#quickHotel').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'stay');
+   await page.locator('#quickMassage').click();await page.locator('#quickHotel').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'stay');
    await page.locator('#browseShowList').click();assert.equal(await page.locator('#businessSide [data-browse-filter="category"]').inputValue(),'all','main list clears the previous quick category');
    assert.equal(await page.locator('#list article').count(),24,'main list restores all city businesses');
    assert.equal(await page.locator('#mapBottomNav>button').first().getAttribute('id'),'browseShowList');
@@ -222,7 +225,7 @@ const server=http.createServer((req,res)=>{
   assert.match(await page.locator('#browseShowList').innerText(),/1곳/);
   await page.locator('#browseClear').click();
   assert.equal(await page.locator('#list article').count(),24,'reset restores all matched places');
-  await page.evaluate(()=>{document.getElementById('onlineUsers').textContent='12';document.getElementById('totalVisits').textContent='12,345';document.getElementById('totalPlaces').textContent='999';document.getElementById('totalReviews').textContent='456';});
+  await page.evaluate(()=>{document.getElementById('onlineUsers').textContent='12';document.getElementById('totalVisits').textContent='12,345';});
   if(width<901){
    await page.evaluate(()=>openMobileBusinessList());
   }
