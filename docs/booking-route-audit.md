@@ -21,6 +21,8 @@
 
 배포: 변경 커밋 `7f75a44df3ee139ecb610a50389afdb12800c97e`의 [Cloudflare Pages 검사](https://github.com/boston0415-design/viettrip-vietnam-map/runs/164837008315)가 성공했다. 운영 HTML·버전 갱신된 예약 JS·예약 코드를 포함한 features 번들과 [해당 배포 미리보기](https://2f30bbb4.viettrip-vietnam-map.pages.dev/)의 features 번들을 검증 소스/Pages 빌드와 바이트 대조했다. GitHub 전체 CI·production-assets는 이 기록 시점에 진행 중이며 로컬 예약 검사/운영 파일 대조와 구별한다. 기존 전체 CI 문제 해결이나 전체 통과를 주장하지 않는다.
 
+후속 조치 필요: [전체 CI](https://github.com/boston0415-design/viettrip-vietnam-map/runs/164836920304)가 실패했다. 이번에 새로 확인한 것은 `place-search-index.test.cjs:30`의 `offersFootMassage is not defined` 및 기대 4/실제 0, `destination-line.test.cjs:16`의 기대 1/실제 0, `grab-destination.test.cjs:10`의 기대 false/실제 true다. 세 검사 모두 로컬에서도 재현되며 해당 검색/경로 코드와 검사 파일은 이번 변경에 포함되지 않았다. `test-map-ux.cjs:62`의 요금 계산 기대 불일치도 CI에 있으나 실제 브라우저에서 별도 재현하지 않았다. 기존 route-place-search 기대 불일치는 반복 알림하지 않는다. [production-assets](https://github.com/boston0415-design/viettrip-vietnam-map/runs/164836919874)는 정확한 운영 파일 대조와 AI 공유 경로 검사는 통과했지만 공유 함수의 고정 버전 확인에서 `New share function deployment not confirmed`로 실패했다. 이를 예약 파일 미배포나 모든 운영 검색/공유 기능 장애로 확대하지 않으며 범위 밖 검색·요금·공유 검사 정합성 점검이 필요하다. 이번 예약 UI 로컬 검사·Cloudflare 성공과 구별해 채팅으로 새 문제만 보고한다.
+
 ## 2027-01-01
 
 기준 main: `37a8f6ffdc8d0eecc649c536cdcb0747577c8158`. 공개 업체 173곳과 기존 예약·문의 연결 75곳의 id/name/category/address를 대조했다. 신규 등록·최근 업체 정보 변경·연결 지점 불일치·기록 없는 미조사 업체는 없었다. 오늘 재확인 예정 미연결 2곳과 기존 경로 2곳을 점검했으며 다른 업체는 기록된 다음 확인일을 유지했다.
