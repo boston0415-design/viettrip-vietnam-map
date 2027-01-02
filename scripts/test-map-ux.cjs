@@ -224,8 +224,13 @@ const server=http.createServer((req,res)=>{
   assert.notEqual(await drops.first().evaluate(n=>getComputedStyle(n).transform),motionBefore,'rain actually animates');
   assert.equal(await rain.evaluate(n=>getComputedStyle(n).pointerEvents),'none','rain never intercepts map taps or drags');
   await page.screenshot({path:path.join(out,`natural-rain-${width}.png`)});
+  // On a phone the list covers map tools. Close it with a real tap first.
+  if(width<=900){
+   await pressControl('#mobileListClose');
+   assert(!await page.locator('#businessSide').evaluate(n=>n.classList.contains('mobileOpen')));
+  }
   // The published feed is empty until verified. These incidents exist only in this local fixture.
-  await page.locator('#roadConditionsOpen').click();
+  await pressControl('#roadConditionsOpen');
   assert(await page.locator('#roadConditionsDialog').isVisible());
   assert.equal(await page.locator('.roadIncident').count(),2);
   assert.match(await page.locator('#roadFeedStatus').innerText(),/호치민/);
@@ -292,8 +297,10 @@ const server=http.createServer((req,res)=>{
   const sizing=await page.evaluate(()=>({list:document.getElementById('businessSide').getBoundingClientRect().height,content:document.querySelector('.content').getBoundingClientRect().height}));
   assert(sizing.list>50,'list remains operable');
   assert((await page.locator('#businessSide').boundingBox()).y+sizing.list<=page.viewportSize().height+2,'compact list stays in viewport');
-  assert(sizing.list/sizing.content<=(width<901?.74:.46),'default list retains visible map space');
-  assert(sizing.list/sizing.content>=(width<901?.70:.35),'mobile list opens with room for business information');
+  if(width<=900){
+   assert.equal(await page.locator('#businessSide').getAttribute('data-mobile-sheet-stage'),'middle');
+   assert(Math.abs(sizing.list-Math.min(sizing.content*.52,450))<=2,'mobile list opens at its middle height');
+  }else assert(sizing.list/sizing.content>=.35&&sizing.list/sizing.content<=.46,'desktop list retains map space');
   assert.equal(await page.locator('.browseListFilters').evaluate(button=>{const range=document.createRange();range.selectNodeContents(button);return range.getClientRects().length}),1,'filter label stays on one line even at 320px');
   assert.equal(await page.locator('.memberMapKey').count(),0,'decorative map key removed');
   assert.equal(await page.locator('#list .cardBenefit strong').count(),0,'benefit field shows terms without a duplicate heading');
@@ -308,8 +315,8 @@ const server=http.createServer((req,res)=>{
    await tabs.locator(`[data-benefit-filter="${value}"]`).click();assert.equal(await page.locator('#list article').count(),1,'repeated tap retains selected scope');
   }
   await tabs.locator('[data-benefit-filter="all"]').click();assert.equal(await page.locator('#list article').count(),24);
-  await page.locator('#mobileFilterToggle').click();
-  await page.locator('#businessSide>.menuResizeGrip').focus();await page.keyboard.press('Home');
+  await page.locator(width<=900?'#businessSide>.mobileSheetGrip':'#businessSide>.menuResizeGrip').press('Home');
+  if(width<=900)assert.equal(await page.locator('#businessSide').getAttribute('data-mobile-sheet-stage'),'compact');
   await page.locator('#mobileListClose').click();await page.locator('#browseShowList').click();
   const reopened=await page.locator('#businessSide').boundingBox();assert(reopened.height>=sizing.list-2,'list entry restores a usable height after minimizing');
   assert.equal(await page.locator('#mobileFilterToggle').getAttribute('aria-expanded'),'false','list entry shows businesses before secondary options');

@@ -133,7 +133,9 @@ async function getData(){
  if(!inFlight)inFlight=fetch('./assets/data/michelin-vietnam-2026.json?v=20261220-detailinfo1').then(r=>{if(!r.ok)throw Error('data');return r.json()}).then(v=>{if(!Array.isArray(v.restaurants))throw Error('data');data=v;for(const p of v.restaurants)if(p.memberId)memberIndex.set(String(p.memberId),p);populateCuisines();markRenderedMembers();if(typeof state!=='undefined'&&state.selected&&byId('detail')?.classList.contains('show')&&typeof renderDetail==='function'&&officialForMember(db().places.find(p=>p.id===state.selected)||{}))renderDetail();for(const b of document.querySelectorAll('.micEntryCount'))b.textContent=v.restaurants.length+'곳';return data;}).finally(()=>{inFlight=null});
  return inFlight;
 }
+let selectionRevision=0;
 async function open(id='all',{preserve=false}={}){
+ ++selectionRevision;
  const main=byId('mapMainMenu');if(main?.open)main.close();
  if(!dialog.open)dialog.showModal();
  resetFilters();
@@ -146,6 +148,7 @@ async function open(id='all',{preserve=false}={}){
  }catch{status.textContent='목록을 가져오지 못했습니다.';const retry=button('다시 시도','micMap');retry.onclick=()=>open(id);grid.replaceChildren(retry);}
 }
 async function showOnMap(p,back){
+ const revision=++selectionRevision;
  // Map pins and quick rows can be opened before the directory has ever
  // been rendered. Only return to it when that was the origin of the tap.
  if(dialog.open){
@@ -156,7 +159,12 @@ async function showOnMap(p,back){
  const pending=typeof sharedBootstrapPromise!=='undefined'?sharedBootstrapPromise:null;
  // Independent guide entries can display immediately while membership data loads.
  if(p.memberId&&pending&&typeof db==='function'&&!db().places?.some(x=>x.id===p.memberId))await Promise.resolve(pending).catch(()=>{});
- if(p.memberId&&typeof db==='function'&&db().places?.some(x=>x.id===p.memberId)){if(!state.map)await Promise.resolve(loadGoogle()).catch(()=>{});await window.PlaceSearch.openMember(p.memberId);return;}
+ if(revision!==selectionRevision)return;
+ if(p.memberId&&typeof db==='function'&&db().places?.some(x=>x.id===p.memberId)){
+  if(!state.map)await Promise.resolve(loadGoogle()).catch(()=>{});
+  if(revision===selectionRevision)await window.PlaceSearch.openMember(p.memberId);
+  return;
+ }
  // The directory already identifies the venue: never fill/focus the search input,
  // never require the same venue to be selected again.
  await window.PlaceSearch.openMichelin({...p,cuisineLabel:cuisineNames[p.cuisine]||p.cuisine,tierLabel:tierNames[p.tier],cityLabel:cityNames[p.city]},back);
