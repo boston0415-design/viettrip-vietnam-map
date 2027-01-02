@@ -354,7 +354,12 @@
    const b=document.createElement('button');b.type='button';b.className='quickExtraRow';
    const name=document.createElement('strong'),meta=document.createElement('small');
    name.textContent=p.name;meta.textContent=(mic?'✦ 미쉐린':'버스')+' · '+(p.address||p.type||p.name);
-   b.append(name,meta);b.onclick=()=>mic?window.MichelinDirectory.showOnMap(p):openBusPlace(p);section.append(b);
+   if(mic)b.dataset.michelinId=p.id;
+   b.append(name,meta);b.onclick=()=>mic?window.MichelinDirectory.showOnMap(p,()=>{
+    window.BrowseExperience?.openCurrentList();
+    const row=[...root.querySelectorAll('.quickExtraRow')].find(node=>node.dataset.michelinId===String(p.id));
+    row?.scrollIntoView?.({block:'center',inline:'nearest'});
+   }):openBusPlace(p);section.append(b);
   }
   root.prepend(section);
  }

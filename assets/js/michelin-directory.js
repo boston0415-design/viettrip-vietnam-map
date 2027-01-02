@@ -145,15 +145,21 @@ async function open(id='all',{preserve=false}={}){
    render();
  }catch{status.textContent='목록을 가져오지 못했습니다.';const retry=button('다시 시도','micMap');retry.onclick=()=>open(id);grid.replaceChildren(retry);}
 }
-async function showOnMap(p){
- dialog.close();
+async function showOnMap(p,back){
+ // Map pins and quick rows can be opened before the directory has ever
+ // been rendered. Only return to it when that was the origin of the tap.
+ if(dialog.open){
+  const top=content.scrollTop;
+  dialog.close();
+  back=()=>{if(!dialog.open)dialog.showModal();content.scrollTop=top;};
+ }
  const pending=typeof sharedBootstrapPromise!=='undefined'?sharedBootstrapPromise:null;
  // Independent guide entries can display immediately while membership data loads.
  if(p.memberId&&pending&&typeof db==='function'&&!db().places?.some(x=>x.id===p.memberId))await Promise.resolve(pending).catch(()=>{});
  if(p.memberId&&typeof db==='function'&&db().places?.some(x=>x.id===p.memberId)){if(!state.map)await Promise.resolve(loadGoogle()).catch(()=>{});await window.PlaceSearch.openMember(p.memberId);return;}
  // The directory already identifies the venue: never fill/focus the search input,
  // never require the same venue to be selected again.
- await window.PlaceSearch.openMichelin({...p,cuisineLabel:cuisineNames[p.cuisine]||p.cuisine,tierLabel:tierNames[p.tier],cityLabel:cityNames[p.city]},()=>{if(!dialog.open)dialog.showModal();});
+ await window.PlaceSearch.openMichelin({...p,cuisineLabel:cuisineNames[p.cuisine]||p.cuisine,tierLabel:tierNames[p.tier],cityLabel:cityNames[p.city]},back);
 }
 
 for(const field of [tier,cuisine,query])field.addEventListener(field===query?'input':'change',render);

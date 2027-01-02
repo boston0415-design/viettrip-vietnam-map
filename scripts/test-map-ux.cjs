@@ -71,7 +71,10 @@ const server=http.createServer((req,res)=>{
    }).map(n=>n.id||n.className));
    assert.deepEqual(miss,[],'unreachable detail controls at '+width);
    await activate(page.locator('#detailCloseBtn'));
-   await page.locator('#michelinDirectory').waitFor({state:'visible'});
+   await rows.first().waitFor({state:'visible'});
+   assert(!await page.locator('#michelinDirectory').isVisible(),'closing a quick row returns to the list');
+   await activate(page.locator('#list .michelinFilterShortcut'));
+   await page.locator('#michelinDirectory .micCard').first().waitFor({state:'visible'});
    await activate(page.locator('#michelinDirectory .micClose'));
    console.log('PASS full map Michelin '+width+'px: bottom navigation, live refresh during middle-row tap, detail controls and close');
   }finally{await page.close()}
@@ -203,10 +206,16 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-browse-filter="category"]').selectOption('cafe');
   assert.equal(await page.locator('#list article').count(),24,'quick filters show actual places immediately');
   assert(!(await page.locator('#browseFilterDialog').isVisible()),'quick choices never open a second form');
-  await page.locator('.mapWeather').waitFor({state:'visible'});
+  await pressControl('#mapMenuButton');
+  await page.locator('#mapMainMenu .mapWeather').waitFor({state:'visible'});
   assert.equal(await page.locator('.mapWeather').innerText(),'27°');
-  const weather=await page.locator('.mapWeather').boundingBox(),map=await page.locator('.mapwrap').boundingBox();
-  assert(weather.y+weather.height<=map.y+1,'temperature stays outside the map on both layouts');
+  const map=await page.locator('.mapwrap').boundingBox();
+  assert(!await page.locator('.mapWeather').evaluate(n=>n.closest('.mapwrap')!==null),'temperature stays outside the map on both layouts');
+  await pressControl('.mapWeather');assert(await page.locator('#weatherDialog').isVisible());
+  await checkDoubleClick('#weatherDialog','#weatherTitle');
+  if(await page.locator('#weatherToggle').innerText()==='효과 켜기')await pressControl('#weatherToggle');
+  await pressControl('#weatherClose');
+  assert(!await page.locator('#mapMainMenu').isVisible());
   const rain=page.locator('.weatherLayer[data-kind="rain"]');
   assert(await rain.isVisible(),'rain fixture renders on desktop and mobile');
   const drops=rain.locator('i');assert((await drops.count())>=40&&(await drops.count())<=(width<901?64:120),'rain keeps a bounded particle budget');
@@ -215,8 +224,6 @@ const server=http.createServer((req,res)=>{
   assert.notEqual(await drops.first().evaluate(n=>getComputedStyle(n).transform),motionBefore,'rain actually animates');
   assert.equal(await rain.evaluate(n=>getComputedStyle(n).pointerEvents),'none','rain never intercepts map taps or drags');
   await page.screenshot({path:path.join(out,`natural-rain-${width}.png`)});
-  await page.locator('.mapWeather').click();assert(await page.locator('#weatherDialog').isVisible());
-  await checkDoubleClick('#weatherDialog','#weatherTitle');await page.locator('#weatherClose').click();
   // The published feed is empty until verified. These incidents exist only in this local fixture.
   await page.locator('#roadConditionsOpen').click();
   assert(await page.locator('#roadConditionsDialog').isVisible());
@@ -308,7 +315,9 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#mobileFilterToggle').getAttribute('aria-expanded'),'false','list entry shows businesses before secondary options');
   assert(!(await page.locator('#adminBtn').isVisible()),'reopening keeps secondary admin options collapsed');
   const firstCard=await page.locator('#list article').first().boundingBox();assert(firstCard.y<reopened.y+reopened.height-60,'business content is visible without another drag');
-  assert(await tabs.isVisible(),'tabs remain visible after reopening');assert(await page.locator('.mapWeather').isVisible(),'weather stays available with the list open');
+  assert(await tabs.isVisible(),'tabs remain visible after reopening');await pressControl('#mapMenuButton');
+  assert(await page.locator('#mapMainMenu .mapWeather').isVisible(),'weather stays available from the menu with the list open');
+  await pressControl('.cleanMenuHead button');
   await page.screenshot({path:path.join(out,`compact-list-${width}.png`)});
   await checkDoubleClick('#businessSide','#businessSide .mobileSideHead strong');
   await page.locator('#businessSide').evaluate(n=>{n.classList.remove('menuSized');n.style.removeProperty('--menu-height');n.scrollTop=0;});
