@@ -59,10 +59,10 @@ for(const mobile of [true,false]){
  event(body,'down',300);event(body,'move',350);event(body,'cancel',350);
  assert.equal(height(),662);assert.equal(p.scrollTop,50);
  event(body,'down',300);event(body,'move',410);event(body,'cancel',410);
- assert.equal(p.scrollTop,0);assert.equal(height(),662,'reading gesture stays in scroll mode at the top');
+ assert.equal(p.scrollTop,0);assert.equal(height(),602,'remaining downward travel folds after reaching the content top');
  // A slow short drag rests where released, without snapping back.
  event(body,'down',400);advance(80);event(body,'move',425);advance(160);event(body,'up',425);advance(300);
- assert.equal(height(),637,'small held body drag stays at its released height');
+ assert.equal(height(),577,'small held body drag stays at its released height');
  p.classList.remove('detailExpanded');p.scrollTop=0;
  // Reset/close cancels all frames, including in-flight inertia.
  event(handle,'down',500);event(handle,'move',250);event(handle,'up',250);w.DetailSheetResize.reset();advance(500);

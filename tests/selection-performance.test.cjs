@@ -35,7 +35,9 @@ const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(roo
    assert.ok(run('reads')<=1,'detail navigation must not reparse the DB per row');
    assert.equal(list.querySelector('.active').dataset.id,'v4');
    assert.ok(w.document.querySelector('[data-browse-next]'));
-   run("localStorage.setItem(DBKEY,JSON.stringify({places,reviews:reviews.filter(r=>r.placeId!=='v5')}));reads=0");
+   // Application writes announce invalidation; a raw same-tab storage write
+   // does not emit the browser's cross-tab storage event.
+   run("saveDb({places,reviews:reviews.filter(r=>r.placeId!=='v5')});reads=0");
    w.document.querySelector('[data-browse-next]').click();
    assert.equal(run('state.selected'),'v5');
    assert.ok(run('reads')<=2);

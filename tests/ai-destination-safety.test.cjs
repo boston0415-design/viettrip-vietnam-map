@@ -15,7 +15,7 @@ const {JSDOM}=require('jsdom'),read=p=>fs.readFileSync(p,'utf8');
  for(const width of [390,1440]){
   const dom=new JSDOM(read('index.html'),{url:'https://map.test/',runScripts:'outside-only'}),w=dom.window,d=w.document;
   Object.defineProperty(w,'innerWidth',{value:width});vm.runInContext(read('assets/js/ai-travel-search.js'),dom.getInternalVMContext());
-  const list=d.getElementById('aiMapResults');let submitted=0;d.getElementById('aiMapForm').requestSubmit=()=>submitted++;
+  const list=d.getElementById('aiMapResults');let submitted=0;w.AIMapSearch={close(){},ask:query=>{d.getElementById('aiMapQuestion').value=query;submitted++}};
   w.AITravelSearch.render(list,api.destinationIntent('꼰선섬 어떻게 가야해?','hcmc'));
   assert.equal(list.querySelectorAll('button').length,2);list.querySelector('button').click();assert.equal(submitted,1);assert(d.getElementById('aiMapQuestion').value.includes('껀터의 Cồn Sơn'));
   list.replaceChildren();const intent=api.destinationIntent(d.getElementById('aiMapQuestion').value,'hcmc');w.AITravelSearch.render(list,intent);

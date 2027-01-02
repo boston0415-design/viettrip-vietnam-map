@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const src = fs.readFileSync(path.join(__dirname, '../assets/js/mobile-sheets.js'), 'utf8');
-test('mobile panels snap while content remains naturally tappable and scrollable', ()=>{
+test('mobile panels snap while content remains naturally tappable and scrollable', async()=>{
  const dom=new JSDOM('<body class="cleanMap"><div class="top"></div><div class="content"><aside id="businessSide" class="mobileOpen"><div class="mobileSideHead"><strong id="listHeading">업소 목록</strong><span id="headerBlank"></span><button id="filter">필터</button></div><div id="detail" class="show"><div class="detailHeader"><h2>Sunrise</h2><button id="detailMapFocusBtn"></button></div><div class="detailSummary"></div><div class="detailScroll"><button id="action">Grab</button></div></div></aside><div class="mapwrap"><section id="nearbyResults" hidden><div id="nearbyResultsBody"></div></section></div></div><section id="chatDock"><div id="chatContent"><textarea></textarea></div></section><nav id="mapBottomNav"></nav></body>',{runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,d=w.document,p=d.getElementById('businessSide'),stage=()=>p.dataset.mobileSheetStage;
  w.matchMedia=()=>({matches:true});w.eval(src);d.dispatchEvent(new w.Event('DOMContentLoaded'));
@@ -20,9 +20,9 @@ test('mobile panels snap while content remains naturally tappable and scrollable
  m.syncBusiness('detail','one');assert.equal(stage(),'middle');assert.equal(scroll.scrollTop,65);
  let taps=0;d.getElementById('action').addEventListener('click',()=>taps++);
  d.getElementById('action').click();assert.equal(taps,1);
- assert.equal(scroll.dispatchEvent(new w.Event('touchmove',{bubbles:true,cancelable:true})),true);
+ assert.equal(scroll.dispatchEvent(new w.TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[],changedTouches:[]})),true);
  const ptr=(type,y,target=grip)=>{const e=new w.Event(type,{bubbles:true,cancelable:true});Object.assign(e,{pointerId:1,button:0,isPrimary:true,clientY:y,clientX:150});target.dispatchEvent(e)};
- ptr('pointerdown',500);ptr('pointermove',430);assert.ok(p.classList.contains('mobileSheetDragging'));ptr('pointerup',430);assert.equal(stage(),'full');
+ ptr('pointerdown',500);ptr('pointermove',430);await new Promise(resolve=>w.requestAnimationFrame(resolve));assert.ok(p.classList.contains('mobileSheetDragging'));ptr('pointerup',430);assert.equal(stage(),'full');
  grip.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));assert.equal(stage(),'full');
  ptr('pointerdown',200);ptr('pointermove',280);ptr('pointerup',280);assert.equal(stage(),'middle');
  assert.equal(m.collapseActive(),true);assert.equal(stage(),'compact');assert.equal(m.mapView(),true);

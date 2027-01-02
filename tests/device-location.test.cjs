@@ -5,7 +5,8 @@ function fixture({watch=true,secure=true,syncFix=null}={}){
  const geo={getCurrentPosition:(ok,fail,options)=>{calls.push({ok,fail,options});if(syncFix)ok(syncFix(now));}};
  if(watch)geo.watchPosition=(ok,fail,options)=>{const id=calls.length;calls.push({ok,fail,options});if(syncFix)ok(syncFix(now));return id;};
  geo.clearWatch=id=>cleared.push(id);
- const scope={window:{isSecureContext:secure},navigator:{geolocation:geo},Date:{now:()=>now},setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id),Promise};
+ // Isolate explicit reads from the foreground UI's city-preview timers.
+ const scope={window:{isSecureContext:secure},document:{hidden:true,readyState:'loading',getElementById:()=>null,addEventListener(){},dispatchEvent(){}},Event,navigator:{geolocation:geo},Date:{now:()=>now},setTimeout:(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId;},clearTimeout:id=>timers.delete(id),Promise};
  vm.runInNewContext(source,scope);
  const api=scope.window.DeviceLocation;
  const start=(opts={})=>api.start({onDone:r=>results.push(r),onUpdate:r=>updates.push(r),...opts});
@@ -35,10 +36,10 @@ function fixture({watch=true,secure=true,syncFix=null}={}){
  const n=fixture();n.start();n.fire(12000);assert.equal(n.results[0].kind,'unavailable');
  // Regression: queued layout refresh must read the newest center, never replay the old one.
  const cameraSource=fs.readFileSync('assets/js/08-search-audit.js','utf8');
- const cameraFn=cameraSource.slice(cameraSource.indexOf('function refreshMapAfterMobileLayout(){'),cameraSource.indexOf('\nfunction mapFilterSummary(){'));
+ const cameraFn=cameraSource.slice(cameraSource.indexOf('let mapResizeFrame='),cameraSource.indexOf('\nfunction mapFilterSummary(){'));
  let center={lat:21,lng:105},frames=[],resizes=0;
  const map={getCenter:()=>center,setCenter:p=>center=p};
- const context={state:{map},requestAnimationFrame:fn=>frames.push(fn),google:{maps:{event:{trigger:()=>resizes++}}}};
+ const context={state:{map},$:()=>({getBoundingClientRect:()=>({width:390,height:700})}),requestAnimationFrame:fn=>frames.push(fn),google:{maps:{event:{trigger:()=>resizes++}}}};
  vm.runInNewContext(cameraFn+'\nrefreshMapAfterMobileLayout();',context);center={lat:10.77,lng:106.7};frames.shift()();assert.equal(center.lat,10.77);assert.equal(center.lng,106.7);assert.equal(resizes,1);
  console.log('PASS fresh unified device location: no cache/network-first or silent approximate; invalid/outside/conflict; corroboration, abort, denial, watch zero, strict freshness and one-shot fallback');
 })().catch(e=>{console.error(e);process.exitCode=1});

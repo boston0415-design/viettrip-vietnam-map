@@ -23,8 +23,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    assert.match(html,/<meta property="og:description" content="회원 평균 ★ 4.5\/5 · 평가 2개/);
    assert(html.includes('og:image" content="'+origin+'/share/photo/demo?v=5"'));
    assert(html.includes('og:image:type" content="image/webp"'));
-   assert(html.includes('og:url" content="'+request.url+'"'));assert(!html.includes('share-open.js'));assert(!html.includes('http-equiv="refresh"'));
-   assert.match(html,/\?place=demo&amp;navigate=1/);assert(!html.includes('업소 <사진>'));
+   assert(html.includes('og:url" content="'+request.url+'"'));assert(html.includes('share-open.js'));assert(!html.includes('http-equiv="refresh"'));
+   assert.match(html,/\?place=demo"/);assert(!html.includes('navigate=1'));assert(!html.includes('업소 <사진>'));
   }
   const photoRequest=new Request(origin+'/share/photo/demo');
   const img=await onRequestPhoto({request:photoRequest,params:{id:'demo'}});assert.equal(img.status,200);assert.equal(img.headers.get('content-type'),'image/webp');assert.equal((await img.arrayBuffer()).byteLength,12);assert.equal(images,1);

@@ -18,6 +18,8 @@ for(const width of [390,1440]){
   Object.assign(w,{db:()=>JSON.parse(snapshot),CONFIG:{categories:{cafe:1,restaurant:1,spa:1}},
     catLabel:id=>id,CITY_DATA:{},placeCityKey:()=>'',googlePhotoKey:p=>p.id,googlePhotoSavedId:()=>null,
     esc:String,requestAnimationFrame:()=>0});
+  // Load the same service classification used by the production search index.
+  run(read('assets/js/03-business-ui.js'));
   for(const file of ['search-vocabulary','name-search','place-search'])run(read('assets/js/'+file+'.js'));
   const lookup=term=>Array.from(w.PlaceSearch.localMatches(term),p=>p.id);
   let prepares=0;

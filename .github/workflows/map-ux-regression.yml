@@ -150,13 +150,16 @@ jobs:
           console.log('PASS published AI share route');
           // Verify the actual public share HTML and representative image without posting or editing data.
           const business=new URL('share/business/96880ccd-6015-44a1-bd7a-16185782ae70',base);
+          const shareSource=await fs.readFile('functions/share/place/[id].js','utf8');
+          const expectedShareCode=shareSource.match(/const shareCode='([^']+)'/)?.[1];
+          if(!expectedShareCode)throw new Error('Missing checked-out share function version');
           const urlMeta=(html,key)=>html.match(new RegExp('<meta property="'+key+'" content="([^"]+)"'))?.[1];
           let shareReady=false;
           for(let attempt=1;attempt<=12;attempt++){
             try{
               const check=new URL(business);check.searchParams.set('deployment_check',process.env.GITHUB_SHA);
               const r=await fetch(check,{signal:AbortSignal.timeout(12000),headers:{'Cache-Control':'no-cache'}});
-              if(r.status===200&&r.headers.get('x-share-code')==='20261219-preview6'){shareReady=true;break;}
+              if(r.status===200&&r.headers.get('x-share-code')===expectedShareCode){shareReady=true;break;}
             }catch{}
             if(attempt<12)await new Promise(resolve=>setTimeout(resolve,5000));
           }

@@ -16,9 +16,9 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
     db=()=>({places:fixtures,reviews:[]});stats=()=>({rating:null,count:0,reviews:[]});
     state.sharedDbLoading=false;state.cat='spa';state.ratingFilter='4';state.query='old search';
     const map={setZoom:z=>window.zoom=z,setCenter:p=>window.center=p};state.map=${offline||delayed?'null':'map'};
-    sharedBootstrapPromise=null;
+    sharedBootstrapPromise=${delayed?'new Promise(r=>resolveDb=r)':'null'};
     bootstrapSharedDb=async()=>{dbLoads++;state.sharedDbLoading=false};
-    loadGoogle=async()=>{loads++;${delayed?`await new Promise(r=>resolveMap=r);sharedBootstrapPromise=new Promise(r=>resolveDb=r);`:''}if(failMap)throw Error('offline');state.map=map;return true};
+    loadGoogle=async()=>{loads++;${delayed?`await new Promise(r=>resolveMap=r);`:''}if(failMap)throw Error('offline');state.map=map;return true};
     const noop=()=>{};cancelPendingMapWork=noop;clearAreaLabels=noop;clearSelectionRanges=noop;clearSelectedSystemIcons=noop;closeSystemInfo=noop;setDbStatus=noop;fitSelectedCityView=noop;showCityRange=noop;renderPopularAreas=noop;renderAreaList=noop;clearPremiumEffects=noop;bindMapFeatureInfo=noop;refreshRegisteredCoverage=noop;refreshMapAfterMobileLayout=noop;closeMobileBusinessList=noop;setMobileLegendExpanded=noop;
     positionSelectedPlaceInView=()=>window.positioned=true;businessMarkerIcon=()=>({});
     google={maps:{Marker:class {constructor(options){this.options=options}setMap(){}addListener(){}}}};
@@ -33,11 +33,11 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
   for(const mobile of [false,true]){
     const route=await fixture('?place=shared-1&navigate=1',{mobile});assert.equal(route.w.routeOpened,true);assert.equal(route.w.document.getElementById('businessShareNotice').hidden,true);route.close();
     const f=await fixture('?place=shared-1&from=guide&city=hanoi',{mobile,hidden:true});
-    f.run(`assert.equal(state.selected,'shared-1');assert.equal(state.city,'nhatrang');assert.equal(state.cat,'all');assert.equal(state.ratingFilter,'all');assert.equal(state.query,'');assert.equal(window.personalView,'all');assert.equal(window.zoom,17);assert.equal(window.positioned,true);assert.equal(state.markers.length,1);assert.equal(state.markers[0]._placeId,'shared-1');assert.equal(PersonalPlaces.isHidden('shared-1'),true)`);
+    f.run(`assert.equal(state.selected,'shared-1');assert.equal(state.city,'all');assert.equal(state.cat,'spa');assert.equal(state.ratingFilter,'4');assert.equal(state.query,'old search');assert.equal(window.personalView,'all');assert.equal(window.zoom,17);assert.equal(window.positioned,true);assert.equal(PersonalPlaces.isHidden('shared-1'),true)`);
     // Existing guide auto-navigation must not override the explicit business.
     f.run(read('assets/js/guide-map-link.js'));f.w.document.dispatchEvent(new f.w.Event('DOMContentLoaded'));await tick();
     assert(!f.w.document.getElementById('guideMapNotice'));
-    f.run(`assert.equal(state.city,'nhatrang');setDetailExpanded(true)`);
+    f.run(`assert.equal(state.city,'all');setDetailExpanded(true)`);
     const trigger=f.w.document.querySelector('#detail [data-business-share]');
     assert(trigger);
     const addressButton=f.w.document.querySelector('#detail .businessAddress [data-copy-value]');
@@ -139,5 +139,5 @@ async function fixture(query='',{mobile=false,delayed=false,missing=false,offlin
   const offline=await fixture('?place=shared-1',{offline:true});offline.run(`assert.equal(state.selected,'shared-1')`);assert.match(offline.w.document.getElementById('businessShareNotice').textContent,/지도를 연결하지 못해/);offline.close();
   const invalid=await fixture('?place=%3Cscript%3E');invalid.run(`assert.equal(loads,0);assert.equal(state.selected,null)`);invalid.close();
   const normal=await fixture('');normal.run(`assert.equal(loads,0);assert.equal(state.cat,'spa')`);assert(!normal.w.document.getElementById('businessShareNotice'));normal.close();
-  console.log('PASS desktop/mobile share copy, city/filter reset, hidden pin cleanup, guide priority, delayed DB/map readiness, cancellation, retry, offline detail and invalid link (network/map emulated)');
+  console.log('PASS desktop/mobile share copy, retained city/filters, hidden pin cleanup, guide priority, parallel DB/map readiness, cancellation, retry, offline detail and invalid link (network/map emulated)');
 })().catch(error=>{console.error(error);process.exitCode=1});
